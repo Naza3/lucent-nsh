@@ -1,0 +1,18 @@
+{
+  "name": "lucent-nsh Gallery",
+  "id": "dev.lucent-nsh.gallery",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "system",
+  "theme": "../../packages/theme/theme.json",
+  "resolve": {
+    "alias": {
+      "lucent-nsh": "../../packages/index.ts",
+      "lucent-nsh/theme": "../../packages/theme/index.ts",
+      "lucent-nsh/core": "../../packages/core/index.ts",
+      "lucent-nsh/ui": "../../packages/ui/index.ts",
+      "lucent-nsh/shell": "../../packages/shell/index.ts",
+      "lucent-nsh/recipes": "../../packages/recipes/index.ts"
+    }
+  }
+}

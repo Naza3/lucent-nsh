@@ -1,0 +1,108 @@
+import { describe, expect, test } from "bun:test";
+import { deriveLucentPalette } from "../packages/theme/derive.ts";
+import {
+  buildGlassSurfaceSpecPure as buildGlassSurfaceSpec,
+  resolveMaterialTier,
+  type PlatformProbe,
+} from "../packages/core/material-resolver.ts";
+
+describe("4-Tier Cross-Platform Glass Material Matrix", () => {
+  const darkGlass = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "glass" });
+  const darkSolid = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "solid" });
+  const darkContrast = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "contrast" });
+
+  const macos26: PlatformProbe = { os: "macos", version: "26.0", desktop: true };
+  const macos15: PlatformProbe = { os: "macos", version: "15.4", desktop: true };
+  const ios26: PlatformProbe = { os: "ios", version: "26.0", desktop: false };
+  const win11: PlatformProbe = { os: "windows", version: "22631", desktop: true };
+  const win10: PlatformProbe = { os: "windows", version: "19045", desktop: true };
+  const android14: PlatformProbe = { os: "android", version: "34", desktop: false };
+  const android12: PlatformProbe = { os: "android", version: "31", desktop: false };
+  const android10: PlatformProbe = { os: "android", version: "29", desktop: false };
+  const linux: PlatformProbe = { os: "linux", version: "6.8", desktop: true };
+
+  test("macOS 26+ and iOS 26+ use Apple Liquid Glass with transparent background and NO macos.backdrop", () => {
+    for (const env of [macos26, ios26]) {
+      const spec = buildGlassSurfaceSpec({
+        palette: darkGlass,
+        role: "island",
+        radius: 9999,
+        interactive: true,
+        env,
+      });
+      expect(spec.tier).toBe("liquid");
+      expect(spec.style.backgroundColor).toBe("transparent");
+      expect(spec.style.glassEffect).toBe("regular interactive");
+      expect(spec.style.glassTintColor).toBe(darkGlass.glassTint);
+      expect(spec.macosBackdrop).toBeUndefined();
+      expect(spec.style.borderCurve).toBe("continuous");
+    }
+  });
+
+  test("macOS 14-15 falls back to behindWindow NSVisualEffectView for islands and backdropFilter in-app", () => {
+    const island = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "island",
+      radius: 9999,
+      env: macos15,
+    });
+    expect(island.tier).toBe("host-blur");
+    expect(island.macosBackdrop?.blending).toBe("behindWindow");
+
+    const floating = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "floating",
+      radius: 24,
+      env: macos15,
+    });
+    expect(floating.tier).toBe("within-blur");
+    expect(floating.style.backdropFilter).toContain("blur(");
+  });
+
+  test("Windows 11 uses HostBackdropBrush for islands, backdropFilter in-app, and near-opaque for popovers", () => {
+    const island = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "island",
+      radius: 9999,
+      env: win11,
+    });
+    expect(island.tier).toBe("host-blur");
+    expect(island.windowsBackdrop).toEqual({ material: "blur" });
+
+    const floating = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "floating",
+      radius: 24,
+      env: win11,
+    });
+    expect(floating.tier).toBe("within-blur");
+
+    const popover = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "popover",
+      radius: 14,
+      env: win11,
+    });
+    expect(popover.tier).toBe("opaque");
+    expect(popover.style.backgroundColor).toBe(darkGlass.popoverSurface);
+  });
+
+  test("Windows 10, older Android, and Linux safely fall back to crisp opaque surfaces", () => {
+    expect(resolveMaterialTier("island", "glass", win10)).toBe("opaque");
+    expect(resolveMaterialTier("floating", "glass", android14)).toBe("liquid");
+    expect(resolveMaterialTier("floating", "glass", android12)).toBe("within-blur");
+    expect(resolveMaterialTier("floating", "glass", android10)).toBe("opaque");
+    expect(resolveMaterialTier("floating", "glass", linux)).toBe("opaque");
+  });
+
+  test("solid and high-contrast modes override glass on every platform", () => {
+    const solid = buildGlassSurfaceSpec({ palette: darkSolid, role: "island", radius: 9999, env: macos26 });
+    expect(solid.tier).toBe("opaque");
+    expect(solid.style.glassEffect).toBeUndefined();
+
+    const contrast = buildGlassSurfaceSpec({ palette: darkContrast, role: "floating", radius: 24, env: win11 });
+    expect(contrast.tier).toBe("contrast");
+    expect(contrast.style.borderWidth).toBe(1.5);
+    expect(contrast.windowsBackdrop).toBeUndefined();
+  });
+});

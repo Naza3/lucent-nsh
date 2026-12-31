@@ -1,0 +1,12 @@
+# NSH generated build & type cache
+.nsh/
+apps/*/.nsh/
+
+# Dependencies & build outputs
+node_modules/
+dist/
+out/
+
+# OS & editor artifacts
+.DS_Store
+*.log

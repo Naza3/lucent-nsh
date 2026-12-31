@@ -1,0 +1,17 @@
+{
+  "extends": "./.nsh/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "nsh": ["./.nsh/types/nsh/index.d.ts"],
+      "nsh/*": ["./.nsh/types/nsh/*.d.ts"],
+      "*": ["./.nsh/types/*.d.ts"],
+      "lucent-nsh": ["../../packages/index.ts"],
+      "lucent-nsh/theme": ["../../packages/theme/index.ts"],
+      "lucent-nsh/core": ["../../packages/core/index.ts"],
+      "lucent-nsh/ui": ["../../packages/ui/index.ts"],
+      "lucent-nsh/shell": ["../../packages/shell/index.ts"],
+      "lucent-nsh/recipes": ["../../packages/recipes/index.ts"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.tsx", "../../packages/**/*.ts", "../../packages/**/*.tsx"]
+}
