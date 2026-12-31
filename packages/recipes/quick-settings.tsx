@@ -1,10 +1,11 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { signal, Text, View } from "nsh";
-import { GlassSurface } from "../core/glass-surface.tsx";
-import { useLucent } from "../core/provider.tsx";
+import { Button } from "nsh-ui";
+import { GlassSurface } from "../glass/glass-surface.tsx";
+import { LucentIcon } from "../glass/icons.tsx";
+import { useLucent } from "../glass/provider.tsx";
 import { PillSlider } from "../shell/pill-slider.tsx";
 import { QuickTile } from "../shell/quick-tile.tsx";
-import { LucentIconButton } from "../ui/button.tsx";
 
 export interface QuickSettingsPanelProps {
   onNotify?: (message: string) => void;
@@ -14,9 +15,9 @@ export interface QuickSettingsPanelProps {
 const POWER_MODES = ["Balanced", "Performance", "Power saver"] as const;
 
 /**
- * Smooth Quick Settings panel recipe:
+ * Lucent Quick Settings panel recipe:
  * 2x2 large control tiles, Brightness + Volume PillSliders, 2x4 small toggles (including live Dark & Calm Mode),
- * and battery + system actions footer.
+ * and battery + `nsh-ui` icon button footer inside a `<GlassSurface>`.
  */
 export function QuickSettingsPanel(props: QuickSettingsPanelProps): JSX.Element {
   const lucent = useLucent();
@@ -176,7 +177,7 @@ export function QuickSettingsPanel(props: QuickSettingsPanelProps): JSX.Element 
         </View>
       </View>
 
-      {/* Footer */}
+      {/* Footer with nsh-ui Buttons */}
       <View
         style={{
           flexDirection: "row",
@@ -191,9 +192,32 @@ export function QuickSettingsPanel(props: QuickSettingsPanelProps): JSX.Element 
           78% · 5h 12m
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-          <LucentIconButton icon="lock" accessibilityLabel="Lock" onPress={() => props.onNotify?.("Screen locked")} />
-          <LucentIconButton icon="settings" accessibilityLabel="Settings" onPress={() => props.onNotify?.("Settings")} />
-          <LucentIconButton icon="power" accessibilityLabel="Power options" onPress={() => props.onNotify?.("Power options")} />
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            accessibilityLabel="Lock"
+            onPress={() => props.onNotify?.("Screen locked")}
+          >
+            <LucentIcon name="lock" size={14} color={p().mutedForeground} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            icon="settings"
+            accessibilityLabel="Settings"
+            onPress={() => props.onNotify?.("Settings")}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            accessibilityLabel="Power options"
+            onPress={() => props.onNotify?.("Power options")}
+          >
+            <LucentIcon name="power" size={14} color={p().mutedForeground} />
+          </Button>
         </View>
       </View>
     </GlassSurface>

@@ -1,5 +1,5 @@
 /**
- * Color math & WCAG 2.1 contrast solver for Smooth's dynamic wallpaper-hue theme engine.
+ * Color math & WCAG 2.1 contrast solver for Lucent's 360° dynamic wallpaper-hue theme engine.
  * Pure TypeScript with zero runtime dependencies so it works identically in QuickJS (NSH) and Bun/Node tests.
  */
 
@@ -10,6 +10,12 @@ export interface Rgb {
   g: number;
   /** 0..1 */
   b: number;
+}
+
+export interface RgbaColor {
+  rgb: Rgb;
+  /** 0..1 */
+  alpha: number;
 }
 
 export function clamp(value: number, min: number, max: number): number {
@@ -35,6 +41,33 @@ export function hexToRgb(hex: string): Rgb {
     g: ((n >> 8) & 255) / 255,
     b: (n & 255) / 255,
   };
+}
+
+/** Parse `#rgb`, `#rrggbb`, `rgb(...)`, or `rgba(...)` into normalized RGBA components. */
+export function parseCssColorToRgba(color: string): RgbaColor | null {
+  const trimmed = color.trim();
+  if (trimmed.startsWith("#")) {
+    const clean = trimmed.slice(1);
+    if (!/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(clean)) return null;
+    return { rgb: hexToRgb(trimmed), alpha: 1 };
+  }
+  const match = trimmed.match(
+    /^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i,
+  );
+  if (!match) return null;
+  const r = clamp(Number(match[1]) / 255, 0, 1);
+  const g = clamp(Number(match[2]) / 255, 0, 1);
+  const b = clamp(Number(match[3]) / 255, 0, 1);
+  let alpha = 1;
+  if (match[4] !== undefined) {
+    alpha = match[4].endsWith("%")
+      ? clamp(Number.parseFloat(match[4]) / 100, 0, 1)
+      : clamp(Number(match[4]), 0, 1);
+  }
+  if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b) || !Number.isFinite(alpha)) {
+    return null;
+  }
+  return { rgb: { r, g, b }, alpha };
 }
 
 export function rgbToHex({ r, g, b }: Rgb): string {
@@ -78,30 +111,19 @@ export function hslToRgb(h: number, s: number, l: number): Rgb {
   };
 }
 
-/** Extract hue (0..360) from a hex or rgb(...) string. */
+/** Extract hue (0..360) from a hex or rgb/rgba(...) string. Returns `null` for achromatic/invalid colors. */
 export function extractHueFromCssColor(color: string): number | null {
-  let rgb: Rgb | null = null;
-  if (color.startsWith("#")) {
-    rgb = hexToRgb(color);
-  } else {
-    const match = color.match(/rgba?\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)/i);
-    if (match) {
-      rgb = {
-        r: Number(match[1]) / 255,
-        g: Number(match[2]) / 255,
-        b: Number(match[3]) / 255,
-      };
-    }
-  }
-  if (!rgb) return null;
-  const max = Math.max(rgb.r, rgb.g, rgb.b);
-  const min = Math.min(rgb.r, rgb.g, rgb.b);
+  const parsed = parseCssColorToRgba(color);
+  if (!parsed) return null;
+  const { r, g, b } = parsed.rgb;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
   const d = max - min;
   if (d < 1e-4) return null;
   let h = 0;
-  if (max === rgb.r) h = ((rgb.g - rgb.b) / d + (rgb.g < rgb.b ? 6 : 0)) * 60;
-  else if (max === rgb.g) h = ((rgb.b - rgb.r) / d + 2) * 60;
-  else h = ((rgb.r - rgb.g) / d + 4) * 60;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+  else if (max === g) h = ((b - r) / d + 2) * 60;
+  else h = ((r - g) / d + 4) * 60;
   return normalizeHue(h);
 }
 

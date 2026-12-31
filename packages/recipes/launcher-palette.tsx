@@ -1,13 +1,11 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { platform, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
-import { GlassSurface } from "../core/glass-surface.tsx";
-import { AppIcon, type FluentAppIconName } from "../core/icons.tsx";
-import { useLucent } from "../core/provider.tsx";
-import { evaluateSimpleArithmetic } from "../theme/arithmetic.ts";
-import { PillChip, LucentIconButton } from "../ui/button.tsx";
-import { LucentAvatar } from "../ui/controls.tsx";
-import { SearchBox } from "../ui/input.tsx";
+import { Avatar, Button, Input, InputGroup, InputGroupAddon } from "nsh-ui";
+import { GlassSurface } from "../glass/glass-surface.tsx";
+import { AppIcon, LucentIcon, type FluentAppIconName } from "../glass/icons.tsx";
+import { useLucent } from "../glass/provider.tsx";
+import { evaluateSimpleArithmetic } from "../shell/arithmetic.ts";
 
 export { evaluateSimpleArithmetic };
 
@@ -27,8 +25,8 @@ export interface LauncherPaletteProps {
 }
 
 /**
- * Smooth Start Menu / Launcher recipe:
- * SearchBox with built-in safe arithmetic evaluator, Pinned grid, All apps grid, and user footer.
+ * Lucent Start Menu / Launcher recipe combining `<GlassSurface>` with `nsh-ui`
+ * (`InputGroup`, `Input`, `Button`, `Avatar`) and safe inline arithmetic evaluation.
  */
 export function LauncherPalette(props: LauncherPaletteProps): JSX.Element {
   const lucent = useLucent();
@@ -59,6 +57,7 @@ export function LauncherPalette(props: LauncherPaletteProps): JSX.Element {
       }}
       hoverStyle={platform.desktop ? { backgroundColor: p().card } : undefined}
       activeStyle={lucent.isReducedMotion() ? { opacity: 0.85 } : { scale: lucent.motion().pressScale }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineColor: p().ring }}
     >
       <AppIcon app={app.icon} size={34} />
       <Text
@@ -82,12 +81,18 @@ export function LauncherPalette(props: LauncherPaletteProps): JSX.Element {
       padding={lucent.spacing.panelPad}
       style={[{ width: 656, maxWidth: "100%", gap: 14 }, props.style]}
     >
-      <SearchBox
-        testID="launcher-search-input"
-        placeholder="Search apps, files and the web"
-        value={query()}
-        onChange={(e) => query.set(e.value)}
-      />
+      <InputGroup size="lg">
+        <InputGroupAddon align="inlineStart">
+          <LucentIcon name="search" size={15} color={p().faintForeground} />
+        </InputGroupAddon>
+        <Input
+          testID="launcher-search-input"
+          accessibilityLabel="Search apps, files and arithmetic"
+          placeholder="Search apps, files and the web"
+          value={query()}
+          onChange={({ value }) => query.set(value)}
+        />
+      </InputGroup>
 
       {calcResult() !== null ? (
         <View
@@ -117,10 +122,13 @@ export function LauncherPalette(props: LauncherPaletteProps): JSX.Element {
               {String(calcResult())}
             </Text>
           </View>
-          <PillChip
-            label="Copy result"
+          <Button
+            variant="secondary"
+            size="sm"
             onPress={() => props.onNotify?.(`Copied ${calcResult()}`)}
-          />
+          >
+            Copy result
+          </Button>
         </View>
       ) : null}
 
@@ -153,15 +161,38 @@ export function LauncherPalette(props: LauncherPaletteProps): JSX.Element {
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
-          <LucentAvatar name={props.userName ?? "Ada Nowak"} size={30} />
+          <Avatar name={props.userName ?? "Ada Nowak"} size="sm" />
           <Text style={{ fontSize: 13, fontWeight: "500", color: p().foreground }}>
             {props.userName ?? "Ada Nowak"}
           </Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-          <LucentIconButton icon="settings" accessibilityLabel="Settings" onPress={() => props.onNotify?.("Settings")} />
-          <LucentIconButton icon="lock" accessibilityLabel="Lock" onPress={() => props.onNotify?.("Locked")} />
-          <LucentIconButton icon="power" accessibilityLabel="Power" onPress={() => props.onNotify?.("Power")} />
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            icon="settings"
+            accessibilityLabel="Settings"
+            onPress={() => props.onNotify?.("Settings")}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            accessibilityLabel="Lock"
+            onPress={() => props.onNotify?.("Locked")}
+          >
+            <LucentIcon name="lock" size={14} color={p().mutedForeground} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            accessibilityLabel="Power"
+            onPress={() => props.onNotify?.("Power")}
+          >
+            <LucentIcon name="power" size={14} color={p().mutedForeground} />
+          </Button>
         </View>
       </View>
     </GlassSurface>

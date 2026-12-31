@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { deriveLucentPalette } from "../packages/theme/derive.ts";
 import {
   buildGlassSurfaceSpecPure as buildGlassSurfaceSpec,
   resolveMaterialTier,
   type PlatformProbe,
-} from "../packages/core/material-resolver.ts";
+} from "../packages/glass/material-resolver.ts";
+import { deriveLucentPalette } from "../packages/theme/derive.ts";
 
-describe("4-Tier Cross-Platform Glass Material Matrix", () => {
+describe("Cross-Platform Glass Material Matrix & Nested-Blur Prevention", () => {
   const darkGlass = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "glass" });
   const darkSolid = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "solid" });
   const darkContrast = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "contrast" });
@@ -95,12 +95,45 @@ describe("4-Tier Cross-Platform Glass Material Matrix", () => {
     expect(resolveMaterialTier("floating", "glass", linux)).toBe("opaque");
   });
 
+  test("nested surfaces automatically downgrade to inner card tint without double blur", () => {
+    for (const env of [macos26, macos15, win11, android14]) {
+      const nestedSpec = buildGlassSurfaceSpec({
+        palette: darkGlass,
+        role: "floating",
+        radius: 14,
+        nested: true,
+        env,
+      });
+      expect(nestedSpec.tier).toBe("nested");
+      expect(nestedSpec.style.backgroundColor).toBe(darkGlass.card);
+      expect(nestedSpec.style.borderWidth).toBe(1);
+      expect(nestedSpec.style.borderColor).toBe(darkGlass.line);
+      expect(nestedSpec.style.backdropFilter).toBeUndefined();
+      expect(nestedSpec.style.glassEffect).toBeUndefined();
+      expect(nestedSpec.macosBackdrop).toBeUndefined();
+      expect(nestedSpec.windowsBackdrop).toBeUndefined();
+    }
+
+    // Contrast mode still wins over nested downgrade so accessibility borders stay crisp
+    expect(resolveMaterialTier("floating", "contrast", macos26, true)).toBe("contrast");
+  });
+
   test("solid and high-contrast modes override glass on every platform", () => {
-    const solid = buildGlassSurfaceSpec({ palette: darkSolid, role: "island", radius: 9999, env: macos26 });
+    const solid = buildGlassSurfaceSpec({
+      palette: darkSolid,
+      role: "island",
+      radius: 9999,
+      env: macos26,
+    });
     expect(solid.tier).toBe("opaque");
     expect(solid.style.glassEffect).toBeUndefined();
 
-    const contrast = buildGlassSurfaceSpec({ palette: darkContrast, role: "floating", radius: 24, env: win11 });
+    const contrast = buildGlassSurfaceSpec({
+      palette: darkContrast,
+      role: "floating",
+      radius: 24,
+      env: win11,
+    });
     expect(contrast.tier).toBe("contrast");
     expect(contrast.style.borderWidth).toBe(1.5);
     expect(contrast.windowsBackdrop).toBeUndefined();

@@ -1,7 +1,13 @@
 import type { LucentPalette, LucentSurfaceStyle } from "../theme/derive.ts";
 
 export type GlassRole = "floating" | "behind-window" | "popover" | "island";
-export type ResolvedMaterialTier = "liquid" | "host-blur" | "within-blur" | "opaque" | "contrast";
+export type ResolvedMaterialTier =
+  | "liquid"
+  | "host-blur"
+  | "within-blur"
+  | "nested"
+  | "opaque"
+  | "contrast";
 
 export interface PlatformProbe {
   os: string;
@@ -12,7 +18,7 @@ export interface PlatformProbe {
 export interface GlassStylePatch {
   borderRadius: number;
   borderCurve: "continuous";
-  boxShadow: string;
+  boxShadow?: string;
   backgroundColor?: string;
   backgroundImage?: string;
   backdropFilter?: string;
@@ -39,15 +45,19 @@ function parseMajorVersion(raw: string): number {
 }
 
 /**
- * Pure, deterministic 4-tier cross-platform material resolver following NSH official Design Guides.
- * Zero runtime dependency on `nsh` so it can be exhaustively verified in Bun/Node unit tests as well as NSH runtime.
+ * Pure, deterministic cross-platform material resolver following NSH official Design Guides.
+ * Includes automatic `nested` degradation to prevent double-blur GPU overhead & muddy layering
+ * when one glass surface sits inside another.
+ * Zero runtime dependency on `nsh` so it can be exhaustively verified in Bun/Node unit tests.
  */
 export function resolveMaterialTier(
   role: GlassRole,
   surfaceStyle: LucentSurfaceStyle,
   env: PlatformProbe,
+  nested = false,
 ): ResolvedMaterialTier {
   if (surfaceStyle === "contrast") return "contrast";
+  if (nested) return "nested";
   if (surfaceStyle === "solid") return "opaque";
 
   const os = env.os.toLowerCase();
@@ -97,18 +107,20 @@ export function resolveMaterialTier(
 }
 
 /**
- * Pure computation of NSH glass style + platform backdrop props for a Smooth surface.
+ * Pure computation of NSH glass style + platform backdrop props for a Lucent surface.
  */
 export function buildGlassSurfaceSpecPure(params: {
   palette: LucentPalette;
   role: GlassRole;
   radius: number;
   interactive?: boolean;
+  nested?: boolean;
   env: PlatformProbe;
   materialOverride?: ResolvedMaterialTier;
 }): ResolvedGlassSpec {
-  const { palette, role, radius, interactive = false, env } = params;
-  const tier = params.materialOverride ?? resolveMaterialTier(role, palette.surfaceStyle, env);
+  const { palette, role, radius, interactive = false, nested = false, env } = params;
+  const tier =
+    params.materialOverride ?? resolveMaterialTier(role, palette.surfaceStyle, env, nested);
   const isIsland = role === "island";
   const shadow = isIsland ? palette.shadowIsland : palette.shadowPanel;
   const gradTop = isIsland ? palette.islandTop : palette.glassTop;
@@ -129,6 +141,19 @@ export function buildGlassSurfaceSpecPure(params: {
           backgroundColor: palette.solidSurface,
           borderWidth: 1.5,
           borderColor: palette.rimBorderColor,
+        },
+      };
+
+    case "nested":
+      // Inner surface inside an already-blurred glass parent: crisp translucent card tint, no double blur.
+      return {
+        tier,
+        style: {
+          borderRadius: radius,
+          borderCurve: "continuous",
+          backgroundColor: palette.card,
+          borderWidth: 1,
+          borderColor: palette.line,
         },
       };
 

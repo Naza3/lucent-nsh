@@ -1,0 +1,99 @@
+import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
+import { computed, split, View } from "nsh";
+import { useLucent } from "../glass/provider.tsx";
+import {
+  deriveBackdropMesh,
+  deriveHueAccent,
+  hexToRgb,
+  rgbToCss,
+  type LucentBackdropIntensity,
+} from "../theme/index.ts";
+
+export interface AuroraBackdropProps extends Omit<ViewProps, "style"> {
+  /** Override color mode. Defaults to active `LucentProvider` mode. */
+  mode?: "dark" | "light";
+  /** Override seed hue (0..360°). Defaults to active `LucentProvider` `seedHue()`. */
+  seedHue?: number;
+  /** Color vibrancy tier. Default: `"balanced"`. */
+  intensity?: LucentBackdropIntensity;
+  /** Enable subtle low-frequency (15Hz) UI-thread aurora pulse overlay. Default: `true`. */
+  animated?: boolean;
+  style?: StyleProp<ViewStyle>;
+  children?: JSX.Element;
+}
+
+/**
+ * Dynamic `seedHue`-synchronized ambient aurora canvas for hero screens, launchers, and desktop shells.
+ * Renders a layered diffuse orb mesh plus an optional ultra-low-frequency UI-thread breathing sheen
+ * that automatically pauses under `reduceMotion()`, `calm`, or `contrast` mode.
+ */
+export function AuroraBackdrop(props: AuroraBackdropProps): JSX.Element {
+  const lucent = useLucent();
+  const [local, rest] = split(props, [
+    "mode",
+    "seedHue",
+    "intensity",
+    "animated",
+    "style",
+    "children",
+  ]);
+
+  const effectiveMode = () => local.mode ?? lucent.mode();
+  const effectiveHue = () => local.seedHue ?? lucent.seedHue();
+
+  const mesh = computed(() =>
+    deriveBackdropMesh(effectiveHue(), effectiveMode(), local.intensity ?? "balanced"),
+  );
+
+  const sheenGradient = computed(() => {
+    const mode = effectiveMode();
+    const accent = deriveHueAccent(effectiveHue() + 34, mode);
+    const rgb = hexToRgb(accent.bright);
+    const alpha = mode === "dark" ? 0.18 : 0.22;
+    return `radial-gradient(64% 52% at 74% 18%, ${rgbToCss(rgb, alpha)} 0%, transparent 72%)`;
+  });
+
+  const shouldAnimate = () =>
+    local.animated !== false &&
+    !lucent.isReducedMotion() &&
+    lucent.surfaceStyle() !== "contrast";
+
+  return (
+    <View
+      {...rest}
+      style={[
+        {
+          position: "relative",
+          flex: 1,
+          backgroundColor:
+            lucent.surfaceStyle() === "contrast"
+              ? lucent.palette().background
+              : mesh().backgroundColor,
+          backgroundImage:
+            lucent.surfaceStyle() === "contrast" ? undefined : mesh().backgroundImage,
+        },
+        local.style,
+      ]}
+    >
+      {lucent.surfaceStyle() !== "contrast" ? (
+        <View
+          accessibilityElementsHidden
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            pointerEvents: "none",
+            backgroundImage: sheenGradient(),
+            animationName: shouldAnimate() ? "pulse" : "none",
+            animationDuration: 7200,
+            animationIterationCount: "infinite",
+            animationFrameRate: 15,
+          }}
+        />
+      ) : null}
+      {local.children}
+    </View>
+  );
+}

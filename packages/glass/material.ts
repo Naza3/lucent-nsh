@@ -4,6 +4,7 @@ import {
   buildGlassSurfaceSpecPure,
   resolveMaterialTier,
   type GlassRole,
+  type GlassStylePatch,
   type PlatformProbe,
   type ResolvedGlassSpec,
   type ResolvedMaterialTier,
@@ -13,6 +14,7 @@ export {
   buildGlassSurfaceSpecPure,
   resolveMaterialTier,
   type GlassRole,
+  type GlassStylePatch,
   type PlatformProbe,
   type ResolvedGlassSpec,
   type ResolvedMaterialTier,
@@ -34,6 +36,7 @@ export function buildGlassSurfaceSpec(params: {
   role: GlassRole;
   radius: number;
   interactive?: boolean;
+  nested?: boolean;
   env?: PlatformProbe;
   materialOverride?: ResolvedMaterialTier;
 }): ResolvedGlassSpec {

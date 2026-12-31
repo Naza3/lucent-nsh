@@ -1,9 +1,8 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { platform, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
-import { LucentIcon } from "../core/icons.tsx";
-import { useLucent } from "../core/provider.tsx";
-import { LucentIconButton } from "./button.tsx";
+import { LucentIcon, type LucentIconName } from "../glass/icons.tsx";
+import { useLucent } from "../glass/provider.tsx";
 
 export interface WeekDayCell {
   day: number;
@@ -18,17 +17,53 @@ export interface WeekCalendarProps {
   onSelectDay: (day: number) => void;
   onPrevWeek?: () => void;
   onNextWeek?: () => void;
+  /** Optional localized weekday labels (7 entries). Default: `["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]`. */
+  dayLabels?: readonly string[];
+  prevWeekLabel?: string;
+  nextWeekLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-const DOW_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+const DEFAULT_DOW_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+
+function WeekNavButton(props: {
+  icon: LucentIconName;
+  accessibilityLabel: string;
+  onPress: () => void;
+}): JSX.Element {
+  const lucent = useLucent();
+  const p = () => lucent.palette();
+  return (
+    <BaseButton
+      accessibilityLabel={props.accessibilityLabel}
+      hitSlop={platform.desktop ? 2 : 8}
+      onPress={props.onPress}
+      style={{
+        width: 24,
+        height: 24,
+        borderRadius: lucent.radii().badge,
+        borderCurve: "continuous",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "transparent",
+      }}
+      hoverStyle={platform.desktop ? { backgroundColor: p().cardHover } : undefined}
+      activeStyle={lucent.isReducedMotion() ? { opacity: 0.78 } : { scale: lucent.motion().pressScale }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineColor: p().ring }}
+    >
+      <LucentIcon name={props.icon} size={13} color={p().mutedForeground} />
+    </BaseButton>
+  );
+}
 
 /**
- * Smooth Monday-start compact week calendar with accent selected square and multi-dot event indicators.
+ * Lucent compact 7-day desktop HUD week strip with accent selected square and multi-dot event indicators.
+ * Complements `nsh-ui`'s full month `Calendar` for compact launcher / HomeHub sidebars.
  */
 export function WeekCalendar(props: WeekCalendarProps): JSX.Element {
   const lucent = useLucent();
   const p = () => lucent.palette();
+  const labels = () => (props.dayLabels && props.dayLabels.length >= 7 ? props.dayLabels : DEFAULT_DOW_LABELS);
 
   return (
     <View style={[{ gap: 8 }, props.style]}>
@@ -47,20 +82,16 @@ export function WeekCalendar(props: WeekCalendarProps): JSX.Element {
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
           {props.onPrevWeek ? (
-            <LucentIconButton
+            <WeekNavButton
               icon="chevronLeft"
-              size={24}
-              iconSize={13}
-              accessibilityLabel="Previous week"
+              accessibilityLabel={props.prevWeekLabel ?? "Previous week"}
               onPress={props.onPrevWeek}
             />
           ) : null}
           {props.onNextWeek ? (
-            <LucentIconButton
+            <WeekNavButton
               icon="chevronRight"
-              size={24}
-              iconSize={13}
-              accessibilityLabel="Next week"
+              accessibilityLabel={props.nextWeekLabel ?? "Next week"}
               onPress={props.onNextWeek}
             />
           ) : null}
@@ -74,7 +105,7 @@ export function WeekCalendar(props: WeekCalendarProps): JSX.Element {
           return (
             <View style={{ flex: 1, alignItems: "center", gap: 4 }}>
               <Text style={{ fontSize: 11, color: p().faintForeground }}>
-                {DOW_LABELS[i % 7]}
+                {labels()[i % 7]}
               </Text>
               <BaseButton
                 selected={isSelected()}
@@ -94,6 +125,7 @@ export function WeekCalendar(props: WeekCalendarProps): JSX.Element {
                   platform.desktop && !isSelected() ? { backgroundColor: p().card } : undefined
                 }
                 activeStyle={lucent.isReducedMotion() ? { opacity: 0.85 } : { scale: 0.92 }}
+                focusVisibleStyle={{ outlineWidth: 2, outlineColor: p().ring }}
               >
                 <Text
                   style={{
@@ -135,7 +167,7 @@ export interface AgendaRowProps {
 }
 
 /**
- * Smooth agenda item: 3pt vertical accent bar + tabular time + title + faint location.
+ * Lucent agenda item: 3pt vertical accent bar + tabular time + title + faint location + dismiss action.
  */
 export function AgendaRow(props: AgendaRowProps): JSX.Element {
   const lucent = useLucent();
@@ -185,10 +217,8 @@ export function AgendaRow(props: AgendaRowProps): JSX.Element {
       ) : null}
       <View style={{ flex: 1 }} />
       {props.onDismiss ? (
-        <LucentIconButton
+        <WeekNavButton
           icon="close"
-          size={22}
-          iconSize={12}
           accessibilityLabel={`Remove ${props.title}`}
           onPress={props.onDismiss}
         />

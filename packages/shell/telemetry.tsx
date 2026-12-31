@@ -1,16 +1,16 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { Canvas, View } from "nsh";
+import { useLucent } from "../glass/provider.tsx";
 import { clamp } from "../theme/contrast.ts";
-import { useLucent } from "../core/provider.tsx";
 
 export interface TelemetryRingProps {
   /** Outer ring fill fraction (0..1). */
   value: number;
-  /** Optional inner concentric ring fraction (0..1), used for Smooth's dual AI session/week quota ring. */
+  /** Optional inner concentric ring fraction (0..1), used for dual AI session/week quota rings. */
   innerValue?: number;
   /** Ring box diameter in points. Default: `22`. */
   size?: number;
-  /** Explicit ring color or semantic tone. */
+  /** Explicit semantic tone. */
   tone?: "accent" | "good" | "warn" | "bad";
   style?: StyleProp<ViewStyle>;
 }
@@ -20,7 +20,6 @@ export interface TelemetryRingProps {
  */
 export function TelemetryRing(props: TelemetryRingProps): JSX.Element {
   const lucent = useLucent();
-  const size = props.size ?? 22;
 
   const ringColor = () => {
     const p = lucent.palette();
@@ -40,7 +39,7 @@ export function TelemetryRing(props: TelemetryRingProps): JSX.Element {
   return (
     <Canvas
       accessibilityElementsHidden
-      style={[{ width: size, height: size }, props.style]}
+      style={[{ width: props.size ?? 22, height: props.size ?? 22 }, props.style]}
       draw={(cx, dim) => {
         const p = lucent.palette();
         const midX = dim.width / 2;
@@ -106,13 +105,11 @@ export interface SparklineProps {
  */
 export function Sparkline(props: SparklineProps): JSX.Element {
   const lucent = useLucent();
-  const w = props.width ?? 36;
-  const h = props.height ?? 16;
 
   return (
     <Canvas
       accessibilityElementsHidden
-      style={[{ width: w, height: h }, props.style]}
+      style={[{ width: props.width ?? 36, height: props.height ?? 16 }, props.style]}
       draw={(cx, dim) => {
         const pts = props.values;
         cx.clearRect(0, 0, dim.width, dim.height);
@@ -144,10 +141,9 @@ export interface ActivityHeatmapProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Smooth 7-day activity intensity strip (`{} 4 today ▪▪▪▪▪▪▪`). */
+/** Lucent 7-day activity intensity strip (`{} 4 today ▪▪▪▪▪▪▪`). */
 export function ActivityHeatmap(props: ActivityHeatmapProps): JSX.Element {
   const lucent = useLucent();
-  const size = props.cellSize ?? 9;
   const p = () => lucent.palette();
 
   const opacityFor = (lvl: number) => {
@@ -165,8 +161,8 @@ export function ActivityHeatmap(props: ActivityHeatmapProps): JSX.Element {
         return (
           <View
             style={{
-              width: size,
-              height: size,
+              width: props.cellSize ?? 9,
+              height: props.cellSize ?? 9,
               borderRadius: 3,
               backgroundColor: op === 0 ? p().track : p().primary,
               opacity: op === 0 ? 0.65 : op,

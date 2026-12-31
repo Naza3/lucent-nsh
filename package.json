@@ -1,8 +1,8 @@
 {
   "name": "lucent-nsh",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
-  "description": "Lucent — frosted-glass, wallpaper-tinted, WCAG-verified UI component library for Native Shell (NSH).",
+  "description": "Lucent — frosted-glass material engine, 360° dynamic WCAG wallpaper-tint themes, visual effects, and desktop shell companion for nsh-ui & Native Shell (NSH).",
   "repository": {
     "type": "git",
     "url": "https://github.com/Naza3/lucent-nsh.git"
@@ -13,12 +13,13 @@
   },
   "keywords": [
     "nsh",
+    "nsh-ui",
     "native-shell",
-    "ui",
-    "components",
     "glassmorphism",
     "liquid-glass",
     "fluent",
+    "effects",
+    "desktop-shell",
     "design-system",
     "tsx"
   ],

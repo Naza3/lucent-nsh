@@ -1,20 +1,31 @@
 import type { JSX, MouseEvent, StyleProp, ViewStyle } from "nsh";
 import { createAnimatedValue, platform, signal, View } from "nsh";
-import { AppIcon, LucentIcon, type FluentAppIconName } from "../core/icons.tsx";
-import { useLucent } from "../core/provider.tsx";
+import { Button as BaseButton } from "nsh/base";
+import {
+  AppIcon,
+  FLUENT_APP_ICONS,
+  LucentIcon,
+  RenderIcon,
+  type FluentAppIconName,
+  type IconSource,
+} from "../glass/icons.tsx";
+import { useLucent } from "../glass/provider.tsx";
 import { GlassIsland } from "./island-bar.tsx";
+
+export type DockAppIcon = FluentAppIconName | IconSource;
 
 export interface DockAppItem {
   id: string;
   name: string;
-  icon: FluentAppIconName;
+  /** Built-in `FluentAppIconName`, built-in `LucentIconName`, `{ src, tint? }`, or custom `JSX.Element`. */
+  icon: DockAppIcon;
   running?: boolean;
   active?: boolean;
 }
 
 export interface DockBarProps {
   apps: readonly DockAppItem[];
-  /** Optional leading Start button click handler. */
+  /** Optional leading Start / Launcher button click handler. */
   onStartPress?: () => void;
   startActive?: boolean;
   onAppPress?: (app: DockAppItem) => void;
@@ -24,10 +35,15 @@ export interface DockBarProps {
 const ITEM_SLOT_WIDTH = 31;
 const MAX_MAGNIFY_DIST = 86;
 
+function isFluentAppIcon(icon: DockAppIcon): icon is FluentAppIconName {
+  return typeof icon === "string" && icon in FLUENT_APP_ICONS;
+}
+
 /**
- * Smooth floating app dock inside a `GlassIsland`.
+ * Lucent floating app dock inside a `GlassIsland`.
  * Implements macOS-style cosine-falloff pointer magnification on desktop (hovering scales the icon up to `1.26x`
- * and lifts neighbors proportionally), plus a native spring "hop" on launch and running/active bottom indicator dots.
+ * and lifts neighbors proportionally), native spring launch "hop", keyboard accessibility via `nsh/base` `Button`,
+ * and running/active bottom indicator dots.
  */
 export function DockBar(props: DockBarProps): JSX.Element {
   const lucent = useLucent();
@@ -97,7 +113,11 @@ export function DockBar(props: DockBarProps): JSX.Element {
             active={app.active}
             onPress={() => props.onAppPress?.(app)}
           >
-            <AppIcon app={app.icon} size={22} />
+            {isFluentAppIcon(app.icon) ? (
+              <AppIcon app={app.icon} size={22} />
+            ) : (
+              <RenderIcon icon={app.icon} size={20} color={p().foreground} />
+            )}
           </DockSlot>
         );
       })}
@@ -130,9 +150,8 @@ function DockSlot(props: DockSlotProps): JSX.Element {
   };
 
   return (
-    <View
+    <BaseButton
       testID={props.testID}
-      role="button"
       accessibilityLabel={props.label}
       hitSlop={platform.desktop ? undefined : 6}
       onPress={triggerLaunch}
@@ -143,6 +162,7 @@ function DockSlot(props: DockSlotProps): JSX.Element {
         alignItems: "center",
         justifyContent: "center",
         borderRadius: 10,
+        backgroundColor: "transparent",
         scale: props.mag.scale,
         translate: [0, props.mag.lift],
         transitionProperty: "transform",
@@ -164,6 +184,6 @@ function DockSlot(props: DockSlotProps): JSX.Element {
           }}
         />
       ) : null}
-    </View>
+    </BaseButton>
   );
 }

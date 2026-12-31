@@ -1,12 +1,18 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { signal, Text, View } from "nsh";
-import { GlassSurface } from "../core/glass-surface.tsx";
-import { LucentIcon } from "../core/icons.tsx";
-import { useLucent } from "../core/provider.tsx";
+import { platform, signal, Text, View } from "nsh";
+import {
+  Button,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "nsh-ui";
+import { GlassSurface } from "../glass/glass-surface.tsx";
+import { LucentIcon } from "../glass/icons.tsx";
+import { useLucent } from "../glass/provider.tsx";
 import { KeycapBar } from "../shell/keycap-bar.tsx";
-import { LucentButton, LucentIconButton } from "../ui/button.tsx";
-import { SearchBox } from "../ui/input.tsx";
-import { ListItem, SegmentedControl } from "../ui/segmented-control.tsx";
 
 export interface ClipItem {
   id: string;
@@ -78,9 +84,8 @@ const INITIAL_CLIPS: readonly ClipItem[] = [
 ];
 
 /**
- * Smooth Clipboard History (`Win+V`) master-detail split recipe:
- * SearchBox + 4-way category SegmentedControl, Kept/Recent list with accent border selection,
- * right preview card with Paste/Copy/Open/Pin/Delete actions, and KeycapBar footer.
+ * Lucent Clipboard History (`Win+V`) master-detail split recipe:
+ * `nsh-ui` `InputGroup` + `Tabs` + `Button` inside a `<GlassSurface>` paired with `<KeycapBar>`.
  */
 export function ClipboardSplit(props: ClipboardSplitProps): JSX.Element {
   const lucent = useLucent();
@@ -111,46 +116,60 @@ export function ClipboardSplit(props: ClipboardSplitProps): JSX.Element {
     >
       {/* Top Search & Filter Bar */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <SearchBox
-          placeholder="Search what you copied"
-          value={query()}
-          onChange={(e) => query.set(e.value)}
-          height={38}
-          containerStyle={{ flex: 1 }}
-        />
-        <SegmentedControl
-          compact
+        <InputGroup size="md" style={{ flex: 1 }}>
+          <InputGroupAddon align="inlineStart">
+            <LucentIcon name="search" size={14} color={p().faintForeground} />
+          </InputGroupAddon>
+          <Input
+            accessibilityLabel="Search clipboard history"
+            placeholder="Search what you copied"
+            value={query()}
+            onChange={({ value }) => query.set(value)}
+          />
+        </InputGroup>
+
+        <Tabs
           value={filter()}
-          onChange={(v) => filter.set(v)}
-          items={[
-            { value: "all", label: "All" },
-            { value: "picture", label: "Pictures" },
-            { value: "text", label: "Texts" },
-            { value: "file", label: "Files" },
-          ]}
-        />
+          onChange={({ value }) => filter.set(value as "all" | "picture" | "text" | "file")}
+        >
+          <TabsList accessibilityLabel="Clipboard category" size="sm">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="picture">Pictures</TabsTrigger>
+            <TabsTrigger value="text">Texts</TabsTrigger>
+            <TabsTrigger value="file">Files</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </View>
 
       {/* Split Master-Detail */}
       <View style={{ flexDirection: "row", gap: 14, minHeight: 320 }}>
         {/* Left List */}
         <View style={{ flex: 1, gap: 4 }}>
-          {visible().map((item) => (
-            <ListItem
-              testID={`clip-row-${item.id}`}
-              title={item.title}
-              subtitle={item.subtitle}
-              icon={
-                item.subtype === "link"
-                  ? "link"
-                  : item.category === "picture"
-                    ? "image"
-                    : item.category === "file"
-                      ? "copy"
-                      : undefined
-              }
-              leading={
-                item.swatchHex ? (
+          {visible().map((item) => {
+            const isSelected = () => selected()?.id === item.id;
+            return (
+              <View
+                testID={`clip-row-${item.id}`}
+                role="button"
+                onPress={() => selectedId.set(item.id)}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  paddingTop: 7,
+                  paddingBottom: 7,
+                  paddingLeft: 8,
+                  paddingRight: 8,
+                  borderRadius: 11,
+                  borderCurve: "continuous",
+                  backgroundColor: isSelected() ? p().card : "transparent",
+                  borderWidth: 1.5,
+                  borderColor: isSelected() ? p().primary : "transparent",
+                }}
+                hoverStyle={platform.desktop ? { backgroundColor: p().card } : undefined}
+                focusVisibleStyle={{ outlineWidth: 2, outlineColor: p().ring }}
+              >
+                {item.swatchHex ? (
                   <View
                     style={{
                       width: 32,
@@ -159,25 +178,70 @@ export function ClipboardSplit(props: ClipboardSplitProps): JSX.Element {
                       backgroundColor: item.swatchHex,
                     }}
                   />
-                ) : undefined
-              }
-              pinned={item.kept}
-              selected={selected()?.id === item.id}
-              onPress={() => selectedId.set(item.id)}
-            />
-          ))}
+                ) : (
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: lucent.radii().badge,
+                      borderCurve: "continuous",
+                      backgroundColor: p().card,
+                      borderWidth: 1,
+                      borderColor: p().line,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <LucentIcon
+                      name={
+                        item.subtype === "link"
+                          ? "link"
+                          : item.category === "picture"
+                            ? "image"
+                            : "copy"
+                      }
+                      size={15}
+                      color={p().mutedForeground}
+                    />
+                  </View>
+                )}
+
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text
+                    style={{
+                      fontSize: 13,
+                      fontWeight: "500",
+                      color: p().foreground,
+                      numberOfLines: 1,
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {item.title}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 11.5,
+                      color: p().faintForeground,
+                      numberOfLines: 1,
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {item.subtitle}
+                  </Text>
+                </View>
+
+                {item.kept ? <LucentIcon name="pin" size={12} color={p().primaryBright} /> : null}
+              </View>
+            );
+          })}
         </View>
 
-        {/* Right Preview Card */}
-        <View
+        {/* Right Preview Card (nested GlassSurface auto-downgrades to crisp inner surface!) */}
+        <GlassSurface
+          radius="card"
+          padding={18}
           style={{
             flex: 1.08,
-            borderRadius: 16,
-            borderCurve: "continuous",
-            backgroundColor: p().card,
-            borderWidth: 1,
-            borderColor: p().line,
-            padding: 18,
             justifyContent: "space-between",
             alignItems: "center",
           }}
@@ -207,7 +271,13 @@ export function ClipboardSplit(props: ClipboardSplitProps): JSX.Element {
                   }}
                 >
                   <LucentIcon
-                    name={selected()!.subtype === "link" ? "link" : selected()!.category === "picture" ? "image" : "copy"}
+                    name={
+                      selected()!.subtype === "link"
+                        ? "link"
+                        : selected()!.category === "picture"
+                          ? "image"
+                          : "copy"
+                    }
                     size={22}
                     color={p().mutedForeground}
                   />
@@ -233,39 +303,57 @@ export function ClipboardSplit(props: ClipboardSplitProps): JSX.Element {
             <View style={{ width: "100%", alignItems: "center", gap: 10 }}>
               <Text style={{ fontSize: 11.5, color: p().faintForeground }}>{selected()!.time}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <LucentButton
+                <Button
                   testID="clip-paste-btn"
-                  variant="primary"
-                  pill
-                  label="Paste"
+                  variant="default"
                   style={{ minWidth: 148 }}
                   onPress={() => {
                     const cur = selected()!;
                     props.onPaste?.(cur);
                     props.onNotify?.(`Pasted: ${cur.title}`);
                   }}
-                />
-                <LucentIconButton
+                >
+                  Paste
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
                   icon="copy"
                   accessibilityLabel="Only copy"
                   onPress={() => props.onNotify?.(`Copied: ${selected()!.title}`)}
                 />
-                <LucentIconButton
-                  icon="globe"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
                   accessibilityLabel="Open item"
                   onPress={() => props.onNotify?.(`Opened: ${selected()!.title}`)}
-                />
-                <LucentIconButton
-                  icon="pin"
-                  active={selected()!.kept}
+                >
+                  <LucentIcon name="globe" size={14} color={p().mutedForeground} />
+                </Button>
+                <Button
+                  variant={selected()!.kept ? "secondary" : "ghost"}
+                  size="sm"
+                  iconOnly
+                  selected={selected()!.kept}
                   accessibilityLabel="Pin item"
                   onPress={() => {
                     const cur = selected()!;
                     items.set(items().map((x) => (x.id === cur.id ? { ...x, kept: !x.kept } : x)));
                   }}
-                />
-                <LucentIconButton
-                  icon="trash"
+                >
+                  <LucentIcon
+                    name="pin"
+                    size={14}
+                    color={selected()!.kept ? p().primaryBright : p().mutedForeground}
+                  />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  icon="trash-2"
                   accessibilityLabel="Delete item"
                   onPress={() => {
                     const cur = selected()!;
@@ -275,7 +363,7 @@ export function ClipboardSplit(props: ClipboardSplitProps): JSX.Element {
               </View>
             </View>
           ) : null}
-        </View>
+        </GlassSurface>
       </View>
 
       <KeycapBar

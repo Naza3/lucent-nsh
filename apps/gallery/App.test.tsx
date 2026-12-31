@@ -59,41 +59,34 @@ test("ClipboardSplit selects items and triggers paste notification", async () =>
   expect(app.shows("Pasted: #2f7cf6")).toBe(true);
 });
 
-test("Standard UI Kit showcase: custom IconSource, Form validation, RadioGroup, Accordion, Table, ConfirmDialog & Toast", async () => {
+test("EffectsShowcase renders GlassSidebar, BorderBeam, SpotlightCard, FloatingToolbar & nested glass depth", async () => {
   const app = await open("./App.tsx", DESKTOP);
-  await app.press("id:hud-uikit");
-  expect(app.shows("id:components-showcase")).toBe(true);
-  expect(app.shows("lucent-nsh · Standard UI Kit")).toBe(true);
+  await app.press("id:hud-effects");
+  expect(app.shows("id:effects-showcase")).toBe(true);
+  expect(app.shows("BorderBeam + SpotlightCard")).toBe(true);
+  expect(app.shows("id:demo-glass-sidebar")).toBe(true);
+  expect(app.shows("id:demo-floating-toolbar")).toBe(true);
 
-  // Custom SVG IconSource button -> imperative ToastStack
-  await app.press("id:ui-btn-primary");
-  expect(app.shows("Custom SVG IconSource pressed")).toBe(true);
+  await app.press("id:sidebar-collapse-btn");
+  expect(app.shows("Lucent OS")).toBe(false);
+});
 
-  // Live form validation on Field + LucentInput
+test("NshUiGlassShowcase demonstrates live nsh-ui form validation, glass AlertDialog, and ThemeScope", async () => {
+  const app = await open("./App.tsx", DESKTOP);
+  await app.press("id:hud-nsh-ui");
+  expect(app.shows("id:nsh-ui-showcase")).toBe(true);
+  expect(app.shows("lucent-nsh × nsh-ui Live Companion Studio")).toBe(true);
+
   await app.clear("id:ui-project-input");
   await app.type("id:ui-project-input", "Hi");
   expect(app.shows("Project name must be at least 3 characters.")).toBe(true);
 
-  // LucentSelect default trigger shows active option title
   expect(app.shows("Tokyo (ap-northeast-1)")).toBe(true);
+  expect(app.shows("Scoped Amber Island (36°)")).toBe(true);
 
-  // RadioGroup interaction
-  await app.press("id:radio-snappy");
-  expect(app.shows("Motion preset: snappy")).toBe(true);
-
-  // Checkbox & Switch toggles
   await app.press("id:ui-checkbox-agree");
   await app.press("id:ui-switch-autosave");
 
-  // Accordion expand second item
-  await app.press("id:accordion-trigger-install");
-  expect(app.texts().some((t) => t.includes("nsh add --path"))).toBe(true);
-
-  // Data Table renders platform tiers
-  expect(app.shows("Apple Liquid Glass")).toBe(true);
-  expect(app.shows("HostBackdropBrush")).toBe(true);
-
-  // Flex-centered LucentConfirmDialog opens & confirms cleanly
   await app.press("id:ui-btn-confirm");
   expect(app.shows("Delete workspace snapshot?")).toBe(true);
   await app.press("id:confirm-dialog-ok");

@@ -32,15 +32,15 @@ export interface LucentWindowProps extends Omit<WindowProps, "id" | "children"> 
 }
 
 /**
- * First-frame glass-ready desktop window wrapper for Smooth NSH apps.
+ * First-frame glass-ready desktop window wrapper for Lucent NSH apps.
  * Configures `transparent` (macOS), `backdrop: "popover"` (Windows 11 Acrylic), and `pointerEvents: "box-none"`
  * at creation time so runtime Glass <-> Solid switching never requires rebuilding the native window.
  */
 export function LucentWindow(props: LucentWindowProps): JSX.Element {
   const lucent = useLucent();
-  const kind: WindowKind = props.kind ?? "normal";
-  const pointerEvents: WindowPointerEvents =
-    props.pointerEvents ?? (kind === "overlay" ? "box-none" : "auto");
+  const kind = (): WindowKind => props.kind ?? "normal";
+  const pointerEvents = (): WindowPointerEvents =>
+    props.pointerEvents ?? (kind() === "overlay" ? "box-none" : "auto");
   const isWin = platform.os === "windows";
   const isMac = platform.os === "macos";
 
@@ -48,7 +48,7 @@ export function LucentWindow(props: LucentWindowProps): JSX.Element {
     return (
       <View
         style={[
-          { flex: 1, pointerEvents: kind === "overlay" ? "box-none" : "auto" },
+          { flex: 1, pointerEvents: kind() === "overlay" ? "box-none" : "auto" },
           props.style,
         ]}
       >
@@ -61,15 +61,15 @@ export function LucentWindow(props: LucentWindowProps): JSX.Element {
     <Window
       id={props.id ?? "lucent-window"}
       open={props.open ?? true}
-      kind={kind}
-      frame={kind === "overlay" || kind === "popup" ? "none" : (props.frame ?? "default")}
-      transparent={props.transparent ?? (isMac || kind === "overlay" || kind === "popup")}
-      backdrop={props.backdrop ?? (isWin && kind !== "overlay" ? "popover" : "none")}
-      pointerEvents={pointerEvents}
-      workspaces={props.workspaces ?? (kind === "overlay" || kind === "popup" ? "all" : "current")}
-      level={props.level ?? (kind === "overlay" ? "aboveDock" : kind === "popup" ? "floating" : "normal")}
-      taskbar={props.taskbar ?? kind === "normal"}
-      shadow={props.shadow ?? kind !== "overlay"}
+      kind={kind()}
+      frame={kind() === "overlay" || kind() === "popup" ? "none" : (props.frame ?? "default")}
+      transparent={props.transparent ?? (isMac || kind() === "overlay" || kind() === "popup")}
+      backdrop={props.backdrop ?? (isWin && kind() !== "overlay" ? "popover" : "none")}
+      pointerEvents={pointerEvents()}
+      workspaces={props.workspaces ?? (kind() === "overlay" || kind() === "popup" ? "all" : "current")}
+      level={props.level ?? (kind() === "overlay" ? "aboveDock" : kind() === "popup" ? "floating" : "normal")}
+      taskbar={props.taskbar ?? kind() === "normal"}
+      shadow={props.shadow ?? kind() !== "overlay"}
       onOpenChange={props.onOpenChange}
       title={props.title ?? "Lucent"}
       defaultSize={props.defaultSize}
@@ -79,9 +79,10 @@ export function LucentWindow(props: LucentWindowProps): JSX.Element {
         style={[
           {
             flex: 1,
-            pointerEvents: kind === "overlay" ? "box-none" : "auto",
+            pointerEvents: kind() === "overlay" ? "box-none" : "auto",
             backgroundColor:
-              lucent.surfaceStyle() === "solid" && kind === "normal"
+              (lucent.surfaceStyle() === "solid" || lucent.surfaceStyle() === "contrast") &&
+              kind() === "normal"
                 ? lucent.palette().solidSurface
                 : "transparent",
           },

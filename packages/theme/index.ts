@@ -7,17 +7,25 @@ export {
   hslToRgb,
   mixRgb,
   normalizeHue,
+  parseCssColorToRgba,
   relativeLuminance,
   RGB_BLACK,
   RGB_WHITE,
   rgbToCss,
   rgbToHex,
   type Rgb,
+  type RgbaColor,
 } from "./contrast.ts";
 
 export {
+  deriveBackdropMesh,
   deriveContextTintGradient,
+  deriveHueAccent,
   deriveLucentPalette,
+  solveOnAccent,
+  type DerivedBackdropMesh,
+  type DerivedHueAccent,
+  type LucentBackdropIntensity,
   type LucentColorMode,
   type LucentMotionPreset,
   type LucentPalette,
@@ -28,15 +36,21 @@ export {
 
 export {
   buildNshThemeJson,
+  buildNshUiThemeJson,
   LUCENT_MOTION,
   LUCENT_RADII,
   LUCENT_SPACING,
   LUCENT_TYPOGRAPHY,
   toNshBaseThemeTokens,
-  type NshThemeJson,
+  toNshUiColorTokens,
+  toNshUiScopeTokens,
+  toNshUiThemeDimensions,
+  type LucentButtonShape,
   type LucentMotionTokens,
   type LucentRadiusTokens,
   type LucentSpacingTokens,
+  type NshThemeJson,
+  type NshUiScopeTokens,
+  type NshUiScopeTokenValue,
+  type NshUiThemeOptions,
 } from "./tokens.ts";
-
-export { evaluateSimpleArithmetic } from "./arithmetic.ts";

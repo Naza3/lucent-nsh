@@ -1,4 +1,18 @@
-import { deriveLucentPalette, type LucentMotionPreset, type LucentPalette, type LucentRadiusScale } from "./derive.ts";
+import type { LucentMotionPreset, LucentRadiusScale } from "./derive.ts";
+
+export {
+  buildNshThemeJson,
+  buildNshUiThemeJson,
+  toNshBaseThemeTokens,
+  toNshUiColorTokens,
+  toNshUiScopeTokens,
+  toNshUiThemeDimensions,
+  type LucentButtonShape,
+  type NshThemeJson,
+  type NshUiScopeTokens,
+  type NshUiScopeTokenValue,
+  type NshUiThemeOptions,
+} from "./nsh-ui-bridge.ts";
 
 export interface LucentRadiusTokens {
   readonly panel: number;
@@ -97,77 +111,3 @@ export const LUCENT_TYPOGRAPHY = {
   captionSize: 12,
   microSize: 11,
 } as const;
-
-/**
- * Map a LucentPalette to standard NSH semantic theme JSON structure (`nsh.json` `"theme"`).
- */
-export function toNshBaseThemeTokens(palette: LucentPalette): Record<string, string> {
-  return {
-    background: palette.background,
-    foreground: palette.foreground,
-    card: palette.solidSurface,
-    "card-foreground": palette.foreground,
-    popover: palette.popoverSurface,
-    "popover-foreground": palette.foreground,
-    primary: palette.primary,
-    "primary-foreground": palette.primaryForeground,
-    secondary: palette.well,
-    "secondary-foreground": palette.foreground,
-    muted: palette.well,
-    "muted-foreground": palette.mutedForeground,
-    accent: palette.primarySoft,
-    "accent-foreground": palette.foreground,
-    destructive: palette.bad,
-    "destructive-foreground": "#ffffff",
-    border: palette.line,
-    input: palette.line,
-    ring: palette.ring,
-    success: palette.good,
-    warning: palette.warn,
-    "chart-1": palette.primary,
-    "chart-2": palette.good,
-    "chart-3": palette.warn,
-    "chart-4": palette.bad,
-    "chart-5": palette.mutedForeground,
-    sidebar: palette.solidSurface,
-    "sidebar-foreground": palette.foreground,
-    "sidebar-primary": palette.primary,
-    "sidebar-primary-foreground": palette.primaryForeground,
-    "sidebar-accent": palette.primarySoft,
-    "sidebar-accent-foreground": palette.foreground,
-    "sidebar-border": palette.line,
-    "sidebar-ring": palette.ring,
-  };
-}
-
-export interface NshThemeJson {
-  name: string;
-  cssVars: {
-    theme: Record<string, string>;
-    light: Record<string, string>;
-    dark: Record<string, string>;
-  };
-}
-
-/**
- * Generate an NSH-compatible `theme.json` object (`nsh.json` `"theme"`) for any wallpaper seed hue.
- * Ensures consumer Tailwind classes (`bg-primary`, `text-foreground`, `border-border`, `rounded-(--radius)`)
- * stay 100% synchronized with `LucentProvider`'s dynamic palette.
- */
-export function buildNshThemeJson(seedHue = 250, name = "Lucent"): NshThemeJson {
-  const light = deriveLucentPalette({ seedHue, mode: "light", surfaceStyle: "glass" });
-  const dark = deriveLucentPalette({ seedHue, mode: "dark", surfaceStyle: "glass" });
-  return {
-    name,
-    cssVars: {
-      theme: {
-        radius: "11px",
-        "radius-md": "11px",
-        "radius-lg": "14px",
-        "radius-xl": "24px",
-      },
-      light: toNshBaseThemeTokens(light),
-      dark: toNshBaseThemeTokens(dark),
-    },
-  };
-}

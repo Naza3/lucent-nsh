@@ -1,10 +1,10 @@
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { platform, Scroll, split, View } from "nsh";
-import { GlassSurface, type GlassSurfaceProps } from "../core/glass-surface.tsx";
-import { useLucent } from "../core/provider.tsx";
+import { GlassSurface, type GlassSurfaceProps } from "../glass/glass-surface.tsx";
+import { useLucent } from "../glass/provider.tsx";
 
 export interface IslandBarProps extends Omit<ViewProps, "style"> {
-  /** Horizontal gap between islands. Default: `8`. */
+  /** Horizontal gap between islands. Default: `lucent.spacing.islandGap` (`8`). */
   gap?: number;
   style?: StyleProp<ViewStyle>;
   children?: JSX.Element;
@@ -38,7 +38,7 @@ export function IslandBar(props: IslandBarProps): JSX.Element {
         contentStyle={{
           flexDirection: "row",
           alignItems: "center",
-          gap: local.gap ?? 6,
+          gap: local.gap ?? lucent.spacing.islandGap,
           paddingTop: 6,
           paddingBottom: 2,
           paddingLeft: 4,

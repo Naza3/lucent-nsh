@@ -1,11 +1,12 @@
 import { mount, Scroll, signal, Text, View } from "nsh";
+import { Button, Toaster, toast } from "nsh-ui";
+import { AuroraBackdrop } from "lucent-nsh/effects";
 import {
-  BackdropWallpaper,
   LucentIcon,
   LucentProvider,
   LucentWindow,
   useLucent,
-} from "lucent-nsh/core";
+} from "lucent-nsh/glass";
 import {
   ClipboardSplit,
   HomeHub,
@@ -24,13 +25,8 @@ import {
   TelemetryRing,
   type DockAppItem,
 } from "lucent-nsh/shell";
-import {
-  createToastController,
-  PillChip,
-  LucentIconButton,
-  LucentToastHost,
-} from "lucent-nsh/ui";
-import { ComponentsShowcase } from "./ComponentsShowcase.tsx";
+import { EffectsShowcase } from "./EffectsShowcase.tsx";
+import { NshUiGlassShowcase } from "./NshUiGlassShowcase.tsx";
 
 const APPS: readonly (LauncherApp & DockAppItem)[] = [
   { id: "explorer", name: "Explorer", icon: "explorer", pinned: true, running: true },
@@ -50,18 +46,17 @@ const HUE_PRESETS = [
   { label: "Rose", hue: 335 },
 ] as const;
 
-type ActiveView = "home" | "quick" | "start" | "clipboard" | "uikit" | "none";
+type ActiveView = "home" | "quick" | "start" | "clipboard" | "effects" | "nsh-ui" | "none";
 
 function LucentDesktopGallery() {
   const lucent = useLucent();
   const p = () => lucent.palette();
 
   const activeView = signal<ActiveView>("home");
-  const toast = createToastController(3);
   const apps = signal<DockAppItem[]>([...APPS]);
 
   const notify = (msg: string) => {
-    toast.success(msg);
+    void toast(msg, { kind: "success" });
   };
 
   const toggleView = (target: Exclude<ActiveView, "none">) => {
@@ -80,8 +75,9 @@ function LucentDesktopGallery() {
   };
 
   return (
-    <LucentWindow kind="normal" title="lucent-nsh Gallery">
-      <BackdropWallpaper>
+    <LucentWindow kind="normal" title="lucent-nsh v0.2 Gallery">
+      <AuroraBackdrop intensity="balanced">
+        <Toaster />
         <View
           sharedScope="lucent-home-pill"
           style={{ flex: 1, justifyContent: "space-between", padding: 12, gap: 8, overflow: "hidden" }}
@@ -89,73 +85,105 @@ function LucentDesktopGallery() {
           {/* Top-right Demo HUD for switching panels, wallpaper hue, surface tier, and theme */}
           <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
             <Scroll horizontal style={{ maxWidth: "100%" }}>
-              <GlassIsland style={{ height: 36, paddingLeft: 6, paddingRight: 6, gap: 3 }}>
-                <PillChip
+              <GlassIsland style={{ height: 38, paddingLeft: 6, paddingRight: 6, gap: 3 }}>
+                <Button
                   testID="hud-home"
-                  label="Home"
-                  variant={activeView() === "home" ? "primary" : "ghost"}
+                  size="xs"
+                  variant={activeView() === "home" ? "default" : "ghost"}
                   onPress={() => toggleView("home")}
-                />
-                <PillChip
+                >
+                  Home
+                </Button>
+                <Button
                   testID="hud-quick"
-                  label="Quick"
-                  variant={activeView() === "quick" ? "primary" : "ghost"}
+                  size="xs"
+                  variant={activeView() === "quick" ? "default" : "ghost"}
                   onPress={() => toggleView("quick")}
-                />
-                <PillChip
+                >
+                  Quick
+                </Button>
+                <Button
                   testID="hud-start"
-                  label="Start"
-                  variant={activeView() === "start" ? "primary" : "ghost"}
+                  size="xs"
+                  variant={activeView() === "start" ? "default" : "ghost"}
                   onPress={() => toggleView("start")}
-                />
-                <PillChip
+                >
+                  Start
+                </Button>
+                <Button
                   testID="hud-clipboard"
-                  label="Clipboard"
-                  variant={activeView() === "clipboard" ? "primary" : "ghost"}
+                  size="xs"
+                  variant={activeView() === "clipboard" ? "default" : "ghost"}
                   onPress={() => toggleView("clipboard")}
-                />
-                <PillChip
-                  testID="hud-uikit"
-                  label="UI Kit"
-                  variant={activeView() === "uikit" ? "primary" : "ghost"}
-                  onPress={() => toggleView("uikit")}
-                />
+                >
+                  Clipboard
+                </Button>
+                <Button
+                  testID="hud-effects"
+                  size="xs"
+                  variant={activeView() === "effects" ? "default" : "ghost"}
+                  onPress={() => toggleView("effects")}
+                >
+                  Effects
+                </Button>
+                <Button
+                  testID="hud-nsh-ui"
+                  size="xs"
+                  variant={activeView() === "nsh-ui" ? "default" : "ghost"}
+                  onPress={() => toggleView("nsh-ui")}
+                >
+                  nsh-ui
+                </Button>
+
                 <View style={{ width: 1, height: 16, backgroundColor: p().line }} />
+
                 {HUE_PRESETS.map((preset) => (
-                  <PillChip
+                  <Button
                     testID={`hud-hue-${preset.hue}`}
-                    label={preset.label}
-                    variant={Math.round(lucent.seedHue()) === preset.hue ? "soft" : "ghost"}
+                    size="xs"
+                    variant={Math.round(lucent.seedHue()) === preset.hue ? "secondary" : "ghost"}
                     onPress={() => {
                       lucent.setSeedHue(preset.hue);
                       notify(`Theme hue: ${preset.label} (${preset.hue}°)`);
                     }}
-                  />
+                  >
+                    {preset.label}
+                  </Button>
                 ))}
+
                 <View style={{ width: 1, height: 16, backgroundColor: p().line }} />
-                <PillChip
+
+                <Button
                   testID="hud-surface-toggle"
-                  label={lucent.surfaceStyle()}
-                  variant="soft"
+                  size="xs"
+                  variant="secondary"
                   onPress={() => {
                     const order = ["glass", "solid", "contrast"] as const;
                     const next = order[(order.indexOf(lucent.surfaceStyle()) + 1) % order.length];
                     lucent.setSurfaceStyle(next);
                     notify(`Surface mode: ${next}`);
                   }}
-                />
-                <PillChip
+                >
+                  {lucent.surfaceStyle()}
+                </Button>
+                <Button
                   testID="hud-theme-toggle"
-                  label={lucent.mode() === "dark" ? "Dark" : "Light"}
-                  icon={lucent.mode() === "dark" ? "sun" : "moon"}
-                  variant="soft"
+                  size="xs"
+                  variant="secondary"
                   onPress={() => lucent.toggleMode()}
-                />
+                >
+                  <LucentIcon
+                    name={lucent.mode() === "dark" ? "sun" : "moon"}
+                    size={13}
+                    color={p().foreground}
+                  />
+                  {lucent.mode() === "dark" ? "Dark" : "Light"}
+                </Button>
               </GlassIsland>
             </Scroll>
           </View>
 
-          {/* Center Panel Stage (constrained flex-1 so panels never overlap the bottom taskbar) */}
+          {/* Center Panel Stage */}
           <View
             style={{
               flex: 1,
@@ -191,16 +219,20 @@ function LucentDesktopGallery() {
                 <ClipboardSplit onNotify={notify} />
               </Scroll>
             ) : null}
-            {activeView() === "uikit" ? (
+            {activeView() === "effects" ? (
               <Scroll style={{ maxHeight: "100%", maxWidth: "100%" }}>
-                <ComponentsShowcase toast={toast} />
+                <EffectsShowcase />
+              </Scroll>
+            ) : null}
+            {activeView() === "nsh-ui" ? (
+              <Scroll style={{ maxHeight: "100%", maxWidth: "100%" }}>
+                <NshUiGlassShowcase />
               </Scroll>
             ) : null}
           </View>
 
-          {/* Bottom Floating Multi-Island Taskbar (8 independent glass islands, always anchored cleanly at bottom) */}
+          {/* Bottom Floating Multi-Island Taskbar */}
           <IslandBar>
-            {/* Island 1: Activity Heatmap */}
             <GlassIsland onPress={() => notify("4 commits today · 7-day streak")}>
               <Text style={{ fontSize: 12, color: p().faintForeground }}>{"{}"}</Text>
               <Text style={{ fontSize: 12, fontWeight: "600", color: p().foreground }}>4</Text>
@@ -208,7 +240,6 @@ function LucentDesktopGallery() {
               <ActivityHeatmap levels={[0, 1, 2, 3, 4, 4, 2]} cellSize={8} />
             </GlassIsland>
 
-            {/* Island 2: CPU Sparkline */}
             <GlassIsland onPress={() => notify("CPU 41% · 12 cores")}>
               <LucentIcon name="cpu" size={14} color={p().mutedForeground} />
               <Text
@@ -224,14 +255,12 @@ function LucentDesktopGallery() {
               <Sparkline values={[36, 44, 34, 52, 41, 56, 43, 41]} width={32} height={15} />
             </GlassIsland>
 
-            {/* Island 3: Memory Ring */}
             <GlassIsland onPress={() => notify("Memory 27.0 / 32.0 GB (84%)")}>
               <TelemetryRing value={0.84} tone="warn" size={20} />
               <Text style={{ fontSize: 12, fontWeight: "600", color: p().foreground }}>84%</Text>
               <Text style={{ fontSize: 12, color: p().mutedForeground }}>27.0 GB</Text>
             </GlassIsland>
 
-            {/* Island 4: Status & Clock -> Quick Settings */}
             <GlassIsland
               testID="island-status"
               active={activeView() === "quick"}
@@ -245,7 +274,6 @@ function LucentDesktopGallery() {
               <Text style={{ fontSize: 12, fontWeight: "600", color: p().foreground }}>16:29</Text>
             </GlassIsland>
 
-            {/* Island 5: Dynamic Pill Trigger -> sharedBounds morph to HomeHub */}
             <DynamicPillTrigger
               expanded={activeView() === "home"}
               morphKey="lucent-home-pill"
@@ -263,17 +291,17 @@ function LucentDesktopGallery() {
                 >
                   482 913
                 </Text>
-                <LucentIconButton
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  iconOnly
                   icon="copy"
-                  size={20}
-                  iconSize={12}
                   accessibilityLabel="Copy code 482 913"
                   onPress={() => notify("Copied code 482 913")}
                 />
               </View>
             </DynamicPillTrigger>
 
-            {/* Island 6: App Dock with macOS Magnification */}
             <DockBar
               apps={apps()}
               startActive={activeView() === "start"}
@@ -281,7 +309,6 @@ function LucentDesktopGallery() {
               onAppPress={(app) => launchApp(app.id, app.name)}
             />
 
-            {/* Island 7: AI Dual Quota Ring -> Clipboard */}
             <GlassIsland
               testID="island-ai"
               circular
@@ -292,27 +319,27 @@ function LucentDesktopGallery() {
               <TelemetryRing value={0.76} innerValue={0.68} tone="warn" size={24} />
             </GlassIsland>
 
-            {/* Island 8: Disk Free Space */}
             <GlassIsland onPress={() => notify("Local Disk C: 296 GB free")}>
               <TelemetryRing value={0.71} tone="accent" size={18} />
               <Text style={{ fontSize: 12, fontWeight: "600", color: p().foreground }}>296 GB</Text>
               <Text style={{ fontSize: 12, color: p().mutedForeground }}>free</Text>
             </GlassIsland>
           </IslandBar>
-
-          {/* Floating ToastStack overlay (never shifts layout) */}
-          <View style={{ position: "absolute", top: 12, left: 12, pointerEvents: "box-none" }}>
-            <LucentToastHost controller={toast} placement="topLeft" />
-          </View>
         </View>
-      </BackdropWallpaper>
+      </AuroraBackdrop>
     </LucentWindow>
   );
 }
 
 function App() {
   return (
-    <LucentProvider seedHue={250} mode="dark" surfaceStyle="glass" motionPreset="expressive">
+    <LucentProvider
+      seedHue={250}
+      mode="dark"
+      surfaceStyle="glass"
+      motionPreset="expressive"
+      syncHostTheme
+    >
       <LucentDesktopGallery />
     </LucentProvider>
   );

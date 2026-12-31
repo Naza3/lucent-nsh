@@ -1,17 +1,23 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { signal, Text, View } from "nsh";
-import { LucentIcon, type LucentIconName } from "../core/icons.tsx";
-import { useLucent } from "../core/provider.tsx";
+import { platform, signal, Text, View } from "nsh";
+import {
+  Button,
+  Checkbox,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "nsh-ui";
+import { LucentIcon, RenderIcon, type IconSource } from "../glass/icons.tsx";
+import { useLucent } from "../glass/provider.tsx";
 import { MediaCard, type MediaTrack } from "../shell/media-card.tsx";
-import { PillChip, LucentButton, LucentIconButton } from "../ui/button.tsx";
-import { AgendaRow, WeekCalendar, type WeekDayCell } from "../ui/calendar.tsx";
-import { LucentCheckbox } from "../ui/controls.tsx";
-import { QuickAddInput, LucentInput } from "../ui/input.tsx";
-import { ListItem, SegmentedControl } from "../ui/segmented-control.tsx";
+import { AgendaRow, WeekCalendar, type WeekDayCell } from "../shell/week-strip.tsx";
 
 export interface StashEntry {
   id: string;
-  icon: LucentIconName;
+  icon: IconSource;
   title: string;
   subtitle?: string;
   time: string;
@@ -69,9 +75,97 @@ const WEEK_DAYS: readonly WeekDayCell[] = [
   { day: 17, label: "17" },
 ];
 
+function CompactFeedRow(props: {
+  icon: IconSource;
+  title: string;
+  subtitle?: string;
+  timestamp?: string;
+  pinned?: boolean;
+  onPress?: () => void;
+  onDismiss?: () => void;
+}): JSX.Element {
+  const lucent = useLucent();
+  const p = () => lucent.palette();
+  return (
+    <View
+      role={props.onPress ? "button" : undefined}
+      onPress={props.onPress}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        paddingTop: 6,
+        paddingBottom: 6,
+        paddingLeft: 8,
+        paddingRight: 6,
+        borderRadius: 11,
+        borderCurve: "continuous",
+      }}
+      hoverStyle={platform.desktop ? { backgroundColor: p().card } : undefined}
+    >
+      <View
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: lucent.radii().badge,
+          borderCurve: "continuous",
+          backgroundColor: p().card,
+          borderWidth: 1,
+          borderColor: p().line,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <RenderIcon icon={props.icon} size={14} color={p().mutedForeground} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text
+          style={{
+            fontSize: 13,
+            fontWeight: "500",
+            color: p().foreground,
+            numberOfLines: 1,
+            textOverflow: "ellipsis",
+          }}
+        >
+          {props.title}
+        </Text>
+        {props.subtitle ? (
+          <Text
+            style={{
+              fontSize: 11.5,
+              color: p().faintForeground,
+              numberOfLines: 1,
+              textOverflow: "ellipsis",
+            }}
+          >
+            {props.subtitle}
+          </Text>
+        ) : null}
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        {props.timestamp ? (
+          <Text style={{ fontSize: 11.5, color: p().faintForeground }}>{props.timestamp}</Text>
+        ) : null}
+        {props.pinned ? <LucentIcon name="pin" size={12} color={p().primaryBright} /> : null}
+        {props.onDismiss ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            iconOnly
+            icon="x"
+            accessibilityLabel={`Remove ${props.title}`}
+            onPress={props.onDismiss}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 /**
- * Smooth Home Hub recipe: Greeting + Big Clock, MediaCard, Focus/Timer row,
- * 3-segment Stash/To-do/Notifications list, WeekCalendar, Agenda list, and QuickAdd input.
+ * Lucent Home Hub recipe combining `lucent-nsh/shell` (`MediaCard`, `WeekCalendar`, `AgendaRow`)
+ * with `nsh-ui` (`Button`, `Input`, `InputGroup`, `Tabs`, `Checkbox`) synchronized via `LucentProvider`.
  */
 export function HomeHub(props: HomeHubProps): JSX.Element {
   const lucent = useLucent();
@@ -129,7 +223,7 @@ export function HomeHub(props: HomeHubProps): JSX.Element {
   };
 
   return (
-    <View style={[{ gap: 8 }, props.style]}>
+    <View style={[{ gap: 10 }, props.style]}>
       {/* Header */}
       <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
         <View>
@@ -151,15 +245,23 @@ export function HomeHub(props: HomeHubProps): JSX.Element {
           >
             {props.clockLabel ?? "16:29"}
           </Text>
-          <LucentIconButton
-            icon={lucent.mode() === "dark" ? "sun" : "moon"}
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
             accessibilityLabel="Toggle color theme"
             onPress={() => lucent.toggleMode()}
-          />
+          >
+            <LucentIcon
+              name={lucent.mode() === "dark" ? "sun" : "moon"}
+              size={15}
+              color={p().mutedForeground}
+            />
+          </Button>
         </View>
       </View>
 
-      {/* Media Card */}
+      {/* Album-tinted MediaCard */}
       <MediaCard
         track={SAMPLE_TRACKS[trackIdx()]}
         elapsedSec={elapsed()}
@@ -177,14 +279,13 @@ export function HomeHub(props: HomeHubProps): JSX.Element {
         onOutputPress={() => props.onNotify?.("Audio output: Headphones")}
       />
 
-      {/* Timer & Focus Row */}
+      {/* Timer & Focus Row powered by nsh-ui InputGroup + Button */}
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
           gap: 6,
           padding: 6,
-          paddingLeft: 10,
           borderRadius: lucent.radii().card,
           borderCurve: "continuous",
           backgroundColor: p().card,
@@ -192,58 +293,64 @@ export function HomeHub(props: HomeHubProps): JSX.Element {
           borderColor: p().line,
         }}
       >
-        <LucentInput
-          leadingIcon="timer"
-          placeholder="Timer: 1h 30…"
-          value={timerDraft()}
-          onChange={(e) => timerDraft.set(e.value)}
-          onSubmit={(e) => {
-            if (e.text.trim()) {
-              props.onNotify?.(`Timer started: ${e.text.trim()}`);
-              timerDraft.set("");
-            }
-          }}
-          height={30}
-          containerStyle={{
-            flex: 1,
-            backgroundColor: "transparent",
-            borderWidth: 0,
-            paddingLeft: 2,
-            paddingRight: 2,
-          }}
-        />
-        <PillChip label="5 min" onPress={() => props.onNotify?.("Started 5 min timer")} />
-        <PillChip label="15 min" onPress={() => props.onNotify?.("Started 15 min timer")} />
-        <LucentButton
+        <InputGroup variant="unstyled" size="sm" style={{ flex: 1 }}>
+          <InputGroupAddon align="inlineStart">
+            <LucentIcon name="timer" size={14} color={p().faintForeground} />
+          </InputGroupAddon>
+          <Input
+            accessibilityLabel="Timer duration"
+            placeholder="Timer: 1h 30…"
+            value={timerDraft()}
+            onChange={({ value }) => timerDraft.set(value)}
+            onSubmit={({ value }) => {
+              if (value.trim()) {
+                props.onNotify?.(`Timer started: ${value.trim()}`);
+                timerDraft.set("");
+              }
+            }}
+          />
+        </InputGroup>
+        <Button variant="secondary" size="xs" onPress={() => props.onNotify?.("Started 5 min timer")}>
+          5 min
+        </Button>
+        <Button variant="secondary" size="xs" onPress={() => props.onNotify?.("Started 15 min timer")}>
+          15 min
+        </Button>
+        <Button
           testID="focus-25-btn"
-          variant="primary"
-          size="sm"
-          pill
-          icon="target"
-          label={focusRunning() ? "Focusing…" : "Focus 25"}
+          variant="default"
+          size="xs"
           onPress={() => {
             focusRunning.set(!focusRunning());
             props.onNotify?.(focusRunning() ? "Focus 25 session started" : "Focus paused");
           }}
-        />
+        >
+          <LucentIcon name="target" size={13} color={p().primaryForeground} />
+          {focusRunning() ? "Focusing…" : "Focus 25"}
+        </Button>
       </View>
 
-      {/* Segmented Control */}
-      <SegmentedControl
+      {/* Segmented Tabs powered by nsh-ui Tabs */}
+      <Tabs
         value={tab()}
-        onChange={(v) => tab.set(v)}
-        items={[
-          { value: "stash", label: "Stash" },
-          { value: "todo", label: "To do", count: todos().filter((t) => !t.done).length },
-          { value: "notif", label: "Notifications", count: notifications().length },
-        ]}
-      />
+        onChange={({ value }) => tab.set(value as "stash" | "todo" | "notif")}
+      >
+        <TabsList accessibilityLabel="Home sections" size="sm">
+          <TabsTrigger value="stash">Stash</TabsTrigger>
+          <TabsTrigger value="todo" count={String(todos().filter((t) => !t.done).length)}>
+            To do
+          </TabsTrigger>
+          <TabsTrigger value="notif" count={String(notifications().length)}>
+            Notifications
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
-      {/* Dynamic List */}
-      <View style={{ gap: 3, minHeight: 160 }}>
+      {/* Dynamic Feed List */}
+      <View style={{ gap: 4, minHeight: 156 }}>
         {tab() === "stash"
           ? stash().map((item) => (
-              <ListItem
+              <CompactFeedRow
                 icon={item.icon}
                 title={item.title}
                 subtitle={item.subtitle}
@@ -255,17 +362,21 @@ export function HomeHub(props: HomeHubProps): JSX.Element {
             ))
           : tab() === "todo"
             ? todos().map((t) => (
-                <LucentCheckbox
-                  checked={t.done}
-                  label={t.title}
-                  description={t.subtitle}
-                  onChange={(e) =>
-                    todos.set(todos().map((row) => (row.id === t.id ? { ...row, done: e.checked } : row)))
-                  }
-                />
+                <View style={{ padding: 6 }}>
+                  <Checkbox
+                    checked={t.done}
+                    onChange={({ checked }) =>
+                      todos.set(
+                        todos().map((row) => (row.id === t.id ? { ...row, done: checked } : row)),
+                      )
+                    }
+                  >
+                    {t.title}
+                  </Checkbox>
+                </View>
               ))
             : notifications().map((n) => (
-                <ListItem
+                <CompactFeedRow
                   icon={n.icon}
                   title={n.title}
                   subtitle={n.subtitle}
@@ -275,7 +386,7 @@ export function HomeHub(props: HomeHubProps): JSX.Element {
               ))}
       </View>
 
-      {/* Calendar & Agenda */}
+      {/* Compact Desktop WeekCalendar & Agenda */}
       <WeekCalendar
         monthLabel="May 2026"
         days={WEEK_DAYS}
@@ -298,13 +409,19 @@ export function HomeHub(props: HomeHubProps): JSX.Element {
         ))}
       </View>
 
-      <QuickAddInput
-        testID="agenda-add-input"
-        placeholder="Add to today: lunch 13:00"
-        value={agendaDraft()}
-        onChange={(e) => agendaDraft.set(e.value)}
-        onSubmit={(e) => addAgenda(e.text)}
-      />
+      <InputGroup size="sm">
+        <InputGroupAddon align="inlineStart">
+          <LucentIcon name="plus" size={14} color={p().faintForeground} />
+        </InputGroupAddon>
+        <Input
+          testID="agenda-add-input"
+          accessibilityLabel="Quick add agenda event"
+          placeholder="Add to today: lunch 13:00"
+          value={agendaDraft()}
+          onChange={({ value }) => agendaDraft.set(value)}
+          onSubmit={({ value }) => addAgenda(value)}
+        />
+      </InputGroup>
     </View>
   );
 }

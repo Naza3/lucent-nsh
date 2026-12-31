@@ -1,5 +1,5 @@
 /**
- * Safe minimal recursive-descent arithmetic evaluator for Smooth-style inline Start Menu calculations.
+ * Safe minimal recursive-descent arithmetic evaluator for Lucent inline launcher calculations.
  * Pure TypeScript with zero `eval` / `Function` usage.
  */
 export function evaluateSimpleArithmetic(input: string): number | null {

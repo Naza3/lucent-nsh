@@ -1,6 +1,6 @@
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { createAnimatedValue, Easing, platform, split, View } from "nsh";
-import { useLucent } from "./provider.tsx";
+import { useLucent } from "../glass/provider.tsx";
 
 export interface TactileProps extends Omit<ViewProps, "style"> {
   disabled?: boolean;
@@ -17,7 +17,7 @@ export interface TactileProps extends Omit<ViewProps, "style"> {
 }
 
 /**
- * Tactile interactive wrapper providing Smooth's signature touch feel:
+ * Tactile interactive wrapper providing Lucent's signature touch feel:
  * - Native UI-thread press scale (`scale(0.94)`) with spring release (zero JS round-trip)
  * - Android native ripple + Desktop/iOS/Web UI-thread radial light bloom
  * - Automatic generous touch `hitSlop` on mobile / touch targets
@@ -114,6 +114,7 @@ export function Tactile(props: TactileProps): JSX.Element {
     >
       {local.ripple !== false && platform.os !== "android" ? (
         <View
+          accessibilityElementsHidden
           style={{
             position: "absolute",
             top: 0,

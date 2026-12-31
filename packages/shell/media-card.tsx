@@ -1,10 +1,10 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { Text, View } from "nsh";
+import { platform, Text, View } from "nsh";
 import { Button as BaseButton, Slider } from "nsh/base";
-import { ContextTintCard } from "../core/glass-surface.tsx";
-import { LucentIcon } from "../core/icons.tsx";
-import { useLucent } from "../core/provider.tsx";
-import { LucentIconButton } from "../ui/button.tsx";
+import { ContextTintCard } from "../glass/glass-surface.tsx";
+import { LucentIcon, type LucentIconName } from "../glass/icons.tsx";
+import { useLucent } from "../glass/provider.tsx";
+import { deriveHueAccent } from "../theme/derive.ts";
 
 export interface MediaTrack {
   title: string;
@@ -33,13 +33,49 @@ function fmtSec(sec: number): string {
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
+function MediaIconAction(props: {
+  icon: LucentIconName;
+  size: number;
+  iconSize: number;
+  accessibilityLabel: string;
+  onPress: () => void;
+}): JSX.Element {
+  const lucent = useLucent();
+  const p = () => lucent.palette();
+  return (
+    <BaseButton
+      accessibilityLabel={props.accessibilityLabel}
+      hitSlop={platform.desktop ? 2 : 10}
+      onPress={props.onPress}
+      style={{
+        width: props.size,
+        height: props.size,
+        borderRadius: lucent.radii().badge,
+        borderCurve: "continuous",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "transparent",
+        transitionProperty: "transform, background-color, opacity",
+        transitionDuration: lucent.motion().durationFast,
+        transitionTimingFunction: lucent.motion().springSnappyCss,
+      }}
+      hoverStyle={platform.desktop ? { backgroundColor: p().cardHover } : undefined}
+      activeStyle={lucent.isReducedMotion() ? { opacity: 0.78 } : { scale: lucent.motion().pressScale }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineColor: p().ring, outlineOffset: 1 }}
+    >
+      <LucentIcon name={props.icon} size={props.iconSize} color={p().mutedForeground} />
+    </BaseButton>
+  );
+}
+
 /**
- * Smooth album-tinted music player card with interactive seek scrubber,
+ * Lucent album-tinted music player card with interactive artwork-hue seek scrubber,
  * solid inverted play/pause orb, and tabular timestamps.
  */
 export function MediaCard(props: MediaCardProps): JSX.Element {
   const lucent = useLucent();
   const p = () => lucent.palette();
+  const artworkAccent = () => deriveHueAccent(props.track.artworkHue, lucent.mode());
 
   return (
     <ContextTintCard
@@ -59,7 +95,14 @@ export function MediaCard(props: MediaCardProps): JSX.Element {
       />
 
       <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
-        <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text
               style={{
@@ -85,7 +128,7 @@ export function MediaCard(props: MediaCardProps): JSX.Element {
             </Text>
           </View>
           {props.onOutputPress ? (
-            <LucentIconButton
+            <MediaIconAction
               icon="cast"
               size={26}
               iconSize={14}
@@ -106,8 +149,13 @@ export function MediaCard(props: MediaCardProps): JSX.Element {
           }}
           style={{ height: 14, justifyContent: "center" }}
           trackStyle={{ height: 3.5, borderRadius: 99, backgroundColor: p().track }}
-          rangeStyle={{ height: 3.5, borderRadius: 99, backgroundColor: "#d8ac66" }}
-          thumbStyle={{ width: 10, height: 10, borderRadius: 99, backgroundColor: "#e5be7e" }}
+          rangeStyle={{ height: 3.5, borderRadius: 99, backgroundColor: artworkAccent().primary }}
+          thumbStyle={{
+            width: 10,
+            height: 10,
+            borderRadius: 99,
+            backgroundColor: artworkAccent().bright,
+          }}
         />
 
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -116,7 +164,7 @@ export function MediaCard(props: MediaCardProps): JSX.Element {
           </Text>
 
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <LucentIconButton
+            <MediaIconAction
               icon="prev"
               size={28}
               iconSize={14}
@@ -137,14 +185,11 @@ export function MediaCard(props: MediaCardProps): JSX.Element {
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.22)",
               }}
               activeStyle={lucent.isReducedMotion() ? { opacity: 0.85 } : { scale: 0.92 }}
+              focusVisibleStyle={{ outlineWidth: 2, outlineColor: p().ring, outlineOffset: 2 }}
             >
-              <LucentIcon
-                name={props.playing ? "pause" : "play"}
-                size={14}
-                color={p().playFg}
-              />
+              <LucentIcon name={props.playing ? "pause" : "play"} size={14} color={p().playFg} />
             </BaseButton>
-            <LucentIconButton
+            <MediaIconAction
               icon="next"
               size={28}
               iconSize={14}

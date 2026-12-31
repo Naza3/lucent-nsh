@@ -2,56 +2,54 @@
 
 # lucent-nsh
 
-**Frosted-glass, wallpaper-tinted, WCAG-verified UI component library for [Native Shell (`nsh`)](https://github.com/longbridge/nsh).**
+**Frosted-glass material engine, 360° dynamic WCAG wallpaper-tint themes, visual effects, and desktop shell companion for [`nsh-ui`](https://github.com/native-shell/nsh-ui) & [Native Shell (`nsh`)](https://github.com/longbridge/nsh).**
 
-[![Live Playground](https://img.shields.io/badge/live%20demo-GitHub%20Pages-8B7CF6?style=flat-square)](https://naza3.github.io/lucent-nsh/)
+[![Interactive Preview](https://img.shields.io/badge/Live%20Preview-GitHub%20Pages-8B7CF6?style=flat-square)](https://naza3.github.io/lucent-nsh/)
 [![NSH](https://img.shields.io/badge/nsh-%3E%3D0.12-6366F1?style=flat-square)](https://github.com/longbridge/nsh)
-[![Components](https://img.shields.io/badge/components-40%2B-4F46E5?style=flat-square)](#component-catalog)
-[![WCAG AA](https://img.shields.io/badge/WCAG%20AA-360%C2%B0%20verified-22C55E?style=flat-square)](#dynamic-wallpaper-hue-theming)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-0EA5E9?style=flat-square)](#install)
+[![nsh-ui Companion](https://img.shields.io/badge/nsh--ui-Companion-4F46E5?style=flat-square)](https://github.com/native-shell/nsh-ui)
+[![WCAG AA](https://img.shields.io/badge/WCAG%20AA-360%C2%B0%20Verified-22C55E?style=flat-square)](#dynamic-wallpaper-tint--nsh-ui-live-sync)
+[![Zero Dependencies](https://img.shields.io/badge/Core%20Dependencies-0-0EA5E9?style=flat-square)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
-[**Live Interactive Playground ↗**](https://naza3.github.io/lucent-nsh/) · **English** · [简体中文](./README.zh-CN.md)
+[**Live Playground ↗**](https://naza3.github.io/lucent-nsh/) · **English** · [简体中文](./README.zh-CN.md)
 
 </div>
 
 ---
 
-**Lucent** brings a restrained, luminous floating-glass design system — inspired by [Smooth](https://github.com/fursonek/smooth), Apple Liquid Glass, and Windows Fluent Acrylic — to cross-platform [Native Shell (NSH)](https://github.com/longbridge/nsh) apps on **macOS, Windows, iOS, Android, Linux, and Web**.
+**Lucent** v0.2 is the specialized **native glass material, dynamic theming, visual effects, and desktop shell companion** for [Native Shell (NSH)](https://github.com/longbridge/nsh) and [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui).
 
-It ships as a zero-dependency standard `nshm` TSX library with **40+ accessible `nsh/base` business controls**, **desktop shell widgets** (floating island bar, Dynamic Pill morphing, dock magnification, 2D canvas telemetry), a **360° dynamic hue token engine**, and a **4-tier cross-platform glass material resolver**.
+Instead of re-implementing 55 general-purpose form controls that `nsh-ui` already excels at, `lucent-nsh` stays laser-focused on what neutral enterprise UI kits deliberately avoid:
+- **Zero-dependency core layers** (`lucent-nsh/theme`, `lucent-nsh/glass`, `lucent-nsh/effects`, `lucent-nsh/shell`) — pure TypeScript/TSX with instant hot-reload and OTA support.
+- **Live `nsh-ui` synchronization** — `LucentProvider` computes 170+ WCAG-verified `nsh-ui` tokens from a single wallpaper hue (`0–360°`) and pushes them live via NSH `setTheme()`, instantly tinting all 55 `nsh-ui` components alongside Lucent glass surfaces.
+- **Cross-platform native glass + automatic nested-blur prevention** — Apple Liquid Glass (macOS/iOS 26+), macOS `NSVisualEffectView`, Windows 11 `HostBackdropBrush` (with Win32 popover ghosting protection), Android 13+ refractive glass, Web `backdropFilter`, plus automatic inner-card downgrade via `GlassDepthContext`.
+- **Signature visual effects & desktop shell HUD** — `SpotlightCard`, UI-thread `BorderBeam`, `AuroraBackdrop`, `Tactile`, `IslandBar`, `DynamicPill` (`sharedBounds`), `DockBar`, `FloatingToolbar`, `GlassSidebar`, `QuickTile`, `PillSlider`, 2D Canvas `TelemetryRing` / `Sparkline`, and `MediaCard`.
 
-## Preview
+## Visual Preview
 
 <p align="center">
-  <img src="./docs/assets/uikit-dark.png" alt="lucent-nsh Standard UI Kit Showcase (Dark)" width="100%" />
+  <img src="./docs/assets/uikit-dark.png" alt="lucent-nsh Showcase (Dark Mode)" width="100%" />
 </p>
 
-| Floating-Glass Desktop Shell (Dark · Lavender) | Adaptive Light Mode (Quick Settings · Macaron) |
+| Floating Frosted-Glass Desktop Shell (Dark · Lavender) | Adaptive Light Mode (Quick Settings · Pastel Mesh) |
 | :---: | :---: |
-| <img src="./docs/assets/home-dark.png" alt="lucent-nsh Home Hub Dark" /> | <img src="./docs/assets/quick-light.png" alt="lucent-nsh Quick Settings Light" /> |
+| <img src="./docs/assets/home-dark.png" alt="lucent-nsh Home Hub Dark Mode" /> | <img src="./docs/assets/quick-light.png" alt="lucent-nsh Quick Settings Light Mode" /> |
 
-## Highlights
-
-- **Standard `nshm` TSX Package**: Install directly in any NSH `0.12+` app via `nsh add github:Naza3/lucent-nsh` with **28 granular subpath exports** and automatic tree-shaking (`~49 KB` bundled JS for a typical form screen).
-- **40+ Accessible Business & Shell Components**: Every interactive control wraps native `nsh/base` primitives for full keyboard navigation, focus rings, screen-reader semantics, and adaptive desktop-popover / mobile-sheet presentation.
-- **360° Dynamic Hue Engine + `theme.json`**: A single `seedHue` (`0–360°`) or `wallpaperTint` derives the entire dark, light, solid, and high-contrast palette with automated WCAG contrast clamping (`≥ 5.0:1` dark accent, `≥ 4.5:1` light accent, automatic `primaryForeground` ink polarity). Ships `lucent-nsh/theme.json` for zero-drift Tailwind class sync.
-- **4-Tier Cross-Platform Glass Engine**: `<GlassSurface>` resolves the best native material automatically on every OS and version without double-blur stacking or Windows popup ghosting.
-- **Extensible Icon System (`IconSource`)**: Pass built-in monochrome icon names (`"search"`, `"wifi"`, …), external SVG/asset URIs (`{ src, tint? }` e.g. Lucide), or arbitrary `JSX.Element` nodes to any button, input, menu item, or tile.
-- **Calm / Reduced-Motion First**: Automatically honors OS `reduceMotion()` and offers `expressive`, `snappy`, and `calm` spring presets plus battery-capped 24–30 Hz continuous animations.
-
-## Install
+## Installation
 
 ```bash
-# Install directly from GitHub in any NSH 0.12+ project (resolves newest version tag)
+# Install official nsh-ui base controls + lucent-nsh companion
+nsh add nsh-ui
 nsh add github:Naza3/lucent-nsh
 
-# Or pin a specific tag / link a local checkout during development
-nsh add github:Naza3/lucent-nsh --tag v0.1.0
+# Or pin a version tag / local development checkout
+nsh add github:Naza3/lucent-nsh --tag v0.2.0
 nsh add --path /path/to/lucent-nsh
 ```
 
-Optionally copy [`packages/theme/theme.json`](./packages/theme/theme.json) (or generate one for any custom hue with `buildNshThemeJson(seedHue)` from `lucent-nsh/theme`) and point your app's `nsh.json` at it so Tailwind utilities (`bg-primary`, `text-foreground`, `border-border`) stay aligned with `LucentProvider`:
+> Using only `lucent-nsh/theme`, `lucent-nsh/glass`, `lucent-nsh/effects`, or `lucent-nsh/shell` requires **zero external dependencies** (no Rust/WASM build required if you don't install `nsh-ui`). `lucent-nsh/recipes` composes both `lucent-nsh` and `nsh-ui`.
+
+Optionally point `nsh.json` `"theme"` at [`packages/theme/theme.json`](./packages/theme/theme.json) (or generate one for any hue via `buildNshUiThemeJson({ seedHue })`) so initial first-frame render matches `LucentProvider`:
 
 ```json
 {
@@ -59,13 +57,10 @@ Optionally copy [`packages/theme/theme.json`](./packages/theme/theme.json) (or g
 }
 ```
 
-## Quick Start
-
-Both clean unprefixed names (`Button`, `Card`, `Select`, `Dialog`, `ToastHost`) and collision-safe prefixed names (`LucentButton`, `LucentCard`, `LucentSelect`, …) are exported from `lucent-nsh/ui`.
+## Quick Start (`lucent-nsh` × `nsh-ui`)
 
 ```tsx
 import { mount, signal } from "nsh";
-import { GlassSurface, LucentProvider, svgDataUri } from "lucent-nsh/core";
 import {
   Button,
   Card,
@@ -73,165 +68,190 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  createToastController,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Field,
+  FieldLabel,
   Select,
-  ToastHost,
-} from "lucent-nsh/ui";
+  Toaster,
+  toast,
+} from "nsh-ui";
+import { AuroraBackdrop, BorderBeam, SpotlightCard } from "lucent-nsh/effects";
+import { GlassSurface, LucentProvider, useGlassStyle, useLucent } from "lucent-nsh/glass";
+import { FloatingToolbar, FloatingToolbarItem, GlassSidebar } from "lucent-nsh/shell";
 
-function App() {
-  const toast = createToastController();
+function WorkspaceScreen() {
+  const lucent = useLucent();
+  const dialogGlass = useGlassStyle({ role: "floating", radius: "panel" });
   const region = signal<string | null>("tokyo");
 
   return (
-    <LucentProvider seedHue={250} mode="system" surfaceStyle="glass">
-      <GlassSurface surfaceRole="floating" padding={20} style={{ gap: 14 }}>
-        <ToastHost controller={toast} placement="topRight" />
-        <Card>
-          <CardHeader>
-            <CardTitle>Workspace Settings</CardTitle>
-            <CardDescription>Frosted glass UI powered by Lucent</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Field label="Deployment Region">
-              <Select
-                value={region()}
-                onChange={(e) => region.set(e.value)}
-                items={[
-                  { value: "tokyo", title: "Tokyo (ap-northeast-1)" },
-                  { value: "frankfurt", title: "Frankfurt (eu-central-1)" },
-                  { value: "oregon", title: "Oregon (us-west-2)" },
-                ]}
-              />
-            </Field>
-            <Button
-              variant="primary"
-              icon={{ src: svgDataUri(`<path d="M5 12h14M12 5l7 7-7 7"/>`) }}
-              label="Save changes"
-              onPress={() => toast.success(`Saved region: ${region()}`)}
-            />
-          </CardContent>
-        </Card>
+    <AuroraBackdrop style={{ flexDirection: "row", padding: 16, gap: 16 }}>
+      <Toaster />
+
+      <GlassSidebar
+        width={220}
+        activeId="workspace"
+        items={[
+          { id: "workspace", icon: "layers", label: "Workspace" },
+          { id: "effects", icon: "sparkles", label: "Effects", badge: "New" },
+        ]}
+      />
+
+      <GlassSurface surfaceRole="floating" padding={20} style={{ flex: 1, gap: 16 }}>
+        <BorderBeam>
+          <SpotlightCard padding={18}>
+            <Card class="bg-transparent border-0 shadow-none p-0">
+              <CardHeader class="px-0">
+                <CardTitle>Workspace Settings</CardTitle>
+                <CardDescription>All nsh-ui controls follow Lucent's live 360° wallpaper hue</CardDescription>
+              </CardHeader>
+              <CardContent class="px-0 gap-3">
+                <Field>
+                  <FieldLabel>Region</FieldLabel>
+                  <Select
+                    accessibilityLabel="Deploy region"
+                    value={region()}
+                    onChange={({ value }) => region.set(value)}
+                    items={[
+                      { value: "tokyo", title: "Tokyo (ap-northeast-1)" },
+                      { value: "frankfurt", title: "Frankfurt (eu-central-1)" },
+                    ]}
+                  />
+                </Field>
+                <Button
+                  onPress={() => {
+                    lucent.setWallpaperTint("#10b981");
+                    void toast(`Saved ${region()} · Switched to Emerald tint`, { kind: "success" });
+                  }}
+                >
+                  Save & Tint Emerald
+                </Button>
+              </CardContent>
+            </Card>
+          </SpotlightCard>
+        </BorderBeam>
+
+        {/* Inject cross-platform native glass directly into nsh-ui DialogContent */}
+        <Dialog trigger={<Button variant="outline">Open Glass Dialog</Button>}>
+          <DialogContent style={dialogGlass().style}>
+            <DialogHeader>
+              <DialogTitle>Liquid Glass Modal</DialogTitle>
+              <DialogDescription>nsh-ui focus & keyboard semantics + Lucent cross-platform glass.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose>Close</DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <FloatingToolbar>
+          <FloatingToolbarItem icon="sparkles" label="Enhance" active />
+          <FloatingToolbarItem icon="pipette" label="Rose" onPress={() => lucent.setWallpaperTint("#ec4899")} />
+        </FloatingToolbar>
       </GlassSurface>
-    </LucentProvider>
+    </AuroraBackdrop>
   );
 }
 
-mount(App);
+mount(() => (
+  <LucentProvider seedHue={250} mode="system" surfaceStyle="glass" syncHostTheme>
+    <WorkspaceScreen />
+  </LucentProvider>
+));
 ```
 
-## Component Catalog
+## Architecture & Module Catalog
 
-### `lucent-nsh/core` — Primitives, Material & Icons
+### `lucent-nsh/theme` — 360° Dynamic Hue Engine & `nsh-ui` Token Bridge
 | Symbol | Description |
 | --- | --- |
-| `LucentProvider`, `useLucent` | Root reactive theme, hue, surface tier, and motion context |
-| `GlassSurface`, `ContextTintCard` | 4-tier native frosted-glass surface with 1px specular rim & elevation shadow |
-| `LucentWindow` | First-frame glass-ready desktop window wrapper (`normal`, `floating`, `overlay`) |
-| `Tactile` | Spring press-scale (`0.94`), pointer radial glow ripple, and desktop hover lift |
-| `BackdropWallpaper` | Multi-orb diffuse gradient canvas synced to `seedHue` and dark/light mode |
-| `LucentIcon` (`Icon`), `RenderIcon`, `AppIcon`, `svgDataUri` | Built-in monochrome icons, Fluent app tiles, and extensible `IconSource` renderer |
+| `deriveLucentPalette`, `deriveHueAccent`, `deriveBackdropMesh` | Pure deterministic 360° palette, contextual accent, and multi-orb mesh generators |
+| `buildNshUiThemeJson`, `toNshUiColorTokens`, `toNshUiScopeTokens` | Generates 170+ verified `nsh-ui` (`0.3.x`) + Tailwind tokens (incl. `menu-backdrop-blur`, WCAG-safe `destructive-foreground`, `ThemeScope` pairs) |
+| `contrastRatio`, `compositeOver`, `solveOnAccent`, `extractHueFromCssColor` | Zero-dependency WCAG 2.1 contrast solver & alpha-compositing utilities |
 
-### `lucent-nsh/ui` — General-Purpose Business UI Kit
-| Category | Components (`lucent-nsh/ui` — also exported with `Lucent*` prefix) |
+### `lucent-nsh/glass` — Cross-Platform Glass Engine & Subtree Scoping *(alias: `lucent-nsh/core`)*
+| Symbol | Description |
 | --- | --- |
-| **Actions** | `Button`, `IconButton`, `PillChip` |
-| **Inputs & Forms** | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `Input`, `Textarea`, `SearchBox`, `QuickAddInput`, `Select`, `Combobox`, `RadioGroup`, `Radio`, `Checkbox`, `Switch` |
-| **Layout & Feedback** | `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`), `Alert`, `Separator`, `Progress`, `Skeleton`, `Spinner`, `Toast`, `ToastHost`, `createToastController`, `Badge`, `Avatar`, `Kbd` |
-| **Disclosure & Data** | `Accordion`, `Collapsible`, `Table`, `SegmentedControl`, `ListItem`, `WeekCalendar`, `AgendaRow` |
-| **Overlays & Modals** | `Dialog`, `ConfirmDialog`, `showNativeAlert`, `Popover`, `Menu`, `MenuItem`, `ContextMenu`, `HoverCard`, `Sheet`, `Tooltip` |
+| `LucentProvider`, `useLucent` | Root reactive theme/material/motion context with automatic NSH `setTheme()` live sync, `setWallpaperTint()`, and live `seedHue="system"` OS accent tracking |
+| `LucentThemeScope`, `useLucentScopeTokens` | Subtree hue/mode/surface override pairing directly with `nsh-ui`'s `<ThemeScope>` |
+| `GlassSurface`, `ContextTintCard`, `useGlassStyle`, `useGlassDepth` | Cross-platform 4-tier glass surface + memoized `nsh-ui` style injector + automatic nested-blur prevention (`GlassDepthContext`) |
+| `LucentWindow` | First-frame transparent / Win11 Acrylic / click-through (`box-none`) OS window wrapper |
+| `BackdropWallpaper` | Multi-orb diffuse wallpaper dynamically linked to `seedHue` & `mode` |
+| `LucentIcon` (`Icon`), `RenderIcon`, `AppIcon`, `svgDataUri` | Fully reactive `IconSource` renderer (`LucentIconName` \| `{ src, tint? }` \| `JSX.Element`) |
 
-### `lucent-nsh/shell` — Floating Desktop Shell Widgets
+### `lucent-nsh/effects` — Signature Visual & Tactile Effects
 | Component | Description |
 | --- | --- |
-| `IslandBar`, `GlassIsland` | Centered row of independent 44pt floating glass taskbar capsules |
-| `DynamicPill`, `DynamicPillTrigger`, `DynamicPillPanel` | Native `sharedBounds` capsule-to-panel Dynamic Island morphing |
-| `DockBar` | App dock with running indicators and pointer-proximity magnification |
-| `QuickTile`, `PillSlider` | Quick Settings toggle tiles (`2×2` & compact) and 38pt embedded-icon capsule sliders |
-| `TelemetryRing`, `Sparkline`, `ActivityHeatmap` | 2D Canvas hardware telemetry rings, live line waveforms, and 7-day heat strips |
-| `MediaCard`, `KeycapBar` | Album-tinted audio player card and bottom keyboard-shortcut legend |
+| `Tactile` | Native UI-thread spring press scale (`0.94`), pointer radial light bloom, Android native ripple |
+| `SpotlightCard` | Desktop pointer-tracking specular radial spotlight card with nested-blur safety |
+| `BorderBeam` | Zero-JS-loop native UI-thread animated specular border beam (`30Hz` capped, pauses in `reduceMotion` / `contrast`) |
+| `AuroraBackdrop` | Dynamic `seedHue`-linked ambient aurora canvas with low-frequency breathing sheen |
 
-### `lucent-nsh/recipes` — Composed Reference Panels
-- `HomeHub` — Greeting, tabular clock, MediaCard, Focus timer, Stash / To-do / Notifications tabs, WeekCalendar, Agenda, and QuickAdd.
-- `QuickSettingsPanel` — `2×2` primary tiles, brightness & volume `PillSlider`s, `2×4` toggle grid, and battery/power footer.
-- `LauncherPalette` — Searchable app launcher with safe inline arithmetic evaluator (`(14 * 24) + 64`).
-- `ClipboardSplit` — Master-detail clipboard history panel (`Win+V`) with filter tabs, preview pane, and `KeycapBar`.
+### `lucent-nsh/shell` — Floating Desktop Shell & HUD Widgets
+| Component | Description |
+| --- | --- |
+| `IslandBar`, `GlassIsland` | Centered floating multi-island glass taskbar (`44pt` tall, `pointerEvents: "box-none"`) |
+| `DynamicPill`, `DynamicPillTrigger`, `DynamicPillPanel` | Native `sharedBounds` container morph between taskbar pill and expanded glass panel |
+| `DockBar` | Floating app dock with cosine-falloff magnification, spring hop, keyboard a11y, and `IconSource` + Fluent icons |
+| `FloatingToolbar`, `FloatingToolbarItem`, `FloatingToolbarSeparator` | Contextual macOS/Linear-style floating glass pill toolbar |
+| `GlassSidebar` | Collapsible desktop frosted-glass navigation rail & sidebar with active specular pills and badges |
+| `QuickTile`, `PillSlider` | Control Center large/small tiles and `38pt` thick capsule sliders (`IconSource` + fractional step precision) |
+| `TelemetryRing`, `Sparkline`, `ActivityHeatmap` | 2D Canvas concentric progress rings, real-time waveforms, and 7-day activity strips |
+| `MediaCard`, `KeycapBar`, `WeekCalendar`, `AgendaRow` | Artwork-hue tinted media card, shortcut footer bar, and compact desktop week strip |
 
-## Cross-Platform Glass Matrix
+### `lucent-nsh/recipes` — Complete `nsh-ui` × `lucent-nsh` Reference Screens
+- `HomeHub`, `QuickSettingsPanel`, `LauncherPalette`, `ClipboardSplit` — real-world desktop shell panels combining `nsh-ui` controls with `lucent-nsh` glass & shell widgets.
 
-`<GlassSurface>` automatically resolves the optimal native material via [`resolveMaterialTier`](./packages/core/material-resolver.ts):
-
-| Platform | Tier | Rendering Strategy |
-| --- | --- | --- |
-| **macOS 26+ / iOS 26+** | `liquid` | Native Apple Liquid Glass (`backgroundColor: "transparent"` + `glassTintColor`, no `macos.backdrop`) |
-| **macOS 14–15** | `host-blur` / `backdrop-blur` | `NSVisualEffectView` (`behindWindow`) for islands, `backdropFilter` in-app |
-| **Windows 11 (22000+)** | `host-blur` / `backdrop-blur` | Per-view `HostBackdropBrush` for islands; near-opaque (`0.95`) for popovers to prevent blur ghosting |
-| **Android 13+ (API 33+)** | `liquid` | Refractive glass / `backdropFilter` surface |
-| **Windows 10 / Linux / Web** | `backdrop-blur` / `opaque` | CSS `backdropFilter` on Web; crisp hue-tinted solid surfaces where compositor blur is unavailable |
-| **Solid / High-Contrast** | `opaque` | Deterministic high-contrast opaque surfaces on every platform |
-
-## Dynamic Wallpaper-Hue Theming
+## Dynamic Wallpaper Tint & `nsh-ui` Live Sync
 
 ```tsx
 const lucent = useLucent();
 
-lucent.setSeedHue(158);           // Shift the entire design system to Emerald
-lucent.setWallpaperTint("#e879f9"); // Or extract hue directly from any hex/rgb color
-lucent.toggleMode();              // Dark <-> Light
+lucent.setSeedHue(158);             // Switch entire app (Lucent + nsh-ui + Tailwind) to Emerald
+lucent.setSeedHue("system");        // Track OS accentColor() reactively
+lucent.setWallpaperTint("#e879f9"); // Extract hue from any hex/rgb/rgba color
+lucent.toggleMode();                // Dark <-> Light
 lucent.setSurfaceStyle("contrast"); // "glass" | "solid" | "contrast"
-lucent.setMotionPreset("calm");   // "expressive" | "snappy" | "calm"
+lucent.setMotionPreset("calm");     // "expressive" | "snappy" | "calm"
 ```
 
-Every hue slice across `0°–360°` (tested every `15°` × Dark/Light × Glass/Solid/Contrast = **144 combinations**, 1,479 assertions) is verified against WCAG contrast invariants.
+All 360° hues (24 hue steps × 2 modes × 3 surface styles = **144 combinations**) are verified in unit tests for:
+- Body ink, primary accent, primary button foreground, and **all semantic status foregrounds** (`destructive-foreground`, `success-foreground`, `warning-foreground`, `info-foreground` — dark destructive achieves `6.86:1`),
+- Alpha-composited glass surface contrast (`compositeOver`),
+- Zero drift between `packages/theme/theme.json` and `buildNshUiThemeJson()`,
+- 100% token key compatibility with `native-shell/nsh-ui`.
 
-## Extensible Icons (`IconSource`)
+## Migrating from v0.1 to v0.2
 
-Every component with an `icon` prop accepts all three forms seamlessly:
+v0.2 removes `lucent-nsh/ui` so `lucent-nsh` focuses 100% on glass materials, dynamic theming, effects, and desktop shell widgets alongside official `nsh-ui`:
 
-```tsx
-// 1. Built-in Lucent monochrome icon name
-<Button icon="search" label="Search" />
+| v0.1 Import | v0.2 Replacement |
+| --- | --- |
+| `Button`, `Input`, `Field`, `Select`, `Combobox`, `Checkbox`, `Switch`, `RadioGroup`, `Card`, `Dialog`, `AlertDialog`, `Popover`, `Sheet`, `Tabs`, `Table`, `Alert`, `Badge`, `Avatar`, `Kbd`, `ToastHost` from `lucent-nsh/ui` | Import from `nsh-ui` (`nsh add nsh-ui`); pair with `LucentProvider` (`syncHostTheme`) and `useGlassStyle()` |
+| `lucent-nsh/core` | `lucent-nsh/glass` (`lucent-nsh/core` kept as transition alias) |
+| `Tactile` from `lucent-nsh/core` | `Tactile` from `lucent-nsh/effects` |
+| `WeekCalendar`, `AgendaRow` from `lucent-nsh/ui` | `lucent-nsh/shell` or `lucent-nsh/week-strip` |
+| `evaluateSimpleArithmetic` from `lucent-nsh/theme` | `lucent-nsh/shell` or `lucent-nsh/recipes` |
 
-// 2. External SVG data URI or asset path (e.g. Lucide / Fluent SVG)
-<Button icon={{ src: svgDataUri(`<path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 17l-6.5 4 2-7.5L2 9h7z"/>`) }} label="Star" />
-
-// 3. Any custom JSX element
-<Button icon={<MyCustomBadge />} label="Custom" />
-```
-
-## Subpath Exports & Architecture
-
-```text
-lucent-nsh/
-├── nsh.json                    # Package manifest & 28 granular subpath exports
-├── packages/
-│   ├── theme/                  # 360° WCAG contrast math, palette derivation, theme.json
-│   ├── core/                   # LucentProvider, GlassSurface, LucentWindow, Tactile, Icons
-│   ├── ui/                     # 40+ general-purpose nsh/base components
-│   ├── shell/                  # IslandBar, DynamicPill, DockBar, Telemetry, MediaCard
-│   └── recipes/                # HomeHub, QuickSettings, LauncherPalette, ClipboardSplit
-├── apps/gallery/               # Live interactive showcase & headless NSH test suite
-└── tests/                      # Unit tests (WCAG 360° gate, theme.json sync, material matrix)
-```
-
-Import from layer barrels (`lucent-nsh/core`, `lucent-nsh/ui`, `lucent-nsh/shell`, `lucent-nsh/theme`, `lucent-nsh/recipes`) or individual subpaths (`lucent-nsh/button`, `lucent-nsh/form`, `lucent-nsh/feedback`, `lucent-nsh/disclosure`, `lucent-nsh/glass-surface`, `lucent-nsh/dynamic-pill`, etc.).
-
-## Development & Gallery
+## Local Development & Verification
 
 ```bash
-# Run the interactive gallery with live hot-reload (native desktop or web)
+# Run interactive gallery (desktop or web)
 nsh run apps/gallery
 nsh run apps/gallery --target web --port 8790 --auto-reload
 
-# Run the full quality gate
-bun run check        # TypeScript check (nsh check apps/gallery)
-bun run test:unit    # 360° WCAG contrast + theme.json drift + 4-tier material matrix
-bun run test:nsh     # NSH 0.12 headless layout, interaction & a11y suite
-bun run build:gallery
+# Quality gates
+bun run test:unit    # 360° WCAG contrast + compositeOver + nsh-ui token bridge + 4-tier/nested material matrix
+bun run check        # TypeScript check via NSH
+bun run test:nsh     # Headless NSH layout & interaction tests
 ```
 
-## Credits & License
+## License
 
-- Built for [Native Shell (`longbridge/nsh`)](https://github.com/longbridge/nsh).
-- Visual language inspired by [Smooth (`fursonek/smooth`)](https://github.com/fursonek/smooth).
-- Released under the [MIT License](./LICENSE).
+MIT License — built for [Native Shell (`longbridge/nsh`)](https://github.com/longbridge/nsh) & [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui).

@@ -60,15 +60,20 @@ export const LUCENT_ICONS = {
   externalLink: svgDataUri(`<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>`),
   sliders: svgDataUri(`<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>`),
   layers: svgDataUri(`<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>`),
+  sparkles: svgDataUri(`<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3l.7 1.8L21.5 5.5l-1.8.7L19 8l-.7-1.8-1.8-.7 1.8-.7L19 3z"/>`),
+  sidebar: svgDataUri(`<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/>`),
+  command: svgDataUri(`<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>`),
+  home: svgDataUri(`<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>`),
+  bolt: svgDataUri(`<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`),
 } as const;
 
 export type LucentIconName = keyof typeof LUCENT_ICONS;
 
 /**
- * Extensible icon input accepted by all `lucent-nsh` components:
- * - Built-in template icon name (`"search"`, `"wifi"`, `"check"`, …)
+ * Extensible icon input accepted across all `lucent-nsh` components:
+ * - Built-in template icon name (`"search"`, `"wifi"`, `"sparkles"`, …)
  * - External SVG / image asset URI (`{ src: "data:image/svg+xml,…", tint?: true }`)
- * - Any custom `JSX.Element` rendered directly
+ * - Any custom `JSX.Element` (including `nsh-ui` `<Icon>` or `nsh-icon-lucide` components)
  */
 export type IconSource = LucentIconName | { src: string; tint?: boolean } | JSX.Element;
 
@@ -108,14 +113,20 @@ export interface LucentIconProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Monochrome template SVG icon tinted explicitly via NSH's `tintColor`. */
+/** Monochrome template SVG icon tinted reactively via NSH's `tintColor`. */
 export function LucentIcon(props: LucentIconProps): JSX.Element {
-  const size = props.size ?? 16;
   return (
     <Image
       src={LUCENT_ICONS[props.name]}
       accessibilityElementsHidden
-      style={[{ width: size, height: size, tintColor: props.color }, props.style]}
+      style={[
+        {
+          width: props.size ?? 16,
+          height: props.size ?? 16,
+          tintColor: props.color,
+        },
+        props.style,
+      ]}
     />
   );
 }
@@ -128,26 +139,40 @@ export interface RenderIconProps {
 }
 
 /**
- * Universal icon renderer supporting built-in `LucentIconName`, custom `{ src, tint? }` SVG/asset URIs,
- * or arbitrary `JSX.Element` nodes so consumers can freely plug in Lucide or custom brand icon sets.
+ * Fully reactive universal icon renderer supporting built-in `LucentIconName`,
+ * custom `{ src, tint? }` SVG/asset URIs, or arbitrary `JSX.Element` nodes
+ * (including `nsh-ui` `<Icon>` and `nsh-icon-*` icons).
  */
 export function RenderIcon(props: RenderIconProps): JSX.Element {
-  const icon = props.icon;
-  const size = props.size ?? 16;
-  if (typeof icon === "string") {
-    return <LucentIcon name={icon as LucentIconName} size={size} color={props.color} style={props.style} />;
-  }
-  if (icon && typeof icon === "object" && "src" in icon && typeof icon.src === "string") {
-    const tint = icon.tint !== false ? props.color : undefined;
-    return (
-      <Image
-        src={icon.src}
-        accessibilityElementsHidden
-        style={[{ width: size, height: size, tintColor: tint }, props.style]}
-      />
-    );
-  }
-  return icon as JSX.Element;
+  return (
+    <>
+      {(() => {
+        const icon = props.icon;
+        const size = props.size ?? 16;
+        if (typeof icon === "string") {
+          return (
+            <LucentIcon
+              name={icon as LucentIconName}
+              size={size}
+              color={props.color}
+              style={props.style}
+            />
+          );
+        }
+        if (icon && typeof icon === "object" && "src" in icon && typeof icon.src === "string") {
+          const tint = icon.tint !== false ? props.color : undefined;
+          return (
+            <Image
+              src={icon.src}
+              accessibilityElementsHidden
+              style={[{ width: size, height: size, tintColor: tint }, props.style]}
+            />
+          );
+        }
+        return icon as JSX.Element;
+      })()}
+    </>
+  );
 }
 
 export interface AppIconProps {
@@ -158,12 +183,17 @@ export interface AppIconProps {
 
 /** Colorful Fluent-style app icon rendered from pure vector SVG data URI. */
 export function AppIcon(props: AppIconProps): JSX.Element {
-  const size = props.size ?? 24;
   return (
     <Image
       src={FLUENT_APP_ICONS[props.app]}
       accessibilityElementsHidden
-      style={[{ width: size, height: size }, props.style]}
+      style={[
+        {
+          width: props.size ?? 24,
+          height: props.size ?? 24,
+        },
+        props.style,
+      ]}
     />
   );
 }
