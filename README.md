@@ -4,13 +4,14 @@
 
 **Frosted-glass, wallpaper-tinted, WCAG-verified UI component library for [Native Shell (`nsh`)](https://github.com/longbridge/nsh).**
 
-[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.12-8B7CF6?style=flat-square)](https://github.com/longbridge/nsh)
-[![Components](https://img.shields.io/badge/components-40%2B-6366F1?style=flat-square)](#component-catalog)
+[![Live Playground](https://img.shields.io/badge/live%20demo-GitHub%20Pages-8B7CF6?style=flat-square)](https://naza3.github.io/lucent-nsh/)
+[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.12-6366F1?style=flat-square)](https://github.com/longbridge/nsh)
+[![Components](https://img.shields.io/badge/components-40%2B-4F46E5?style=flat-square)](#component-catalog)
 [![WCAG AA](https://img.shields.io/badge/WCAG%20AA-360%C2%B0%20verified-22C55E?style=flat-square)](#dynamic-wallpaper-hue-theming)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-0EA5E9?style=flat-square)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
-**English** · [简体中文](./README.zh-CN.md)
+[**Live Interactive Playground ↗**](https://naza3.github.io/lucent-nsh/) · **English** · [简体中文](./README.zh-CN.md)
 
 </div>
 

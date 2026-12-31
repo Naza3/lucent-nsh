@@ -4,13 +4,14 @@
 
 **面向 [Native Shell (`nsh`)](https://github.com/longbridge/nsh) 的悬浮毛玻璃、壁纸动态取色、WCAG 对比度自校准 UI 组件库。**
 
-[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.12-8B7CF6?style=flat-square)](https://github.com/longbridge/nsh)
-[![Components](https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-40%2B-6366F1?style=flat-square)](#组件目录)
+[![在线交互预览](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%A2%84%E8%A7%88-GitHub%20Pages-8B7CF6?style=flat-square)](https://naza3.github.io/lucent-nsh/)
+[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.12-6366F1?style=flat-square)](https://github.com/longbridge/nsh)
+[![Components](https://img.shields.io/badge/%E7%BB%84%E4%BB%B6-40%2B-4F46E5?style=flat-square)](#组件目录)
 [![WCAG AA](https://img.shields.io/badge/WCAG%20AA-360%C2%B0%20%E5%85%A8%E8%89%B2%E7%9B%B8%E9%AA%8C%E8%AF%81-22C55E?style=flat-square)](#动态壁纸取色与主题引擎)
 [![Zero Dependencies](https://img.shields.io/badge/%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-0-0EA5E9?style=flat-square)](#安装)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
-[English](./README.md) · **简体中文**
+[**在线交互游乐场 ↗**](https://naza3.github.io/lucent-nsh/) · [English](./README.md) · **简体中文**
 
 </div>
 
