@@ -42,18 +42,19 @@
 ## 安装
 
 ```bash
-# 在任意 NSH 0.12+ 项目中直接从 GitHub 安装
-nsh add github:Naza3/lucent-nsh@v0.1.0
+# 在任意 NSH 0.12+ 项目中直接从 GitHub 安装（自动解析最新版本标签）
+nsh add github:Naza3/lucent-nsh
 
-# 本地开发时也可通过路径直接接入
+# 或指定版本标签 / 本地开发路径接入
+nsh add github:Naza3/lucent-nsh --tag v0.1.0
 nsh add --path /path/to/lucent-nsh
 ```
 
-可选：在应用根目录 `nsh.json` 中指向 `theme.json`，让 Tailwind 类（`bg-primary`、`text-foreground`、`border-border` 等）与 `LucentProvider` 保持完全同步：
+可选：复制 [`packages/theme/theme.json`](./packages/theme/theme.json)（或通过 `lucent-nsh/theme` 中的 `buildNshThemeJson(seedHue)` 按任意色相生成），并在应用根目录 `nsh.json` 中指向该文件，让 Tailwind 类（`bg-primary`、`text-foreground`、`border-border` 等）与 `LucentProvider` 保持完全同步：
 
 ```json
 {
-  "theme": "./.nsh/modules/lucent-nsh/packages/theme/theme.json"
+  "theme": "./theme.json"
 }
 ```
 

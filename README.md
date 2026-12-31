@@ -42,18 +42,19 @@ It ships as a zero-dependency standard `nshm` TSX library with **40+ accessible 
 ## Install
 
 ```bash
-# Install directly from GitHub in any NSH 0.12+ project
-nsh add github:Naza3/lucent-nsh@v0.1.0
+# Install directly from GitHub in any NSH 0.12+ project (resolves newest version tag)
+nsh add github:Naza3/lucent-nsh
 
-# Or link a local checkout during development
+# Or pin a specific tag / link a local checkout during development
+nsh add github:Naza3/lucent-nsh --tag v0.1.0
 nsh add --path /path/to/lucent-nsh
 ```
 
-Optionally point your app's `nsh.json` at `theme.json` so Tailwind utilities (`bg-primary`, `text-foreground`, `border-border`) stay aligned with `LucentProvider`:
+Optionally copy [`packages/theme/theme.json`](./packages/theme/theme.json) (or generate one for any custom hue with `buildNshThemeJson(seedHue)` from `lucent-nsh/theme`) and point your app's `nsh.json` at it so Tailwind utilities (`bg-primary`, `text-foreground`, `border-border`) stay aligned with `LucentProvider`:
 
 ```json
 {
-  "theme": "./.nsh/modules/lucent-nsh/packages/theme/theme.json"
+  "theme": "./theme.json"
 }
 ```
 
