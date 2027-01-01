@@ -8,8 +8,10 @@ import {
   deriveLucentPalette,
   encodeLucentLook,
   evaluateThemeContrast,
+  LOOK_CODEC_VERSION,
   LUCENT_PRESETS,
   mergeNshThemeVars,
+  PRESET_STYLES,
   shuffleLucentLook,
   themeFromLucentLook,
   toPureNshUiTheme,
@@ -17,19 +19,38 @@ import {
 } from "../packages/theme/index.ts";
 
 describe("Lucent Unified Theme & Frosted-Glass Studio Engine", () => {
-  test("BigInt Base62 look codec round-trips every curated preset and URL", () => {
+  test("BigInt Base62 look codec emits versioned l1-... codes and round-trips every curated preset, legacy v0 code, and URL", () => {
     for (const preset of LUCENT_PRESETS) {
       const code = encodeLucentLook(preset.choices);
-      expect(code.startsWith("l")).toBe(true);
+      expect(code.startsWith(`l${LOOK_CODEC_VERSION}-`)).toBe(true);
       expect(code.length).toBeLessThanOrEqual(14);
 
       const decoded = decodeLucentLook(code);
       expect(decoded).not.toBeNull();
       expect(decoded).toEqual(preset.choices);
 
+      // Backward compatibility: legacy unversioned `l<base62>` decodes identically
+      const legacyCode = `l${code.slice(`l${LOOK_CODEC_VERSION}-`.length)}`;
+      expect(decodeLucentLook(legacyCode)).toEqual(preset.choices);
+
       const fromUrl = decodeLucentLook(`https://naza3.github.io/lucent-nsh/customize?look=${code}&mode=dark`);
       expect(fromUrl).toEqual(preset.choices);
     }
+
+    // Legacy hardcoded codes in docs & tests remain decodable
+    expect(decodeLucentLook("l86MFOaIJU")).toEqual(DEFAULT_STUDIO_CHOICES);
+    expect(decodeLucentLook("l9LUlXx6Iu")).not.toBeNull();
+    // Unknown future codec version is rejected cleanly
+    expect(decodeLucentLook("l99-86MFOaIJU")).toBeNull();
+    expect(decodeLucentLook("l0-86MFOaIJU")).toBeNull();
+  });
+
+  test("default composed theme names never duplicate the Lucent prefix", () => {
+    for (const style of PRESET_STYLES) {
+      const composed = composeLucentTheme({ ...DEFAULT_STUDIO_CHOICES, preset: style.id });
+      expect(composed.name.startsWith("Lucent Lucent")).toBe(false);
+    }
+    expect(composeLucentTheme(DEFAULT_STUDIO_CHOICES).name).toBe("Lucent Glass");
   });
 
   test("BigInt Base62 codec round-trips extreme boundary choices including 359° hue, 64px blur, 2.2 saturate", () => {

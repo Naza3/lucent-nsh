@@ -37,6 +37,77 @@ export interface NshThemeTokenOverrides {
   dark?: Record<string, string>;
 }
 
+const VALID_TOKEN_NAME_RE = /^[a-z][a-z0-9-]*$/i;
+const VALID_COLOR_VALUE_RE =
+  /^(?:transparent|#[0-9a-f]{3}|#[0-9a-f]{4}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\s*[\d.]+\s*[,\s]\s*[\d.]+\s*[,\s]\s*[\d.]+(?:\s*[,/]\s*[\d.]+%?)?\s*\)|hsla?\([^()]+\)|oklch\([^()]+\)|var\(--[a-z][a-z0-9-]*\))$/i;
+const NUMERIC_DIMENSION_TOKEN_RE =
+  /^(?:radius(?:-[a-z]+)?|button-radius|card-radius|dialog-radius|popover-radius|tabs-list-radius|toast-radius|tooltip-radius|control-height(?:-[a-z-]+)?|text-control|menu-backdrop-blur|duration|scale-active|card-shadow|dialog-shadow|popover-shadow|toast-shadow|icon-library)$/i;
+const VALID_NUMERIC_OR_LEN_RE = /^-?\d+(?:\.\d+)?(?:px|rem|em|%|ms)?$/;
+
+/**
+ * Validate a single `nsh-ui` token override before sending it to NSH `setTheme()`,
+ * preventing malformed inputs from triggering a `TypeError` that poisons subsequent updates.
+ */
+export function validateNshThemeTokenOverride(
+  section: "theme" | "light" | "dark",
+  name: string,
+  value: string,
+): { ok: true } | { ok: false; reason: string } {
+  const cleanName = name.trim();
+  const cleanVal = value.trim();
+  if (!VALID_TOKEN_NAME_RE.test(cleanName)) {
+    return { ok: false, reason: `Invalid token name "${name}".` };
+  }
+  if (!cleanVal) {
+    return { ok: false, reason: `Empty value for token "${cleanName}".` };
+  }
+  if (section === "light" || section === "dark") {
+    if (!VALID_COLOR_VALUE_RE.test(cleanVal)) {
+      return {
+        ok: false,
+        reason: `Invalid CSS color "${cleanVal}" for ${section}.${cleanName}.`,
+      };
+    }
+    return { ok: true };
+  }
+  if (NUMERIC_DIMENSION_TOKEN_RE.test(cleanName) && !VALID_NUMERIC_OR_LEN_RE.test(cleanVal)) {
+    return {
+      ok: false,
+      reason: `Expected numeric/px value for theme.${cleanName}, got "${cleanVal}".`,
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Extract only the entries in `target` whose values differ from `base` (used to preserve
+ * hand-authored custom tokens from a loaded `theme.json` without overriding mutated reactive axes).
+ */
+export function diffNshThemeVars(
+  target: NshThemeJson,
+  base: NshThemeJson,
+): NshThemeTokenOverrides {
+  const diffSection = (
+    t: Record<string, string>,
+    b: Record<string, string>,
+  ): Record<string, string> | undefined => {
+    const out: Record<string, string> = {};
+    let has = false;
+    for (const [k, v] of Object.entries(t)) {
+      if (b[k] !== v) {
+        out[k] = v;
+        has = true;
+      }
+    }
+    return has ? out : undefined;
+  };
+  return {
+    theme: diffSection(target.cssVars.theme, base.cssVars.theme),
+    light: diffSection(target.cssVars.light, base.cssVars.light),
+    dark: diffSection(target.cssVars.dark, base.cssVars.dark),
+  };
+}
+
 /**
  * Merge base derived `cssVars` with an optional full Studio/custom theme and live single-token
  * overrides. Precedence (highest wins): `overrides` > `custom` > `derived`.
@@ -321,7 +392,18 @@ export function toNshUiThemeDimensions(options: NshUiThemeOptions = {}): Record<
   };
 
   if (options.controlHeightPx !== undefined) {
-    out["control-height"] = `${Math.max(24, Math.round(options.controlHeightPx))}px`;
+    const md = Math.max(24, Math.round(options.controlHeightPx));
+    const delta = md - 32;
+    out["control-height"] = `${md}px`;
+    // nsh-ui 0.3.0 control height tokens: xs/sm/md/lg (24/28/32/36 pointer, 32/36/40/48 touch)
+    out["control-height-xs"] = `${Math.max(20, 24 + delta)}px`;
+    out["control-height-sm"] = `${Math.max(24, 28 + delta)}px`;
+    out["control-height-md"] = `${md}px`;
+    out["control-height-lg"] = `${Math.max(28, 36 + delta)}px`;
+    out["control-height-touch-xs"] = `${Math.max(28, 32 + delta)}px`;
+    out["control-height-touch-sm"] = `${Math.max(32, 36 + delta)}px`;
+    out["control-height-touch-md"] = `${Math.max(36, 40 + delta)}px`;
+    out["control-height-touch-lg"] = `${Math.max(40, 48 + delta)}px`;
   }
   if (options.textControlPx !== undefined) {
     out["text-control"] = `${Math.max(11, Math.round(options.textControlPx))}px`;
@@ -397,6 +479,36 @@ export function buildNshThemeJson(seedHue = 250, name = "Lucent"): NshThemeJson 
 }
 
 /**
+ * Convert any `NshThemeJson` directly into a `ScopeTokens` map consumable by `nsh-ui`'s
+ * `<ThemeScope tokens={...}>`, preserving all geometry, typography, menu, chart, and override tokens.
+ */
+export function themeJsonToScopeTokens(
+  theme: NshThemeJson,
+  mode?: LucentColorMode,
+): NshUiScopeTokens {
+  const out: NshUiScopeTokens = { ...theme.cssVars.theme };
+
+  if (mode) {
+    const colors = mode === "dark" ? theme.cssVars.dark : theme.cssVars.light;
+    for (const [key, value] of Object.entries(colors)) {
+      out[key] = value;
+    }
+    return out;
+  }
+
+  const keys = new Set([
+    ...Object.keys(theme.cssVars.light),
+    ...Object.keys(theme.cssVars.dark),
+  ]);
+  for (const key of keys) {
+    const light = theme.cssVars.light[key] ?? theme.cssVars.dark[key];
+    const dark = theme.cssVars.dark[key] ?? theme.cssVars.light[key];
+    out[key] = { light, dark };
+  }
+  return out;
+}
+
+/**
  * Build a `ScopeTokens` map directly consumable by `nsh-ui`'s `<ThemeScope tokens={...}>`.
  * When `mode` is omitted, every color token emits `{ light, dark }` so it adapts to host appearance;
  * when `mode` is specified, colors resolve to that single appearance.
@@ -404,19 +516,5 @@ export function buildNshThemeJson(seedHue = 250, name = "Lucent"): NshThemeJson 
 export function toNshUiScopeTokens(
   options: NshUiThemeOptions & { mode?: LucentColorMode } = {},
 ): NshUiScopeTokens {
-  const theme = buildNshUiThemeJson(options);
-  const out: NshUiScopeTokens = { ...theme.cssVars.theme };
-
-  if (options.mode) {
-    const colors = options.mode === "dark" ? theme.cssVars.dark : theme.cssVars.light;
-    for (const [key, value] of Object.entries(colors)) {
-      out[key] = value;
-    }
-    return out;
-  }
-
-  for (const key of Object.keys(theme.cssVars.light)) {
-    out[key] = { light: theme.cssVars.light[key], dark: theme.cssVars.dark[key] };
-  }
-  return out;
+  return themeJsonToScopeTokens(buildNshUiThemeJson(options), options.mode);
 }

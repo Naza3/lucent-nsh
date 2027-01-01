@@ -784,8 +784,12 @@ export function resolveStudioSpec(
     effects,
   };
 
+  const defaultThemeName = styleDef.label.startsWith("Lucent ")
+    ? styleDef.label
+    : `Lucent ${styleDef.label}`;
+
   const themeOptions: NshUiThemeOptions = {
-    name: fineTune?.name ?? `Lucent ${styleDef.label}`,
+    name: fineTune?.name ?? defaultThemeName,
     seedHue: effectiveHue,
     seedSaturation: effectiveSat,
     surfaceStyle: effectiveSurface,
@@ -845,6 +849,9 @@ export function toPureNshUiTheme(theme: LucentThemeFile): NshThemeJson {
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const BASE62_RADIX = 62n;
+
+/** Current look codec schema version emitted in `l<version>-<base62>` short codes. */
+export const LOOK_CODEC_VERSION = 1;
 
 interface CodecField {
   readonly key: string;
@@ -937,7 +944,8 @@ const CODEC_FIELDS: readonly CodecField[] = [
 
 /**
  * Encode a full `LucentStudioChoices` state (including glass blur, saturation, Liquid variant,
- * specular rim, effects pack, and 360° hue) into a compact URL-safe Base62 short code (`l...`).
+ * specular rim, effects pack, and 360° hue) into a compact versioned URL-safe Base62 short code
+ * (`l1-<base62>`). Legacy unversioned `l<base62>` codes remain decoded seamlessly by `decodeLucentLook`.
  */
 export function encodeLucentLook(choices: LucentStudioChoices): string {
   let packed = 0n;
@@ -946,7 +954,7 @@ export function encodeLucentLook(choices: LucentStudioChoices): string {
     packed |= field.encode(choices) << shift;
     shift += field.bits;
   }
-  if (packed === 0n) return "l0";
+  if (packed === 0n) return `l${LOOK_CODEC_VERSION}-0`;
   let out = "";
   let n = packed;
   while (n > 0n) {
@@ -954,11 +962,11 @@ export function encodeLucentLook(choices: LucentStudioChoices): string {
     out = BASE62[rem] + out;
     n /= BASE62_RADIX;
   }
-  return `l${out}`;
+  return `l${LOOK_CODEC_VERSION}-${out}`;
 }
 
 /**
- * Extract a raw look code from either a bare code (`l2k9F4m`) or a shared URL (`...?look=l2k9F4m`).
+ * Extract a raw look code from either a bare code (`l1-86MFOaIJU` / `l86MFOaIJU`) or a shared URL (`...?look=...`).
  */
 export function extractLookCode(codeOrUrl: string): string {
   const trimmed = codeOrUrl.trim();
@@ -966,15 +974,9 @@ export function extractLookCode(codeOrUrl: string): string {
   return match ? decodeURIComponent(match[1]) : trimmed;
 }
 
-/**
- * Decode a `l...` Base62 short code (or URL containing `?look=l...`) back into `LucentStudioChoices`.
- * Returns `null` if invalid or out of range.
- */
-export function decodeLucentLook(codeOrUrl: string): LucentStudioChoices | null {
-  const code = extractLookCode(codeOrUrl);
-  if (!/^l[0-9A-Za-z]{1,14}$/.test(code)) return null;
+function decodePayloadV1(payload: string): LucentStudioChoices | null {
   let packed = 0n;
-  for (const ch of code.slice(1)) {
+  for (const ch of payload) {
     const idx = BASE62.indexOf(ch);
     if (idx < 0) return null;
     packed = packed * BASE62_RADIX + BigInt(idx);
@@ -987,6 +989,25 @@ export function decodeLucentLook(codeOrUrl: string): LucentStudioChoices | null 
     packed >>= field.bits;
   }
   return packed === 0n ? out : null;
+}
+
+/**
+ * Decode a versioned `l1-<base62>` or legacy `l<base62>` short code (or URL containing `?look=...`)
+ * back into `LucentStudioChoices`. Returns `null` if invalid, out of range, or from an unknown future version.
+ */
+export function decodeLucentLook(codeOrUrl: string): LucentStudioChoices | null {
+  const code = extractLookCode(codeOrUrl);
+  const versioned = code.match(/^l([1-9]\d*)-([0-9A-Za-z]{1,14})$/);
+  if (versioned) {
+    const ver = Number.parseInt(versioned[1], 10);
+    if (ver === 1) return decodePayloadV1(versioned[2]);
+    return null;
+  }
+  const legacy = code.match(/^l([0-9A-Za-z]{1,14})$/);
+  if (legacy) {
+    return decodePayloadV1(legacy[1]);
+  }
+  return null;
 }
 
 /**
@@ -1122,9 +1143,7 @@ export function evaluateThemeContrast(theme: LucentThemeFile): LucentContrastAud
   const light = auditSide("light");
   const all = [...dark, ...light];
   const minRatio = Math.min(...all.map((i) => i.ratio));
-  const passesAA = all
-    .filter((i) => i.id !== "glass-muted")
-    .every((i) => i.ratio >= 4.5);
+  const passesAA = all.every((i) => i.ratio >= 4.5);
 
   return { dark, light, minRatio, passesAA };
 }

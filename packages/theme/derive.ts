@@ -6,6 +6,7 @@
 
 import {
   clamp,
+  compositeOver,
   contrastRatio,
   hexToRgb,
   hslToRgb,
@@ -122,13 +123,20 @@ export interface DerivedBackdropMesh {
 
 const DARK_BASE_REF = hexToRgb("#131318");
 const DARK_ON_ACCENT = hexToRgb("#101014");
+const DARK_WALLPAPER_WORST = hexToRgb("#2d3a58");
+const LIGHT_WALLPAPER_WORST = hexToRgb("#d6dff5");
 
 /**
- * Derive a readable accent color in dark mode (`contrast >= 5.0` against `#131318`).
+ * Derive a readable accent color in dark mode (`contrast >= 5.0` against `#131318`
+ * and `>= 4.5` against the effective glass surface over a bright dark wallpaper).
  */
-function solveDarkAccent(hue: number, sat: number): Rgb {
+function solveDarkAccent(hue: number, sat: number, surfaceRef: Rgb = DARK_BASE_REF): Rgb {
   let out = hslToRgb(hue, clamp(sat, 0.55, 0.85), 0.64);
-  for (let i = 0; i < 16 && contrastRatio(out, DARK_BASE_REF) < 5.0; i++) {
+  for (
+    let i = 0;
+    i < 16 && (contrastRatio(out, DARK_BASE_REF) < 5.0 || contrastRatio(out, surfaceRef) < 4.58);
+    i++
+  ) {
     out = mixRgb(out, RGB_WHITE, 0.08);
   }
   return out;
@@ -143,7 +151,7 @@ function solveLightAccent(hue: number, sat: number, lightSurfaceRef: Rgb): Rgb {
   for (
     let i = 0;
     i < 20 &&
-    (contrastRatio(out, RGB_WHITE) < 4.5 || contrastRatio(out, lightSurfaceRef) < 4.5);
+    (contrastRatio(out, RGB_WHITE) < 4.58 || contrastRatio(out, lightSurfaceRef) < 4.58);
     i++
   ) {
     out = mixRgb(out, RGB_BLACK, 0.06);
@@ -297,7 +305,12 @@ export function deriveLucentPalette(options: LucentThemeOptions = {}): LucentPal
     const solid = hslToRgb(tone.hue, clamp(tone.darkSat * 0.75, 0, 0.2), 0.095);
     const popoverSolid = hslToRgb(tone.hue, clamp(tone.darkSat * 0.88, 0, 0.22), 0.09);
 
-    const accent = solveDarkAccent(h, sat);
+    const isContrast = surfaceStyle === "contrast";
+    const isSolid = surfaceStyle === "solid";
+    const darkSurfaceRef =
+      isContrast || isSolid ? solid : compositeOver(base, alpha.darkTop, DARK_WALLPAPER_WORST);
+
+    const accent = solveDarkAccent(h, sat, darkSurfaceRef);
     const accentBright = mixRgb(accent, RGB_WHITE, 0.14);
     const onAccent = solveOnAccent(accent);
 
@@ -307,8 +320,6 @@ export function deriveLucentPalette(options: LucentThemeOptions = {}): LucentPal
     const badHoverRgb = mixRgb(badRgb, RGB_WHITE, 0.12);
     const infoRgb = hexToRgb("#60a5fa");
 
-    const isContrast = surfaceStyle === "contrast";
-    const isSolid = surfaceStyle === "solid";
     const panelRimTopAlpha = +(0.18 * rimScale).toFixed(3);
     const panelRimInsetAlpha = +(0.06 * rimScale).toFixed(3);
     const islandRimTopAlpha = +(0.2 * rimScale).toFixed(3);
@@ -382,7 +393,11 @@ export function deriveLucentPalette(options: LucentThemeOptions = {}): LucentPal
   const base = hslToRgb(tone.hue, tone.lightSat, 0.97);
   const deep = hslToRgb(tone.hue, clamp(tone.lightSat * 1.13, 0, 0.4), 0.92);
   const solid = hslToRgb(tone.hue, clamp(tone.lightSat * 0.6, 0, 0.24), 0.96);
-  const accent = solveLightAccent(h, sat, deep);
+  const isContrast = surfaceStyle === "contrast";
+  const isSolid = surfaceStyle === "solid";
+  const lightGlassRef =
+    isContrast || isSolid ? deep : compositeOver(base, alpha.lightTop, LIGHT_WALLPAPER_WORST);
+  const accent = solveLightAccent(h, sat, lightGlassRef);
   const accentBright = mixRgb(accent, RGB_BLACK, 0.08);
   const onAccent = solveOnAccent(accent);
 
@@ -392,8 +407,6 @@ export function deriveLucentPalette(options: LucentThemeOptions = {}): LucentPal
   const badHoverRgb = mixRgb(badRgb, RGB_BLACK, 0.12);
   const infoRgb = hexToRgb("#1d4ed8");
 
-  const isContrast = surfaceStyle === "contrast";
-  const isSolid = surfaceStyle === "solid";
   const panelRimTopAlpha = clamp(+(0.84 * rimScale).toFixed(3), 0, 1);
   const panelRimInsetAlpha = clamp(+(0.28 * rimScale).toFixed(3), 0, 1);
   const islandRimTopAlpha = clamp(+(0.88 * rimScale).toFixed(3), 0, 1);

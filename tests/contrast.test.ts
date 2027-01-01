@@ -112,6 +112,38 @@ describe("Lucent 360° Dynamic Hue WCAG Contrast Gate", () => {
     expect(evaluateSimpleArithmetic("alert(1)")).toBeNull();
   });
 
+  test("all 24 hues × 2 modes × 4 tintDensities × 6 baseTones pass primary-on-glass and muted-on-glass WCAG AA", () => {
+    const densities = ["airy", "balanced", "frosted", "dense"] as const;
+    const baseTones = ["tinted", "neutral", "slate", "zinc", "stone", "silver"] as const;
+    for (const mode of modes) {
+      const worstWallpaper = mode === "dark" ? hexToRgb("#2d3a58") : hexToRgb("#d6dff5");
+      for (const tintDensity of densities) {
+        for (const baseTone of baseTones) {
+          for (const seedHue of hues) {
+            const p = deriveLucentPalette({
+              seedHue,
+              mode,
+              surfaceStyle: "glass",
+              tintDensity,
+              baseTone,
+            });
+            const glassTop = parseCssColorToRgba(p.glassTop)!;
+            const muted = parseCssColorToRgba(p.mutedForeground)!;
+            const effSurface = compositeOver(glassTop.rgb, glassTop.alpha, worstWallpaper);
+            const effMuted = compositeOver(muted.rgb, muted.alpha, effSurface);
+            const primary = hexToRgb(p.primary);
+            const onPrimary = hexToRgb(p.primaryForeground);
+
+            expect(contrastRatio(hexToRgb(p.foreground), effSurface)).toBeGreaterThanOrEqual(7);
+            expect(contrastRatio(effMuted, effSurface)).toBeGreaterThanOrEqual(4.5);
+            expect(contrastRatio(primary, effSurface)).toBeGreaterThanOrEqual(4.5);
+            expect(contrastRatio(onPrimary, primary)).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  });
+
   test("packages/theme/theme.json matches buildNshThemeJson(250) with zero drift", () => {
     expect(themeJson).toEqual(buildNshThemeJson(250, "Lucent"));
   });

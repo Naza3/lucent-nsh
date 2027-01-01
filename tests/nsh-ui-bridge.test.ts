@@ -3,7 +3,9 @@ import {
   buildNshUiThemeJson,
   contrastRatio,
   hexToRgb,
+  themeJsonToScopeTokens,
   toNshUiScopeTokens,
+  validateNshThemeTokenOverride,
 } from "../packages/theme/index.ts";
 
 describe("nsh-ui Token Bridge & ThemeScope Interop", () => {
@@ -63,5 +65,37 @@ describe("nsh-ui Token Bridge & ThemeScope Interop", () => {
     const lockedDark = toNshUiScopeTokens({ seedHue: 36, mode: "dark", surfaceStyle: "glass" });
     expect(typeof lockedDark.primary).toBe("string");
     expect(lockedDark["destructive-foreground"]).toBe("#101014");
+  });
+
+  test("controlHeightPx emits nsh-ui 0.3 control-height-* and control-height-touch-* tokens alongside control-height", () => {
+    const def = buildNshUiThemeJson({ seedHue: 250, controlHeightPx: 32 });
+    expect(def.cssVars.theme["control-height"]).toBe("32px");
+    expect(def.cssVars.theme["control-height-xs"]).toBe("24px");
+    expect(def.cssVars.theme["control-height-sm"]).toBe("28px");
+    expect(def.cssVars.theme["control-height-md"]).toBe("32px");
+    expect(def.cssVars.theme["control-height-lg"]).toBe("36px");
+    expect(def.cssVars.theme["control-height-touch-md"]).toBe("40px");
+
+    const compact = buildNshUiThemeJson({ seedHue: 250, controlHeightPx: 28 });
+    expect(compact.cssVars.theme["control-height-xs"]).toBe("20px");
+    expect(compact.cssVars.theme["control-height-sm"]).toBe("24px");
+    expect(compact.cssVars.theme["control-height-md"]).toBe("28px");
+    expect(compact.cssVars.theme["control-height-lg"]).toBe("32px");
+
+    const scopeFromTheme = themeJsonToScopeTokens(compact);
+    expect(scopeFromTheme["control-height-md"]).toBe("28px");
+    expect(typeof scopeFromTheme.primary).toBe("object");
+  });
+
+  test("validateNshThemeTokenOverride accepts valid colors/dimensions and rejects malformed values", () => {
+    expect(validateNshThemeTokenOverride("dark", "primary", "#38bdf8").ok).toBe(true);
+    expect(validateNshThemeTokenOverride("light", "card", "rgba(255, 255, 255, 0.76)").ok).toBe(true);
+    expect(validateNshThemeTokenOverride("theme", "control-height-md", "28px").ok).toBe(true);
+    expect(validateNshThemeTokenOverride("theme", "font-sans", '"Geist", sans-serif').ok).toBe(true);
+
+    expect(validateNshThemeTokenOverride("dark", "primary", "not-a-color").ok).toBe(false);
+    expect(validateNshThemeTokenOverride("light", "border", "#zzz").ok).toBe(false);
+    expect(validateNshThemeTokenOverride("theme", "radius", "big").ok).toBe(false);
+    expect(validateNshThemeTokenOverride("theme", "bad token!", "12px").ok).toBe(false);
   });
 });
