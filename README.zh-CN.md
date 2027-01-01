@@ -247,25 +247,26 @@ lucent.setMotionPreset("calm");     // "expressive" | "snappy" | "calm"
 
 | 本地入口 | 启动命令 | 适用场景与核心能力 |
 | --- | --- | --- |
-| **原生展厅 & Token 调试台**（`apps/gallery/`） | `bun run dev:gallery`（`nsh run apps/gallery`）<br>或 `bun run dev:gallery:web` | 真实桌面/Web 原生 NSH 工作台：点击顶栏 **Studio** 展开 4 标签调试抽屉（预设与 `?look=` 双向载入、毛玻璃模糊/饱和/Liquid Glass/OS 档位模拟、360° 色相与全部 `nsh-ui` Token + 单 Token 实时覆写、WCAG 对比度审计与一键复制 `theme.json`） |
-| **极简起步模板**（`examples/minimal/`） | `bun run dev:minimal`（`nsh run examples/minimal`） | 仅约 60 行的干净示例，直观展示 `<LucentProvider look="l86MFOaIJU" />` + `<AuroraBackdrop>` + `<GlassSurface>` + `useGlassStyle()` 与 `nsh-ui` 联动 |
-| **零 NSH 依赖本地官网**（`website/`） | `bun run dev:website` | 无需安装 `nsh` CLI，仅用 Bun 即可在浏览器运行完整文档与可视化主题工作室，并把 `?look=l...` 粘回 `apps/gallery` 实机验收 |
+| **原生展厅 & Token 调试台**（`apps/gallery/`） | `nsh run apps/gallery`<br>或 `nsh run apps/gallery --target web --port 8790 --auto-reload` | 真实桌面/Web 原生 NSH 工作台：点击顶栏 **Studio** 展开 4 标签调试抽屉（预设与 `?look=` 双向载入、毛玻璃模糊/饱和/Liquid Glass/OS 档位模拟、360° 色相与全部 `nsh-ui` Token + 单 Token 实时覆写、WCAG 对比度审计与一键复制 `theme.json`） |
+| **极简起步模板**（`examples/minimal/`） | `nsh run examples/minimal` | 仅约 60 行的干净示例，直观展示 `<LucentProvider look="l86MFOaIJU" />` + `<AuroraBackdrop>` + `<GlassSurface>` + `useGlassStyle()` 与 `nsh-ui` 联动 |
+| **静态文档官网 & Web 工作室**（`website/`） | `bun run dev:website` | 本地运行 Astro 文档与可视化主题工作室（无需 `nsh` CLI），可复制 `?look=l...` 粘回 `apps/gallery` 实机验收 |
 
 ```bash
-# 1. 启动完整原生展厅与 Token / 毛玻璃实时调试台（桌面或 Web）
-bun run dev:gallery
-bun run dev:gallery:web
+# 1. 启动完整原生展厅与 Token / 毛玻璃实时调试台（无需安装 Bun）
+nsh run apps/gallery
+nsh run apps/gallery --target web --port 8790 --auto-reload
 
 # 2. 启动极简起步 Example
-bun run dev:minimal
+nsh run examples/minimal
 
-# 3. 零 NSH 依赖启动本地文档与 Web 主题工作室
+# 3. NSH 类型检查、无头 UI 测试与打包
+nsh check apps/gallery
+nsh test apps/gallery
+nsh build apps/gallery
+
+# 4. 可选：启动 Astro 官网或运行纯 TS 算法单测（需要 Bun）
 bun run dev:website
-
-# 质量门禁
-bun run test:unit    # 360° WCAG + compositeOver 玻璃叠色 + nsh-ui Token 桥接 + Studio 编解码 + 材质/嵌套矩阵单测
-bun run check        # NSH TypeScript 类型检查
-bun run test:nsh     # NSH 无头布局与交互测试套件
+bun test ./tests     # 360° WCAG + compositeOver 玻璃叠色 + nsh-ui Token 桥接 + Studio 编解码 + 材质/嵌套矩阵单测
 ```
 
 ## 协议

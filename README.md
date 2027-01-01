@@ -246,25 +246,26 @@ After `git clone https://github.com/Naza3/lucent-nsh`, you can inspect, tweak, a
 
 | Entry | Command | What it gives you |
 | --- | --- | --- |
-| **Native Gallery & Token Studio** (`apps/gallery/`) | `bun run dev:gallery` (`nsh run apps/gallery`)<br>or `bun run dev:gallery:web` | Full desktop/web NSH workbench with a live **Studio** drawer (`Presets & ?look=`, `Glass & FX`, `nsh-ui Tokens` + single-token overrides, `WCAG Audit & Export` via clipboard) running on real OS glass tiers & live `nsh-ui` controls |
-| **Minimal Starter** (`examples/minimal/`) | `bun run dev:minimal` (`nsh run examples/minimal`) | Clean ~60-line template showing `<LucentProvider look="l86MFOaIJU" />`, `<AuroraBackdrop>`, `<GlassSurface>`, `useGlassStyle()`, and `nsh-ui` controls |
-| **Zero-NSH Website & Web Studio** (`website/`) | `bun run dev:website` | Local Astro docs + visual Theme Studio (Bun only, no `nsh` CLI needed); copy `?look=l...` straight into `apps/gallery` |
+| **Native Gallery & Token Studio** (`apps/gallery/`) | `nsh run apps/gallery`<br>or `nsh run apps/gallery --target web --port 8790 --auto-reload` | Full desktop/web NSH workbench with a live **Studio** drawer (`Presets & ?look=`, `Glass & FX`, `nsh-ui Tokens` + single-token overrides, `WCAG Audit & Export` via clipboard) running on real OS glass tiers & live `nsh-ui` controls |
+| **Minimal Starter** (`examples/minimal/`) | `nsh run examples/minimal` | Clean ~60-line template showing `<LucentProvider look="l86MFOaIJU" />`, `<AuroraBackdrop>`, `<GlassSurface>`, `useGlassStyle()`, and `nsh-ui` controls |
+| **Static Docs & Web Studio** (`website/`) | `bun run dev:website` | Local Astro docs + visual Theme Studio (no `nsh` CLI needed); copy `?look=l...` straight into `apps/gallery` |
 
 ```bash
-# 1. Run full interactive gallery & native Studio workbench (desktop or web)
-bun run dev:gallery
-bun run dev:gallery:web
+# 1. Run full interactive gallery & native Studio workbench (no Bun required)
+nsh run apps/gallery
+nsh run apps/gallery --target web --port 8790 --auto-reload
 
 # 2. Run clean minimal starter example
-bun run dev:minimal
+nsh run examples/minimal
 
-# 3. Run local docs & Web Theme Studio (no NSH CLI required)
+# 3. NSH typecheck, headless UI tests & build
+nsh check apps/gallery
+nsh test apps/gallery
+nsh build apps/gallery
+
+# 4. Optional: Astro docs website & pure-TS unit tests (requires Bun)
 bun run dev:website
-
-# Quality gates
-bun run test:unit    # 360° WCAG contrast + compositeOver + nsh-ui token bridge + studio + material matrix
-bun run check        # TypeScript check via NSH
-bun run test:nsh     # Headless NSH layout & interaction tests
+bun test ./tests     # 360° WCAG contrast + compositeOver + nsh-ui token bridge + studio + material matrix
 ```
 
 ## License
