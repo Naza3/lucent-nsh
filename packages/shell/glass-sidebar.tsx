@@ -67,6 +67,7 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
       style={[
         {
           width: currentWidth(),
+          minHeight: 220,
           gap: 10,
           justifyContent: "space-between",
           transitionProperty: "width",
@@ -78,9 +79,9 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
     >
       {props.header ? <View style={{ gap: 6 }}>{props.header}</View> : null}
 
-      <Scroll style={{ flex: 1 }} contentStyle={{ gap: 12 }}>
+      <Scroll style={{ flex: 1, minHeight: 140 }} contentStyle={{ gap: 12 }}>
         {resolvedSections().map((section) => (
-          <View style={{ gap: 3 }}>
+          <View style={{ gap: 4, alignItems: collapsed() ? "center" : "stretch" }}>
             {section.title && !collapsed() ? (
               <Text
                 style={{
@@ -108,7 +109,8 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
                     flexDirection: "row",
                     alignItems: "center",
                     justifyContent: collapsed() ? "center" : "flex-start",
-                    gap: 10,
+                    gap: collapsed() ? 0 : 10,
+                    width: collapsed() ? 40 : undefined,
                     height: 36,
                     paddingLeft: collapsed() ? 0 : 10,
                     paddingRight: collapsed() ? 0 : 10,

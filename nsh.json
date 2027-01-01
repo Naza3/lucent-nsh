@@ -1,7 +1,7 @@
 {
   "name": "lucent-nsh",
   "version": "0.0.1",
-  "nsh": ">=0.11",
+  "nsh": ">=0.12",
   "exports": {
     "lucent-nsh": "packages/index.ts",
     "lucent-nsh/theme": "packages/theme/index.ts",

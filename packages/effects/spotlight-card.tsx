@@ -9,7 +9,7 @@ export interface SpotlightCardProps extends GlassSurfaceProps {
   spotlightHue?: number;
   /** Spotlight glow radius in points. Default: `220`. */
   spotlightRadius?: number;
-  /** Spotlight peak alpha (0..1). Defaults to `0.24` (dark) / `0.20` (light). */
+  /** Spotlight peak alpha (0..1). Defaults to `0.34` (dark) / `0.26` (light). */
   spotlightOpacity?: number;
   /** Disable pointer spotlight tracking while keeping the glass surface. */
   disableSpotlight?: boolean;
@@ -18,9 +18,10 @@ export interface SpotlightCardProps extends GlassSurfaceProps {
 
 /**
  * Pointer-tracking specular spotlight frosted-glass card.
- * Paints a soft radial light wash following the desktop cursor over a cross-platform `<GlassSurface>`
- * (including automatic nested-blur safety). Automatically degrades to zero overhead on touch screens,
- * `reduceMotion()`, and `contrast` surface mode.
+ * Paints a soft radial light orb following the desktop cursor over a cross-platform `<GlassSurface>`
+ * (including automatic nested-blur safety). Uses a fixed-size `radial-gradient(circle, ...)` orb
+ * translated to `(x - r, y - r)` so it parses natively in NSH's Rust CSS engine across all platforms
+ * without regenerating gradient stylesheets on every mouse frame.
  */
 export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
   const lucent = useLucent();
@@ -29,6 +30,7 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
     "spotlightRadius",
     "spotlightOpacity",
     "disableSpotlight",
+    "onMouseEnter",
     "onMouseMove",
     "onMouseLeave",
     "style",
@@ -44,6 +46,13 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
     !lucent.isReducedMotion() &&
     lucent.surfaceStyle() !== "contrast";
 
+  const handleEnter = (e: MouseEvent) => {
+    if (isSpotlightEnabled()) {
+      pointer.set({ x: e.position.x, y: e.position.y });
+    }
+    local.onMouseEnter?.(e);
+  };
+
   const handleMove = (e: MouseEvent) => {
     if (isSpotlightEnabled()) {
       pointer.set({ x: e.position.x, y: e.position.y });
@@ -56,23 +65,48 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
     local.onMouseLeave?.(e);
   };
 
+  const orbRadius = () => {
+    const fx = lucent.effectsConfig().spotlight;
+    return Math.max(80, local.spotlightRadius ?? fx.radius ?? 220);
+  };
+
   const spotlightGradient = () => {
-    const pt = pointer();
-    if (!pt || !isSpotlightEnabled()) return undefined;
     const mode = lucent.mode();
     const fx = lucent.effectsConfig().spotlight;
     const accent = deriveHueAccent(local.spotlightHue ?? lucent.seedHue(), mode);
     const rgb = hexToRgb(accent.bright);
-    const defaultAlpha = fx.intensity > 0 ? fx.intensity : mode === "dark" ? 0.24 : 0.2;
-    const alpha = clamp(local.spotlightOpacity ?? defaultAlpha, 0.05, 0.6);
-    const r = Math.max(80, local.spotlightRadius ?? fx.radius ?? 220);
-    return `radial-gradient(circle ${r}px at ${Math.round(pt.x)}px ${Math.round(pt.y)}px, ${rgbToCss(rgb, alpha)} 0%, ${rgbToCss(rgb, alpha * 0.35)} 40%, transparent 74%)`;
+    const baseAlpha = fx.intensity > 0 ? Math.max(fx.intensity, mode === "dark" ? 0.34 : 0.26) : mode === "dark" ? 0.34 : 0.26;
+    const alpha = clamp(local.spotlightOpacity ?? baseAlpha, 0.08, 0.65);
+    return `radial-gradient(circle, ${rgbToCss(rgb, alpha)} 0%, ${rgbToCss(rgb, alpha * 0.44)} 42%, ${rgbToCss(rgb, 0)} 74%)`;
+  };
+
+  const orbStyle = (): ViewStyle => {
+    const pt = pointer();
+    const active = Boolean(pt && isSpotlightEnabled());
+    const r = orbRadius();
+    const diameter = r * 2;
+    const x = pt ? Math.round(pt.x - r) : -diameter;
+    const y = pt ? Math.round(pt.y - r) : -diameter;
+    return {
+      position: "absolute",
+      left: x,
+      top: y,
+      width: diameter,
+      height: diameter,
+      borderRadius: 9999,
+      pointerEvents: "none",
+      backgroundImage: spotlightGradient(),
+      opacity: active ? 1 : 0,
+      transitionProperty: "opacity",
+      transitionDuration: lucent.motion().durationNormal,
+    };
   };
 
   return (
     <GlassSurface
       {...rest}
       radius={rest.radius ?? "card"}
+      onMouseEnter={handleEnter}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       style={[
@@ -83,21 +117,7 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
         local.style,
       ]}
     >
-      <View
-        accessibilityElementsHidden
-        style={{
-          position: "absolute",
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          pointerEvents: "none",
-          backgroundImage: spotlightGradient(),
-          opacity: pointer() && isSpotlightEnabled() ? 1 : 0,
-          transitionProperty: "opacity",
-          transitionDuration: lucent.motion().durationNormal,
-        }}
-      />
+      <View accessibilityElementsHidden style={orbStyle()} />
       {local.children}
     </GlassSurface>
   );

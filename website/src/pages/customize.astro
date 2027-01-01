@@ -397,7 +397,7 @@ const wallpaperOptions = [
 
       <!-- ==================== RIGHT LIVE COMPOSITE PREVIEW + EXPORT ==================== -->
       <div class="flex-1 min-w-0 space-y-5">
-        <!-- Toolbar: Wallpaper Legibility Switcher + Viewport Switch + Live WCAG Meter -->
+        <!-- Toolbar: Wallpaper Legibility Switcher + Preview Engine Toggle + Live WCAG Meter + Viewport Switch -->
         <div
           class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
           style="border-color: var(--border); background: var(--lucent-solid-surface);"
@@ -419,7 +419,25 @@ const wallpaperOptions = [
             ))}
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Primary Preview Engine Toggle: Real NSH WASM (Default) vs CSS Token Inspector -->
+            <div class="inline-flex rounded-lg p-0.5 border text-[11px] font-medium" style="border-color: var(--border); background: var(--secondary);">
+              <button
+                type="button"
+                data-preview-mode="wasm"
+                class="rounded-md px-2.5 py-1 cursor-pointer transition-colors"
+                data-en="Live NSH WASM"
+                data-zh="真实 NSH WASM"
+              >真实 NSH WASM</button>
+              <button
+                type="button"
+                data-preview-mode="css"
+                class="rounded-md px-2.5 py-1 cursor-pointer transition-colors"
+                data-en="CSS Token Inspector"
+                data-zh="CSS Token 检视器"
+              >CSS Token 检视器</button>
+            </div>
+
             <!-- Live WCAG Badge -->
             <div
               id="studio-wcag-pill"
@@ -438,20 +456,49 @@ const wallpaperOptions = [
           </div>
         </div>
 
-        <!-- LIVE GLASS COMPOSITE CANVAS -->
+        <!-- ==================== PRIMARY STAGE: REAL NSH 0.12 WASM RUNTIME ==================== -->
         <div
-          id="studio-canvas-outer"
-          class="lucent-stage rounded-3xl border p-5 sm:p-7 transition-all duration-300"
+          id="studio-wasm-panel"
+          class="rounded-3xl border overflow-hidden"
+          style="border-color: var(--border); background: var(--lucent-solid-surface);"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b" style="border-color: var(--border);">
+            <div>
+              <div class="text-xs font-semibold flex items-center gap-2">
+                <span data-en="Live NSH 0.12 WebAssembly Stage (Real nsh-ui 0.3 × Lucent Runtime)" data-zh="真实 NSH 0.12 WebAssembly 实时画布（实机 nsh-ui 0.3 × Lucent 运行时）">
+                  真实 NSH 0.12 WebAssembly 实时画布（实机 nsh-ui 0.3 × Lucent 运行时）
+                </span>
+              </div>
+              <div class="text-[11px]" style="color: var(--muted-foreground);" data-en="Left sliders run packages/theme/studio.ts and push look, blur, mode, and wallpaper live into this NSH WASM app via BroadcastChannel." data-zh="左侧面板运行 packages/theme/studio.ts 派生 Token，并通过 BroadcastChannel 实时同步到下方嵌入的真实 NSH WASM 组件运行时。">
+                左侧面板运行 packages/theme/studio.ts 派生 Token，并通过 BroadcastChannel 实时同步到下方嵌入的真实 NSH WASM 组件运行时。
+              </div>
+            </div>
+            <div class="font-mono text-[11px] rounded-full border px-2.5 py-0.5" style="border-color: var(--border); background: var(--secondary); color: var(--muted-foreground);" id="studio-material-tag-wasm">
+              glass · blur 36px · sat 1.6x · regular
+            </div>
+          </div>
+          <div class="p-3 sm:p-4">
+            <div id="studio-wasm-viewport" class="mx-auto w-full transition-all duration-300">
+              <NshEmbedFrame embed="studio" label="nsh-ui × Lucent Glass Studio" minHeight={620} />
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SECONDARY TAB: HTML/CSS TOKEN INSPECTOR ==================== -->
+        <div
+          id="studio-css-panel"
+          class="hidden lucent-stage rounded-3xl border p-5 sm:p-7 transition-all duration-300"
           data-lucent-stage
           data-wallpaper="aurora"
           style="border-color: var(--lucent-rim-border);"
         >
           <div id="studio-viewport" class="mx-auto w-full space-y-5 transition-all duration-300">
-            <!-- Top IslandBar inside Studio -->
+            <!-- Top IslandBar inside CSS Token Inspector -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="lucent-glass-island px-3.5 py-1.5 flex items-center gap-2 text-xs font-medium">
                 <span class="h-2 w-2 rounded-full" style="background: var(--primary);"></span>
                 <span id="studio-preview-title">Lucent Aurora</span>
+                <span class="text-[10px] font-mono opacity-65">· CSS Token Inspector</span>
               </div>
               <div class="lucent-glass-island px-3.5 py-1.5 text-xs font-mono" id="studio-material-tag">
                 glass · blur 36px · sat 1.6x · regular
@@ -460,17 +507,17 @@ const wallpaperOptions = [
 
             <!-- Primary Composite Grid -->
             <div id="studio-preview-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-              <!-- Panel 1: Main Frosted Control Center + nsh-ui Controls -->
+              <!-- Panel 1: Main Frosted Control Center + nsh-ui CSS Token Matrix -->
               <div class="xl:col-span-7 lucent-glass p-5 space-y-4">
                 <div class="flex items-start justify-between gap-3">
                   <div>
-                    <h2 class="text-base font-semibold" data-en="Workspace & Controls" data-zh="毛玻璃工作台与 nsh-ui 控件">毛玻璃工作台与 nsh-ui 控件</h2>
-                    <p class="text-xs mt-0.5" style="color: var(--muted-foreground);" data-en="Buttons, inputs, tabs, and nested cards all read your live tokens." data-zh="按钮、输入框、选项卡与嵌套卡片实时读取左侧主题配置。">
-                      按钮、输入框、选项卡与嵌套卡片实时读取左侧主题配置。
+                    <h2 class="text-base font-semibold" data-en="CSS Variable & Nested-Blur Inspector" data-zh="CSS 变量与嵌套降级检视器">CSS 变量与嵌套降级检视器</h2>
+                    <p class="text-xs mt-0.5" style="color: var(--muted-foreground);" data-en="Inspect CSS variables (--primary, --chart-1..5, --menu-backdrop-blur) generated for nsh-ui 0.3 & NSH 0.12." data-zh="直接检视输出给 nsh-ui 0.3 与 NSH 0.12 的 CSS 变量（--primary、--chart-1..5、嵌套降级与菜单模糊）。">
+                      直接检视输出给 nsh-ui 0.3 与 NSH 0.12 的 CSS 变量（--primary、--chart-1..5、嵌套降级与菜单模糊）。
                     </p>
                   </div>
                   <span class="rounded-full px-2.5 py-0.5 text-[11px] font-mono" style="background: var(--accent); color: var(--foreground);">
-                    nsh-ui 0.2.1+
+                    nsh-ui 0.3 · NSH 0.12
                   </span>
                 </div>
 
@@ -533,7 +580,7 @@ const wallpaperOptions = [
                 <!-- SpotlightCard + BorderBeam -->
                 <div class="lucent-glass-card lucent-spotlight p-4 space-y-1.5">
                   <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold">SpotlightCard</span>
+                    <span class="text-xs font-semibold">SpotlightCard (CSS)</span>
                     <span class="text-[10px] font-mono opacity-65">pointer glare</span>
                   </div>
                   <p class="text-[11px]" style="color: var(--muted-foreground);" data-en="Tracks cursor glare using your theme's primary hue." data-zh="实时读取当前主题主色相与光斑强度。">
@@ -544,14 +591,14 @@ const wallpaperOptions = [
                 <div class="lucent-beam-shell">
                   <div class="lucent-beam-inner p-3.5 flex items-center justify-between gap-2">
                     <div>
-                      <div class="text-xs font-semibold">BorderBeam</div>
+                      <div class="text-xs font-semibold">BorderBeam (CSS)</div>
                       <div class="text-[11px]" style="color: var(--muted-foreground);">Synced to lucent.effects</div>
                     </div>
-                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-mono font-semibold" style="background: var(--primary); color: var(--primary-foreground);">LIVE</span>
+                    <span id="studio-beam-badge" class="rounded-full px-2.5 py-0.5 text-[10px] font-mono font-semibold" style="background: var(--primary); color: var(--primary-foreground);">LIVE</span>
                   </div>
                 </div>
 
-                <!-- Isolated LucentThemeScope Demo (Parallels ui.nsh.dev's ThemeScope preview!) -->
+                <!-- Isolated LucentThemeScope Demo -->
                 <div
                   class="rounded-2xl p-4 space-y-2 border"
                   style="background: linear-gradient(160deg, rgba(28, 22, 14, 0.84), rgba(18, 14, 10, 0.90)); color: #f8f5ef; border-color: rgba(251, 191, 36, 0.35); backdrop-filter: blur(28px) saturate(1.4);"
@@ -569,35 +616,18 @@ const wallpaperOptions = [
                 </div>
               </div>
             </div>
-
-            <!-- Live WCAG Contrast Breakdown Strip -->
-            <div class="lucent-glass-card p-4">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="text-xs font-semibold" data-en="Live WCAG Contrast & Glass Legibility Audit (Dark & Light)" data-zh="实时 WCAG 对比度与毛玻璃叠加可读性审计（明暗双模式）">
-                  实时 WCAG 对比度与毛玻璃叠加可读性审计（明暗双模式）
-                </span>
-                <span class="text-[10px] font-mono opacity-70">compositeOver()</span>
-              </div>
-              <div id="studio-contrast-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
-            </div>
           </div>
         </div>
 
-        <!-- ==================== LIVE REAL NSH WASM STAGE ==================== -->
-        <div class="rounded-2xl border overflow-hidden" style="border-color: var(--border); background: var(--lucent-solid-surface);">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b" style="border-color: var(--border);">
-            <div>
-              <div class="text-xs font-semibold" data-en="Live NSH WebAssembly Stage (Real nsh-ui × Lucent Runtime)" data-zh="真实 NSH WebAssembly 渲染画布（实机 nsh-ui × Lucent 运行时）">
-                真实 NSH WebAssembly 渲染画布（实机 nsh-ui × Lucent 运行时）
-              </div>
-              <div class="text-[11px]" style="color: var(--muted-foreground);" data-en="Every slider on the left syncs live into the embedded NSH WASM app via BroadcastChannel." data-zh="左侧所有色相、模糊、圆角与明暗参数均会实时同步到下方嵌入的真实 NSH WASM 组件。">
-                左侧所有色相、模糊、圆角与明暗参数均会实时同步到下方嵌入的真实 NSH WASM 组件。
-              </div>
-            </div>
+        <!-- ==================== LIVE WCAG CONTRAST AUDIT STRIP (ALWAYS VISIBLE) ==================== -->
+        <div class="rounded-2xl border p-4" style="border-color: var(--border); background: var(--lucent-solid-surface);">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold" data-en="Live WCAG Contrast & Glass Legibility Audit (Dark & Light)" data-zh="实时 WCAG 对比度与毛玻璃叠加可读性审计（明暗双模式）">
+              实时 WCAG 对比度与毛玻璃叠加可读性审计（明暗双模式）
+            </span>
+            <span class="text-[10px] font-mono opacity-70">compositeOver()</span>
           </div>
-          <div class="p-3 sm:p-4">
-            <NshEmbedFrame embed="studio" label="nsh-ui × Lucent Glass Studio" minHeight={520} />
-          </div>
+          <div id="studio-contrast-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
         </div>
 
         <!-- ==================== 5-MODE EXPORT PANEL ==================== -->
@@ -792,12 +822,34 @@ const wallpaperOptions = [
     });
   });
 
+  let previewMode: "wasm" | "css" = "wasm";
+
+  function syncPreviewMode() {
+    const wasmPanel = document.getElementById("studio-wasm-panel");
+    const cssPanel = document.getElementById("studio-css-panel");
+    if (wasmPanel) wasmPanel.classList.toggle("hidden", previewMode !== "wasm");
+    if (cssPanel) cssPanel.classList.toggle("hidden", previewMode !== "css");
+    document.querySelectorAll<HTMLButtonElement>("[data-preview-mode]").forEach((btn) => {
+      const act = btn.dataset.previewMode === previewMode;
+      btn.style.background = act ? "var(--primary)" : "transparent";
+      btn.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-preview-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      previewMode = btn.dataset.previewMode === "css" ? "css" : "wasm";
+      syncPreviewMode();
+    });
+  });
+
   function syncViewport() {
     const vp = document.getElementById("studio-viewport");
+    const wasmVp = document.getElementById("studio-wasm-viewport");
     const grid = document.getElementById("studio-preview-grid");
-    if (vp) {
-      vp.style.maxWidth = viewportMode === "mobile" ? "390px" : "100%";
-    }
+    const maxW = viewportMode === "mobile" ? "390px" : "100%";
+    if (vp) vp.style.maxWidth = maxW;
+    if (wasmVp) wasmVp.style.maxWidth = maxW;
     if (grid) {
       grid.classList.toggle("xl:grid-cols-12", viewportMode === "desktop");
     }
@@ -910,11 +962,19 @@ create_lucent_theme {
     setText("read-blur", `${mat.blurPx}px`);
     setText("read-saturate", `${mat.saturate}x`);
     setText("read-hue", `${snap.theme.lucent.seed.hue}°`);
+    const matSummary = `${mat.surfaceStyle} · blur ${mat.blurPx}px · sat ${mat.saturate}x · ${mat.liquidVariant}`;
     setText("studio-preview-title", snap.theme.name);
-    setText(
-      "studio-material-tag",
-      `${mat.surfaceStyle} · blur ${mat.blurPx}px · sat ${mat.saturate}x · ${mat.liquidVariant}`,
-    );
+    setText("studio-material-tag", matSummary);
+    setText("studio-material-tag-wasm", matSummary);
+
+    // BorderBeam CSS Inspector badge reflects `effects.borderBeam.enabled`
+    const beamBadge = document.getElementById("studio-beam-badge");
+    if (beamBadge) {
+      const beamOn = snap.theme.lucent.effects.borderBeam.enabled;
+      beamBadge.textContent = beamOn ? "LIVE" : "OFF";
+      beamBadge.style.background = beamOn ? "var(--primary)" : "var(--secondary)";
+      beamBadge.style.color = beamOn ? "var(--primary-foreground)" : "var(--muted-foreground)";
+    }
 
     // Nested demo card reflects `nestedPolicy`
     const nestedCard = document.getElementById("studio-nested-demo");
@@ -975,6 +1035,7 @@ create_lucent_theme {
     }
   }
 
+  syncPreviewMode();
   syncViewport();
   subscribeLucent(renderStudio);
   renderStudio(getSnapshot());

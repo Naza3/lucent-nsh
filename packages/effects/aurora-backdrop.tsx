@@ -50,8 +50,8 @@ export function AuroraBackdrop(props: AuroraBackdropProps): JSX.Element {
     const mode = effectiveMode();
     const accent = deriveHueAccent(effectiveHue() + 34, mode);
     const rgb = hexToRgb(accent.bright);
-    const alpha = mode === "dark" ? 0.18 : 0.22;
-    return `radial-gradient(64% 52% at 74% 18%, ${rgbToCss(rgb, alpha)} 0%, transparent 72%)`;
+    const alpha = mode === "dark" ? 0.28 : 0.26;
+    return `radial-gradient(circle farthest-side at 74% 18%, ${rgbToCss(rgb, alpha)} 0%, ${rgbToCss(rgb, 0)} 64%)`;
   });
 
   const isAuroraVisible = () =>

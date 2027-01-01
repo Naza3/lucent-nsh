@@ -65,12 +65,29 @@ import {
 import type { LucentBackdropIntensity, LucentColorMode } from "lucent-nsh/theme";
 import { NshUiGlassShowcase } from "./NshUiGlassShowcase.tsx";
 
+export type EmbedWallpaperId = "aurora" | "obsidian" | "sunrise" | "ocean" | "high-detail" | "solid";
+
 export interface EmbedRouteParams {
   readonly embed: string;
   readonly look: string | null;
   readonly mode: LucentColorMode | null;
-  readonly wall: "aurora" | "sunrise" | "high-detail";
+  readonly wall: EmbedWallpaperId;
   readonly page: string;
+}
+
+const VALID_WALLPAPERS = new Set<EmbedWallpaperId>([
+  "aurora",
+  "obsidian",
+  "sunrise",
+  "ocean",
+  "high-detail",
+  "solid",
+]);
+
+function normalizeWallpaper(raw?: string | null): EmbedWallpaperId {
+  return raw && VALID_WALLPAPERS.has(raw as EmbedWallpaperId)
+    ? (raw as EmbedWallpaperId)
+    : "aurora";
 }
 
 interface WebFrameWindow {
@@ -133,13 +150,11 @@ export function detectEmbedRoute(): EmbedRouteParams | null {
   if (!q.embed) return null;
   const mode: LucentColorMode | null =
     q.mode === "light" || q.mode === "dark" ? q.mode : null;
-  const wall: "aurora" | "sunrise" | "high-detail" =
-    q.wall === "sunrise" || q.wall === "high-detail" ? q.wall : "aurora";
   return {
     embed: q.embed,
     look: q.look || null,
     mode,
-    wall,
+    wall: normalizeWallpaper(q.wall),
     page: q.page || "",
   };
 }
@@ -343,7 +358,43 @@ function ComponentDemoBySlug(props: { slug: string }): JSX.Element {
       return <HeroEmbedDemo />;
 
     case "studio":
-      return <NshUiGlassShowcase />;
+      return (
+        <View style={{ width: "100%", maxWidth: 820, gap: 14 }}>
+          <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center", flexWrap: "wrap", gap: 8, paddingRight: 148 }}>
+            <GlassIsland style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 6 }}>
+              <View style={{ width: 8, height: 8, borderRadius: 9999, backgroundColor: p().primary }} />
+              <Text style={{ fontSize: 12, fontWeight: "600", color: p().foreground }}>
+                {() =>
+                  `Lucent NSH 0.12 · Hue ${Math.round(lucent.seedHue())}° · ${lucent.surfaceStyle()} · ${lucent.glassConfig().blurPx}px`
+                }
+              </Text>
+            </GlassIsland>
+          </View>
+          <View style={{ flexDirection: "row", gap: 12, flexWrap: "wrap" }}>
+            <SpotlightCard radius="panel" padding={18} style={{ flex: 1, minWidth: 240, gap: 6 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Text class="text-sm font-semibold text-foreground">SpotlightCard (Live WASM)</Text>
+                <Badge>{() => `${lucent.glassConfig().blurPx}px blur`}</Badge>
+              </View>
+              <Text class="text-xs text-muted-foreground">
+                Move cursor here — real pointer-tracked specular glare over native NSH glass.
+              </Text>
+            </SpotlightCard>
+            <BorderBeam radius="panel" borderWidth={1.5} style={{ flex: 1, minWidth: 240 }}>
+              <View style={{ padding: 18, gap: 6 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text class="text-sm font-semibold text-foreground">BorderBeam (Live WASM)</Text>
+                  <Badge variant="secondary">{() => lucent.glassConfig().liquidVariant}</Badge>
+                </View>
+                <Text class="text-xs text-muted-foreground">
+                  Synced live with blur, saturate, rim, hue & effects sliders.
+                </Text>
+              </View>
+            </BorderBeam>
+          </View>
+          <NshUiGlassShowcase />
+        </View>
+      );
 
     case "lucent-provider":
       return (
@@ -596,7 +647,7 @@ function ComponentDemoBySlug(props: { slug: string }): JSX.Element {
       return (
         <GlassSurface radius="panel" padding={20} style={{ width: "100%", maxWidth: 440, gap: 14, alignItems: "center" }}>
           <Text class="text-sm font-semibold text-foreground">
-            {() => `Tactile Press Feedback · ${pressCount()} presses`}
+            {() => `Tactile Press Feedback · ${pressCount()} ${pressCount() === 1 ? "press" : "presses"}`}
           </Text>
           <View style={{ flexDirection: "row", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
             <Tactile pressScale={0.94} hoverLift={-2} onPress={() => pressCount.set(pressCount() + 1)}>
@@ -648,16 +699,18 @@ function ComponentDemoBySlug(props: { slug: string }): JSX.Element {
                 <Text style={{ fontSize: 12, fontWeight: "600", color: p().foreground }}>
                   Building WASM · 84%
                 </Text>
-                <Text style={{ fontSize: 11, color: p().mutedForeground }}>Click to expand</Text>
+                <Text style={{ fontSize: 11, color: p().mutedForeground }}>
+                  {() => (pillOpen() ? "Click to collapse" : "Click to expand")}
+                </Text>
               </View>
             }
             panel={
               <View style={{ padding: 16, gap: 10 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text class="text-sm font-semibold text-foreground">Release Build Active</Text>
+                  <Text style={{ fontSize: 14, fontWeight: "600", color: p().foreground }}>Release Build Active</Text>
                   <Button size="xs" variant="ghost" onPress={() => pillOpen.set(false)}>Collapse</Button>
                 </View>
-                <Text class="text-xs text-muted-foreground">
+                <Text style={{ fontSize: 12, color: p().mutedForeground }}>
                   32 targets compiled cleanly via NSH WebAssembly runtime.
                 </Text>
               </View>
@@ -727,7 +780,7 @@ function ComponentDemoBySlug(props: { slug: string }): JSX.Element {
 
     case "glass-sidebar":
       return (
-        <View style={{ flexDirection: "row", gap: 12, width: "100%", maxWidth: 520, alignItems: "stretch" }}>
+        <View style={{ flexDirection: "row", gap: 12, width: "100%", maxWidth: 540, minHeight: 280, alignItems: "stretch" }}>
           <GlassSidebar
             activeId={sidebarId()}
             collapsed={sidebarCollapsed()}
@@ -948,11 +1001,11 @@ function ComponentDemoBySlug(props: { slug: string }): JSX.Element {
 
 /**
  * Full-bleed live NSH WASM component embed host used inside website iframes
- * (`?embed=<slug>&look=<code?>&mode=<dark|light>&wall=<aurora|sunrise|high-detail>&page=<id>`).
+ * (`?embed=<slug>&look=<code?>&mode=<dark|light>&wall=<aurora|obsidian|sunrise|ocean|high-detail|solid>&page=<id>`).
  */
 export function EmbedStage(props: { route: EmbedRouteParams }): JSX.Element {
   const lucent = useLucent();
-  const wallSig = signal<"aurora" | "sunrise" | "high-detail">(props.route.wall);
+  const wallSig = signal<EmbedWallpaperId>(props.route.wall);
 
   const g = globalThis as unknown as WebFrameWindow;
   const hostWin: WebFrameWindow | undefined = g.parent ?? g;
@@ -997,14 +1050,14 @@ export function EmbedStage(props: { route: EmbedRouteParams }): JSX.Element {
       page?: string;
       look?: string;
       mode?: LucentColorMode;
-      wall?: "aurora" | "sunrise" | "high-detail";
+      wall?: string;
     };
     if (!msg || msg.type !== "lucent-embed-sync") return;
     if (msg.page && props.route.page && msg.page !== props.route.page) return;
     if (msg.look) lucent.setLook(msg.look);
     if (msg.mode === "dark" || msg.mode === "light") lucent.setMode(msg.mode);
-    if (msg.wall === "aurora" || msg.wall === "sunrise" || msg.wall === "high-detail") {
-      wallSig.set(msg.wall);
+    if (msg.wall && VALID_WALLPAPERS.has(msg.wall as EmbedWallpaperId)) {
+      wallSig.set(msg.wall as EmbedWallpaperId);
     }
   };
 
@@ -1029,10 +1082,20 @@ export function EmbedStage(props: { route: EmbedRouteParams }): JSX.Element {
   const stageBg = () => {
     const mode = lucent.mode();
     const w = wallSig();
+    if (w === "obsidian") {
+      return mode === "dark"
+        ? "linear-gradient(145deg, #090b14 0%, #141827 52%, #1d2238 100%)"
+        : "linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 55%, #dbeafe 100%)";
+    }
     if (w === "sunrise") {
       return mode === "dark"
         ? "linear-gradient(135deg, #2a183b 0%, #5b234d 45%, #8f3c2d 100%)"
         : "linear-gradient(135deg, #fde68a 0%, #fbcfe8 48%, #c7d2fe 100%)";
+    }
+    if (w === "ocean") {
+      return mode === "dark"
+        ? "linear-gradient(135deg, #071b2e 0%, #0d3b66 48%, #0f766e 100%)"
+        : "linear-gradient(135deg, #bae6fd 0%, #99f6e4 52%, #bfdbfe 100%)";
     }
     if (w === "high-detail") {
       return mode === "dark"
@@ -1054,7 +1117,13 @@ export function EmbedStage(props: { route: EmbedRouteParams }): JSX.Element {
           </Scroll>
         </AuroraBackdrop>
       ) : (
-        <View style={{ flex: 1, backgroundImage: stageBg() }}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: lucent.palette().background,
+            backgroundImage: stageBg(),
+          }}
+        >
           <Scroll style={{ flex: 1 }}>
             <View style={{ minHeight: "100%", justifyContent: "center", alignItems: "center", padding: 20 }}>
               <ComponentDemoBySlug slug={props.route.embed} />

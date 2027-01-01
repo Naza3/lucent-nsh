@@ -135,7 +135,7 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
       page: h.pageId,
       look: snap.look,
       mode: snap.resolvedMode,
-      wall: snap.wallpaper === "sunrise" || snap.wallpaper === "high-detail" ? snap.wallpaper : "aurora",
+      wall: snap.wallpaper,
     };
     try {
       h.iframe.contentWindow?.postMessage(payload, "*");
@@ -194,12 +194,7 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
     url.searchParams.set("embed", slug);
     url.searchParams.set("look", initialSnap.look);
     url.searchParams.set("mode", initialSnap.resolvedMode);
-    url.searchParams.set(
-      "wall",
-      initialSnap.wallpaper === "sunrise" || initialSnap.wallpaper === "high-detail"
-        ? initialSnap.wallpaper
-        : "aurora",
-    );
+    url.searchParams.set("wall", initialSnap.wallpaper);
     url.searchParams.set("page", pageId);
     iframe.src = url.toString();
   }

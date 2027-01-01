@@ -30,12 +30,10 @@ export interface DynamicPillProps {
  * (inside `<IslandBar>`) under a shared `sharedScope` so expanding the panel never stretches the taskbar row.
  */
 export function DynamicPill(props: DynamicPillProps): JSX.Element {
-  const key = () => props.morphKey ?? "lucent-dynamic-pill";
   return (
-    <View sharedScope={key()} style={{ pointerEvents: "box-none", alignItems: "center", gap: 12 }}>
+    <View style={{ pointerEvents: "box-none", alignItems: "center", gap: 12 }}>
       <DynamicPillPanel
         expanded={props.expanded}
-        morphKey={key()}
         panelWidth={props.panelWidth}
         testID={props.panelTestID}
         style={props.panelStyle}
@@ -45,7 +43,6 @@ export function DynamicPill(props: DynamicPillProps): JSX.Element {
       <DynamicPillTrigger
         expanded={props.expanded}
         onExpandedChange={props.onExpandedChange}
-        morphKey={key()}
         accessibilityLabel={props.accessibilityLabel}
         testID={props.pillTestID}
       >
@@ -71,7 +68,6 @@ export interface DynamicPillTriggerProps {
  */
 export function DynamicPillTrigger(props: DynamicPillTriggerProps): JSX.Element {
   const lucent = useLucent();
-  const key = () => props.morphKey ?? "lucent-dynamic-pill";
 
   const toggle = () => {
     if (!lucent.isReducedMotion()) {
@@ -83,7 +79,7 @@ export function DynamicPillTrigger(props: DynamicPillTriggerProps): JSX.Element 
   return (
     <GlassIsland
       testID={props.testID ?? "dynamic-pill-trigger"}
-      sharedBounds={!props.expanded ? key() : undefined}
+      sharedBounds={props.morphKey && !props.expanded ? props.morphKey : undefined}
       active={props.expanded}
       accessibilityLabel={props.accessibilityLabel ?? "Toggle Home panel"}
       onPress={toggle}
@@ -105,19 +101,17 @@ export interface DynamicPillPanelProps {
 
 /**
  * Expanded panel half of DynamicPill placed in the floating panel stage above `<IslandBar>`.
- * Shares the same `sharedBounds` key as `<DynamicPillTrigger>` for native UI-thread morphing
- * and scrolls gracefully on shorter viewports so it never overlaps the taskbar.
+ * Scrolls gracefully on shorter viewports so it never overlaps the taskbar.
  */
 export function DynamicPillPanel(props: DynamicPillPanelProps): JSX.Element {
   const lucent = useLucent();
-  const key = () => props.morphKey ?? "lucent-dynamic-pill";
 
   return (
     <View style={{ pointerEvents: "box-none", maxHeight: "100%", maxWidth: "100%" }}>
       {props.expanded ? (
         <GlassSurface
           testID={props.testID ?? "dynamic-pill-panel"}
-          sharedBounds={key()}
+          sharedBounds={props.morphKey}
           surfaceRole="floating"
           radius="panel"
           style={[

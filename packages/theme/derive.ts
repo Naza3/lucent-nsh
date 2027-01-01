@@ -507,11 +507,11 @@ export function deriveBackdropMesh(
     return {
       backgroundColor: rgbToHex(bgA),
       backgroundImage: [
-        `radial-gradient(54% 58% at 14% 22%, ${rgbToCss(orb1, a1)} 0%, ${rgbToCss(orb1, 0)} 68%)`,
-        `radial-gradient(48% 58% at 54% 88%, ${rgbToCss(orb2, a2)} 0%, ${rgbToCss(orb2, 0)} 70%)`,
-        `radial-gradient(52% 54% at 88% 24%, ${rgbToCss(orb3, a3)} 0%, ${rgbToCss(orb3, 0)} 68%)`,
-        `radial-gradient(44% 52% at 96% 62%, ${rgbToCss(orb4, a4)} 0%, ${rgbToCss(orb4, 0)} 66%)`,
-        `radial-gradient(60% 56% at 56% 30%, ${rgbToCss(orb5, a2)} 0%, ${rgbToCss(orb5, 0)} 72%)`,
+        `radial-gradient(circle farthest-side at 14% 22%, ${rgbToCss(orb1, a1)} 0%, ${rgbToCss(orb1, 0)} 56%)`,
+        `radial-gradient(circle farthest-side at 54% 88%, ${rgbToCss(orb2, a2)} 0%, ${rgbToCss(orb2, 0)} 58%)`,
+        `radial-gradient(circle farthest-side at 88% 24%, ${rgbToCss(orb3, a3)} 0%, ${rgbToCss(orb3, 0)} 54%)`,
+        `radial-gradient(circle farthest-side at 94% 66%, ${rgbToCss(orb4, a4)} 0%, ${rgbToCss(orb4, 0)} 50%)`,
+        `radial-gradient(circle farthest-side at 52% 32%, ${rgbToCss(orb5, a2)} 0%, ${rgbToCss(orb5, 0)} 60%)`,
         `linear-gradient(135deg, ${rgbToHex(bgA)} 0%, ${rgbToHex(bgB)} 48%, ${rgbToHex(bgC)} 100%)`,
       ].join(", "),
     };
@@ -532,10 +532,10 @@ export function deriveBackdropMesh(
   return {
     backgroundColor: rgbToHex(bgB),
     backgroundImage: [
-      `radial-gradient(55% 60% at 14% 18%, ${rgbToCss(orb1, a1)} 0%, ${rgbToCss(orb1, 0)} 70%)`,
-      `radial-gradient(52% 58% at 86% 18%, ${rgbToCss(orb2, a2)} 0%, ${rgbToCss(orb2, 0)} 70%)`,
-      `radial-gradient(56% 58% at 54% 88%, ${rgbToCss(orb3, a2)} 0%, ${rgbToCss(orb3, 0)} 72%)`,
-      `radial-gradient(48% 52% at 92% 76%, ${rgbToCss(orb4, a1)} 0%, ${rgbToCss(orb4, 0)} 68%)`,
+      `radial-gradient(circle farthest-side at 14% 18%, ${rgbToCss(orb1, a1)} 0%, ${rgbToCss(orb1, 0)} 58%)`,
+      `radial-gradient(circle farthest-side at 86% 18%, ${rgbToCss(orb2, a2)} 0%, ${rgbToCss(orb2, 0)} 56%)`,
+      `radial-gradient(circle farthest-side at 54% 88%, ${rgbToCss(orb3, a2)} 0%, ${rgbToCss(orb3, 0)} 60%)`,
+      `radial-gradient(circle farthest-side at 92% 76%, ${rgbToCss(orb4, a1)} 0%, ${rgbToCss(orb4, 0)} 54%)`,
       `linear-gradient(135deg, ${rgbToHex(bgA)} 0%, ${rgbToHex(bgB)} 50%, ${rgbToHex(bgC)} 100%)`,
     ].join(", "),
   };

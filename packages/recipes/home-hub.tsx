@@ -53,7 +53,7 @@ const SAMPLE_TRACKS: readonly MediaTrack[] = [
     durationSec: 214,
     artworkHue: 36,
     artworkGradient:
-      "radial-gradient(62% 62% at 62% 46%, #f0d7b8 0%, #c19a6b 42%, #7d7352 78%, #5e6248 100%)",
+      "radial-gradient(circle at 62% 46%, #f0d7b8 0%, #c19a6b 42%, #7d7352 78%, #5e6248 100%)",
   },
   {
     title: "Glass Harbour",
@@ -61,7 +61,7 @@ const SAMPLE_TRACKS: readonly MediaTrack[] = [
     durationSec: 248,
     artworkHue: 252,
     artworkGradient:
-      "radial-gradient(65% 65% at 35% 35%, #a78bfa 0%, #6366f1 45%, #1e295b 100%)",
+      "radial-gradient(circle at 35% 35%, #a78bfa 0%, #6366f1 45%, #1e295b 100%)",
   },
 ];
 

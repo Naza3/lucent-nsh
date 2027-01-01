@@ -5,7 +5,7 @@
 **面向 [`nsh-ui`](https://github.com/native-shell/nsh-ui) 与 [Native Shell (`nsh`)](https://github.com/longbridge/nsh) 的原生毛玻璃材质引擎、360° 动态壁纸取色主题、视觉特效与桌面外壳增强套件。**
 
 [![在线交互预览](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%A2%84%E8%A7%88-GitHub%20Pages-8B7CF6?style=flat-square)](https://naza3.github.io/lucent-nsh/)
-[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.11-6366F1?style=flat-square)](https://github.com/longbridge/nsh)
+[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.12-6366F1?style=flat-square)](https://github.com/longbridge/nsh)
 [![nsh-ui Companion](https://img.shields.io/badge/nsh--ui-%E4%B8%93%E5%B1%9E%E5%A2%9E%E5%BC%BA%E5%A5%97%E4%BB%B6-4F46E5?style=flat-square)](https://github.com/native-shell/nsh-ui)
 [![WCAG AA](https://img.shields.io/badge/WCAG%20AA-360%C2%B0%20%E5%85%A8%E8%89%B2%E7%9B%B8%E9%AA%8C%E8%AF%81-22C55E?style=flat-square)](#动态壁纸取色与-nsh-ui-实时同步)
 [![Zero Dependencies](https://img.shields.io/badge/%E6%A0%B8%E5%BF%83%E5%B1%82%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-0-0EA5E9?style=flat-square)](#安装)
@@ -39,8 +39,8 @@
 ## 安装
 
 ```bash
-# 同时安装官方 nsh-ui 基础组件库 + lucent-nsh 增强套件
-nsh add nsh-ui
+# 安装官方 nsh-ui（NSH 0.12+ 在 0.3.0 发上 crates.io 前使用 GitHub main）+ lucent-nsh 增强套件
+nsh add github:native-shell/nsh-ui --rev main
 nsh add github:Naza3/lucent-nsh
 
 # 或指定标签 / 本地路径开发接入

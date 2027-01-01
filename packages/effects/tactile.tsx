@@ -38,6 +38,7 @@ export function Tactile(props: TactileProps): JSX.Element {
     "android",
     "hitSlop",
     "onPress",
+    "onPressDown",
     "children",
   ]);
 
@@ -51,15 +52,20 @@ export function Tactile(props: TactileProps): JSX.Element {
   const triggerBloom = () => {
     if (local.disabled || !rippleEnabled() || !tactileFx().enabled || lucent.isReducedMotion()) return;
     if (platform.os === "android") return;
-    bloomScale.set(0.15);
-    bloomOpacity.set(0.55);
-    void bloomScale.timing(1.35, { duration: 360, easing: Easing.out(Easing.cubic) });
-    void bloomOpacity.timing(0, { duration: 380, easing: Easing.out(Easing.quad) });
+    bloomScale.set(0.2);
+    bloomOpacity.set(0.68);
+    void bloomScale.timing(1.4, { duration: 360, easing: Easing.out(Easing.cubic) });
+    void bloomOpacity.timing(0, { duration: 400, easing: Easing.out(Easing.quad) });
+  };
+
+  const handlePressDown: NonNullable<ViewProps["onPressDown"]> = (e) => {
+    if (local.disabled) return;
+    triggerBloom();
+    local.onPressDown?.(e);
   };
 
   const handlePress: NonNullable<ViewProps["onPress"]> = (e) => {
     if (local.disabled) return;
-    triggerBloom();
     local.onPress?.(e);
   };
 
@@ -87,6 +93,7 @@ export function Tactile(props: TactileProps): JSX.Element {
   return (
     <View
       {...rest}
+      onPressDown={local.disabled ? undefined : handlePressDown}
       onPress={local.disabled ? undefined : handlePress}
       hitSlop={effectiveHitSlop()}
       android={
@@ -116,6 +123,7 @@ export function Tactile(props: TactileProps): JSX.Element {
         local.focusVisibleStyle,
       ]}
     >
+      {local.children}
       {rippleEnabled() && platform.os !== "android" ? (
         <View
           accessibilityElementsHidden
@@ -127,13 +135,12 @@ export function Tactile(props: TactileProps): JSX.Element {
             left: 0,
             pointerEvents: "none",
             borderRadius: 9999,
-            backgroundImage: `radial-gradient(circle, ${lucent.palette().ripple} 0%, transparent 72%)`,
+            backgroundImage: `radial-gradient(circle, ${lucent.palette().primarySoft} 0%, ${lucent.palette().ripple} 48%, rgba(255, 255, 255, 0) 76%)`,
             scale: bloomScale,
             opacity: bloomOpacity,
           }}
         />
       ) : null}
-      {local.children}
     </View>
   );
 }
