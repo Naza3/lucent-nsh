@@ -231,7 +231,10 @@ function applySnapshotToDom(snap: RuntimeSnapshot, syncUrl = false) {
   root.style.setProperty("--lucent-radius-card", themeVars["radius-lg"] ?? "14px");
   root.style.setProperty("--lucent-radius-panel", themeVars["radius-xl"] ?? "24px");
   root.style.setProperty("--lucent-button-radius", themeVars["button-radius"] ?? "9999px");
-  root.style.setProperty("--lucent-control-h", themeVars["control-height"] ?? "32px");
+  root.style.setProperty(
+    "--lucent-control-h",
+    themeVars["control-height-md"] ?? themeVars["control-height"] ?? "32px",
+  );
   root.style.setProperty("--lucent-text-ctrl", themeVars["text-control"] ?? "14px");
   root.style.setProperty("--lucent-duration", `${themeVars.duration ?? "160"}ms`);
   root.style.setProperty("--lucent-press-scale", themeVars["scale-active"] ?? "0.94");

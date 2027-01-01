@@ -79,7 +79,28 @@ const platformScenarios = [
       </aside>
 
       <!-- Main Component Content -->
-      <article class="flex-1 min-w-0 space-y-8" data-component-slug={entry.slug}>
+      <article class="flex-1 min-w-0 w-full space-y-8" data-component-slug={entry.slug}>
+        <!-- Mobile Quick Component Switcher -->
+        <div class="lg:hidden">
+          <label for="mobile-comp-jump" class="sr-only">Switch component</label>
+          <select
+            id="mobile-comp-jump"
+            aria-label="Switch component"
+            class="lucent-input w-full text-xs font-medium"
+            style="height: 36px;"
+          >
+            {grouped.map((g) => (
+              <optgroup label={`${CATEGORY_META[g.category].labelZh} · ${CATEGORY_META[g.category].label}`}>
+                {g.items.map((item) => (
+                  <option value={withBase(`/components/${item.slug}`)} selected={item.slug === entry.slug}>
+                    {item.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+
         <!-- Breadcrumb & Title -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono" style="color: var(--muted-foreground);">
@@ -161,7 +182,7 @@ const platformScenarios = [
                 直接运行 packages/glass/material-resolver.ts，查看不同操作系统下自动派发的精准样式与原生 backdrop 属性。
               </p>
             </div>
-            <select id="sim-role-select" class="lucent-input text-xs" style="height: 30px;">
+            <select id="sim-role-select" aria-label="Glass surface role" class="lucent-input text-xs" style="height: 30px;">
               <option value="floating">role: floating</option>
               <option value="behind-window">role: behind-window</option>
               <option value="island">role: island</option>
@@ -258,6 +279,16 @@ const platformScenarios = [
     updateChoices,
     type WallpaperPresetId,
   } from "../../lib/theme-runtime.ts";
+
+  const mobileJump = document.getElementById("mobile-comp-jump") as HTMLSelectElement | null;
+  mobileJump?.addEventListener("change", () => {
+    const dest = mobileJump.value;
+    if (!dest) return;
+    const url = new URL(dest, window.location.origin);
+    const curLook = new URLSearchParams(window.location.search).get("look");
+    if (curLook) url.searchParams.set("look", curLook);
+    window.location.href = url.pathname + url.search;
+  });
 
   // Desktop / Mobile Viewport (`?view=mobile` parity with ui.nsh.dev)
   const params = new URLSearchParams(window.location.search);

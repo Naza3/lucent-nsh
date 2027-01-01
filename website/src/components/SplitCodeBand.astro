@@ -69,10 +69,11 @@
               id="split-switch-demo"
               role="switch"
               aria-checked="true"
+              aria-label="Auto Nested-Blur Guard"
               class="relative h-5 w-9 rounded-full transition-colors cursor-pointer"
               style="background: var(--primary);"
             >
-              <span class="block h-4 w-4 rounded-full translate-x-4.5 transition-transform" style="background: var(--primary-foreground);"></span>
+              <span class="block h-4 w-4 rounded-full transition-transform" style="background: var(--primary-foreground); transform: translateX(18px);"></span>
             </button>
           </div>
         </div>
@@ -161,7 +162,7 @@
     if (tab === "provider") {
       return {
         file: "App.tsx",
-        code: `import { LucentProvider, AuroraBackdrop, GlassSurface } from "./packages/index.ts";
+        code: `import { LucentProvider, AuroraBackdrop, GlassSurface } from "lucent-nsh";
 import { Button, Input, Switch } from "nsh-ui";
 
 export function App() {
@@ -182,7 +183,7 @@ export function App() {
     if (tab === "hook") {
       return {
         file: "GlassCard.tsx",
-        code: `import { useGlassStyle } from "./packages/glass/index.ts";
+        code: `import { useGlassStyle } from "lucent-nsh/glass";
 import { Card, CardHeader, CardTitle, CardContent, Button } from "nsh-ui";
 
 export function GlassCard() {
@@ -205,7 +206,7 @@ export function GlassCard() {
     if (tab === "effects") {
       return {
         file: "EffectsPanel.tsx",
-        code: `import { SpotlightCard, BorderBeam } from "./packages/effects/index.ts";
+        code: `import { SpotlightCard, BorderBeam } from "lucent-nsh/effects";
 import { Button } from "nsh-ui";
 
 export function EffectsPanel() {
@@ -233,7 +234,7 @@ export function EffectsPanel() {
         theme: {
           radius: snap.theme.cssVars.theme.radius,
           "menu-backdrop-blur": snap.theme.cssVars.theme["menu-backdrop-blur"],
-          "control-height": snap.theme.cssVars.theme["control-height"] ?? "32px",
+          "control-height-md": snap.theme.cssVars.theme["control-height-md"] ?? snap.theme.cssVars.theme["control-height"] ?? "32px",
           duration: snap.theme.cssVars.theme.duration,
           "scale-active": snap.theme.cssVars.theme["scale-active"],
         },

@@ -87,7 +87,7 @@ const deckCards = LUCENT_PRESETS.map((p, index) => {
         </div>
 
         <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border);">
-          <code id="deck-look-code" class="text-xs font-mono px-2 py-1 rounded" style="background: var(--secondary); color: var(--foreground);">?look=l86MFOaIJU</code>
+          <code id="deck-look-code" class="text-xs font-mono px-2 py-1 rounded" style="background: var(--secondary); color: var(--foreground);">?look=l1-86MFOaIJU</code>
           <a
             href={withBase("/customize")}
             data-keep-look
@@ -256,7 +256,12 @@ const deckCards = LUCENT_PRESETS.map((p, index) => {
     const hue = snap.theme.lucent.seed.hue;
     const blur = snap.theme.lucent.material.blurPx;
     const rad = parseInt(snap.theme.cssVars.theme.radius ?? "11", 10);
-    const ch = parseInt(snap.theme.cssVars.theme["control-height"] ?? "32", 10);
+    const ch = parseInt(
+      snap.theme.cssVars.theme["control-height-md"] ??
+        snap.theme.cssVars.theme["control-height"] ??
+        "32",
+      10,
+    );
 
     if (hueEl) hueEl.value = String(hue);
     if (blurEl) blurEl.value = String(blur);

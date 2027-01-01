@@ -105,7 +105,7 @@ const componentCount = COMPONENT_CATALOG.length;
           <span>·</span>
           <span>360° WCAG AA/AAA</span>
           <span>·</span>
-          <span id="hero-live-look-readout">look: l86MFOaIJU</span>
+          <span id="hero-live-look-readout">look: l1-86MFOaIJU</span>
         </div>
       </div>
 
@@ -131,7 +131,7 @@ const componentCount = COMPONENT_CATALOG.length;
               class="lucent-range flex-1"
               aria-label="Live Frosted Blur"
             />
-            <span id="hero-slider-val" class="font-mono text-[11px] opacity-75 w-9 text-right">36px</span>
+            <span id="hero-slider-val" class="font-mono text-[11px] opacity-75 whitespace-nowrap shrink-0 text-right">36px · sat 1.6x</span>
           </label>
 
           <div class="inline-flex items-center gap-1 text-[11px]">
@@ -165,9 +165,6 @@ const componentCount = COMPONENT_CATALOG.length;
   const copyBtn = document.getElementById("hero-copy-cmd");
   const blurSlider = document.getElementById("hero-blur-slider") as HTMLInputElement | null;
   const blurVal = document.getElementById("hero-slider-val");
-  const blurPill = document.getElementById("hero-blur-pill");
-  const tileMat = document.getElementById("hero-tile-material");
-  const tileFx = document.getElementById("hero-tile-fx");
   const lookReadout = document.getElementById("hero-live-look-readout");
 
   function syncInstallTabs() {
@@ -201,21 +198,6 @@ const componentCount = COMPONENT_CATALOG.length;
     updateChoices({ surface: val === 0 ? "solid" : "glass", blurPx: val });
   });
 
-  document.querySelector<HTMLButtonElement>('[data-hero-tile="liquid"]')?.addEventListener("click", () => {
-    const cur = getSnapshot().choices;
-    updateChoices({
-      surface: cur.surface === "glass" ? "contrast" : "glass",
-      liquidVariant: cur.liquidVariant === "regular" ? "clear" : "regular",
-    });
-  });
-
-  document.querySelector<HTMLButtonElement>('[data-hero-tile="effects"]')?.addEventListener("click", () => {
-    const cur = getSnapshot().choices;
-    updateChoices({
-      effectsPack: cur.effectsPack === "full" ? "none" : "full",
-    });
-  });
-
   document.querySelectorAll<HTMLButtonElement>("[data-hero-wall]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const w = btn.dataset.heroWall as WallpaperPresetId;
@@ -227,17 +209,6 @@ const componentCount = COMPONENT_CATALOG.length;
     const mat = snap.theme.lucent.material;
     if (blurSlider) blurSlider.value = String(mat.blurPx);
     if (blurVal) blurVal.textContent = `${mat.blurPx}px · sat ${mat.saturate}x`;
-    if (blurPill) blurPill.textContent = mat.surfaceStyle === "contrast" ? "AAA · 0px" : `blur ${mat.blurPx}px`;
-    if (tileMat) {
-      tileMat.textContent =
-        mat.surfaceStyle === "glass"
-          ? `${mat.liquidVariant} · ${mat.blurPx}px`
-          : mat.surfaceStyle;
-    }
-    if (tileFx) {
-      tileFx.textContent =
-        snap.choices.effectsPack === "none" ? "FX disabled" : `${snap.choices.effectsPack} · 30Hz`;
-    }
     if (lookReadout) lookReadout.textContent = `look: ${snap.look}`;
 
     document.querySelectorAll<HTMLButtonElement>("[data-hero-wall]").forEach((btn) => {

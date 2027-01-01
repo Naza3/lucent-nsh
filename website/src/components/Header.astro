@@ -112,6 +112,7 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
           type="button"
           class="inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer"
           style="color: var(--foreground); border-color: var(--border); background: var(--secondary);"
+          aria-label="Theme"
           aria-expanded="false"
           aria-haspopup="dialog"
         >
@@ -291,6 +292,8 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
         class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer"
         style="color: var(--foreground); border-color: var(--border); background: var(--secondary);"
         aria-label="Toggle Menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
@@ -344,8 +347,10 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
   const closeAll = () => {
     quickPop?.classList.add("hidden");
     appPop?.classList.add("hidden");
+    mobilePanel?.classList.add("hidden");
     quickBtn?.setAttribute("aria-expanded", "false");
     appBtn?.setAttribute("aria-expanded", "false");
+    mobileBtn?.setAttribute("aria-expanded", "false");
   };
 
   quickBtn?.addEventListener("click", (e) => {
@@ -369,7 +374,13 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
   });
 
   mobileBtn?.addEventListener("click", () => {
+    const opening = mobilePanel?.classList.contains("hidden");
     mobilePanel?.classList.toggle("hidden");
+    mobileBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
   });
 
   document.addEventListener("click", (e) => {

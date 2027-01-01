@@ -62,7 +62,15 @@ import {
   type DockAppItem,
   type MediaTrack,
 } from "lucent-nsh/shell";
-import type { LucentBackdropIntensity, LucentColorMode } from "lucent-nsh/theme";
+import {
+  composeLucentTheme,
+  decodeLucentLook,
+  DEFAULT_STUDIO_CHOICES,
+  type LucentBackdropIntensity,
+  type LucentColorMode,
+  type LucentStudioChoices,
+  type LucentStudioFineTune,
+} from "lucent-nsh/theme";
 import { NshUiGlassShowcase } from "./NshUiGlassShowcase.tsx";
 
 export type EmbedWallpaperId = "aurora" | "obsidian" | "sunrise" | "ocean" | "high-detail" | "solid";
@@ -91,7 +99,7 @@ function normalizeWallpaper(raw?: string | null): EmbedWallpaperId {
 }
 
 interface WebFrameWindow {
-  location?: { href?: string; search?: string };
+  location?: { href?: string; search?: string; origin?: string };
   parent?: WebFrameWindow;
   top?: WebFrameWindow;
   postMessage?: (msg: unknown, targetOrigin: string) => void;
@@ -1027,11 +1035,22 @@ export function EmbedStage(props: { route: EmbedRouteParams }): JSX.Element {
       embed: props.route.embed,
       height,
     };
+    const safeOrigin = (() => {
+      try {
+        const o1 = g.location?.origin;
+        if (o1 && o1 !== "null") return o1;
+        const o2 = g.parent?.location?.origin;
+        if (o2 && o2 !== "null") return o2;
+      } catch {
+        // Cross-origin frame access denied.
+      }
+      return "*";
+    })();
     const targets: (WebFrameWindow | undefined)[] = [g.parent, g.parent?.parent, g.top];
     for (const target of targets) {
       if (!target || target === g) continue;
       try {
-        target.postMessage?.(payload, "*");
+        target.postMessage?.(payload, safeOrigin);
       } catch {
         // Ignore cross-origin restrictions.
       }
@@ -1043,18 +1062,37 @@ export function EmbedStage(props: { route: EmbedRouteParams }): JSX.Element {
     }
   };
 
-  // Listen for live Theme Studio / dark-mode / wallpaper updates from parent website
+  let activeChoices: LucentStudioChoices =
+    (props.route.look ? decodeLucentLook(props.route.look) : null) ?? { ...DEFAULT_STUDIO_CHOICES };
+  let activeFineTune: LucentStudioFineTune = {};
+
+  // Listen for live Theme Studio / fine-tune / dark-mode / wallpaper updates from parent website
   const handleHostMessage = (raw: unknown) => {
     const msg = raw as {
       type?: string;
       page?: string;
       look?: string;
+      fineTune?: LucentStudioFineTune;
       mode?: LucentColorMode;
       wall?: string;
     };
     if (!msg || msg.type !== "lucent-embed-sync") return;
     if (msg.page && props.route.page && msg.page !== props.route.page) return;
-    if (msg.look) lucent.setLook(msg.look);
+    let themeChanged = false;
+    if (msg.look) {
+      const decoded = decodeLucentLook(msg.look);
+      if (decoded) {
+        activeChoices = decoded;
+        themeChanged = true;
+      }
+    }
+    if (msg.fineTune && typeof msg.fineTune === "object") {
+      activeFineTune = msg.fineTune;
+      themeChanged = true;
+    }
+    if (themeChanged) {
+      lucent.applyTheme(composeLucentTheme(activeChoices, activeFineTune));
+    }
     if (msg.mode === "dark" || msg.mode === "light") lucent.setMode(msg.mode);
     if (msg.wall && VALID_WALLPAPERS.has(msg.wall as EmbedWallpaperId)) {
       wallSig.set(msg.wall as EmbedWallpaperId);

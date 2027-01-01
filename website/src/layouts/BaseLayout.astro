@@ -46,10 +46,16 @@ const {
           document.documentElement.dataset.appearance = resolved;
           document.documentElement.style.colorScheme = resolved;
           var lang = localStorage.getItem("lucent-nsh:lang");
-          if (lang === "en" || lang === "zh") {
-            document.documentElement.dataset.lang = lang;
-            document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+          if (lang !== "en" && lang !== "zh") {
+            lang =
+              typeof navigator !== "undefined" &&
+              navigator.language &&
+              navigator.language.toLowerCase().indexOf("zh") === 0
+                ? "zh"
+                : "en";
           }
+          document.documentElement.dataset.lang = lang;
+          document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
         } catch (e) {}
       })();
     </script>
@@ -60,6 +66,22 @@ const {
       <slot />
     </main>
     {!hideFooter && <Footer />}
+    <script is:inline>
+      (function () {
+        if (document.documentElement.dataset.lang === "en") {
+          var nodes = document.querySelectorAll("[data-en][data-zh]");
+          for (var i = 0; i < nodes.length; i++) {
+            var v = nodes[i].getAttribute("data-en");
+            if (v !== null) nodes[i].textContent = v;
+          }
+          var inputs = document.querySelectorAll("[data-ph-en][data-ph-zh]");
+          for (var j = 0; j < inputs.length; j++) {
+            var ph = inputs[j].getAttribute("data-ph-en");
+            if (ph !== null) inputs[j].setAttribute("placeholder", ph);
+          }
+        }
+      })();
+    </script>
     <script>
       import { initLucentRuntime } from "../lib/theme-runtime.ts";
       initLucentRuntime();

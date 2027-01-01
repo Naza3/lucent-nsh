@@ -94,7 +94,7 @@ const huePresets = [
     deriveLucentPalette,
     evaluateThemeContrast,
   } from "../../../packages/theme/index.ts";
-  import { copyText, getSnapshot, updateChoices } from "../lib/theme-runtime.ts";
+  import { copyText, getSnapshot, subscribeLucent, updateChoices } from "../lib/theme-runtime.ts";
 
   let activeHue = getSnapshot().theme.lucent.seed.hue;
   const slider = document.getElementById("colors-hue-slider") as HTMLInputElement | null;
@@ -183,6 +183,14 @@ const huePresets = [
 
   document.getElementById("colors-apply-site")?.addEventListener("click", () => {
     updateChoices({ accentPreset: "hue", hue: activeHue });
+  });
+
+  subscribeLucent((snap) => {
+    const h = snap.theme.lucent.seed.hue;
+    if (h !== activeHue) {
+      activeHue = h;
+      renderColors();
+    }
   });
 
   renderColors();

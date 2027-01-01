@@ -9,6 +9,7 @@ export interface Props {
 
 const { compactHeading = false } = Astro.props;
 const categories: (ComponentCategory | "all")[] = ["all", "glass", "effects", "shell", "recipes", "interop"];
+const stripBackticks = (s: string) => s.split("\u0060").join("");
 ---
 
 <section class="mx-auto max-w-[1380px] px-4 sm:px-6 py-16 lg:py-20">
@@ -104,10 +105,10 @@ const categories: (ComponentCategory | "all")[] = ["all", "glass", "effects", "s
             <p
               class="mt-1 text-xs leading-relaxed line-clamp-2"
               style="color: var(--muted-foreground);"
-              data-en={item.summary}
-              data-zh={item.summaryZh}
+              data-en={stripBackticks(item.summary)}
+              data-zh={stripBackticks(item.summaryZh)}
             >
-              {item.summaryZh}
+              {stripBackticks(item.summaryZh)}
             </p>
           </div>
           <div class="flex items-center justify-between pt-2 text-[11px] font-mono opacity-60">

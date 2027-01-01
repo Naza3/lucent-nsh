@@ -45,8 +45,8 @@ const wallpaperOptions = [
       >
         <!-- Header + Actions (Shuffle / Share / Reset) -->
         <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
               <h1 class="text-base font-semibold tracking-tight" data-en="Theme & Glass Studio" data-zh="主题与毛玻璃工作室">
                 主题与毛玻璃工作室
               </h1>
@@ -54,11 +54,11 @@ const wallpaperOptions = [
                 可锁定任意维度后随机混搭或精细调节。
               </p>
             </div>
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-1 shrink-0">
               <button
                 id="studio-shuffle"
                 type="button"
-                class="rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+                class="rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap shrink-0"
                 style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
                 title="Randomize unlocked axes"
                 data-en="Shuffle"
@@ -67,7 +67,7 @@ const wallpaperOptions = [
               <button
                 id="studio-share"
                 type="button"
-                class="rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+                class="rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap shrink-0"
                 style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
                 data-en="Share"
                 data-zh="分享"
@@ -75,7 +75,7 @@ const wallpaperOptions = [
               <button
                 id="studio-reset"
                 type="button"
-                class="rounded-lg border px-2 py-1.5 text-xs cursor-pointer opacity-80 hover:opacity-100"
+                class="rounded-lg border px-2 py-1.5 text-xs cursor-pointer opacity-80 hover:opacity-100 whitespace-nowrap shrink-0"
                 style="border-color: var(--border); color: var(--muted-foreground);"
                 title="Reset to defaults"
                 data-en="Reset"
@@ -91,7 +91,7 @@ const wallpaperOptions = [
               type="text"
               class="lucent-input flex-1 font-mono text-xs"
               style="height: 30px;"
-              value="l86MFOaIJU"
+              value="l1-86MFOaIJU"
               aria-label="Theme Studio Look Code"
             />
             <button
@@ -396,7 +396,7 @@ const wallpaperOptions = [
       </aside>
 
       <!-- ==================== RIGHT LIVE COMPOSITE PREVIEW + EXPORT ==================== -->
-      <div class="flex-1 min-w-0 space-y-5">
+      <div class="flex-1 min-w-0 w-full space-y-5">
         <!-- Toolbar: Wallpaper Legibility Switcher + Preview Engine Toggle + Live WCAG Meter + Viewport Switch -->
         <div
           class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
@@ -444,7 +444,7 @@ const wallpaperOptions = [
               class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-mono font-medium"
               style="border-color: var(--border); background: var(--secondary);"
             >
-              <span class="h-2 w-2 rounded-full" style="background: var(--success);"></span>
+              <span id="studio-wcag-dot" class="h-2 w-2 rounded-full" style="background: var(--success);"></span>
               <span id="studio-wcag-text">WCAG AA · 6.8:1</span>
             </div>
 
@@ -630,7 +630,7 @@ const wallpaperOptions = [
           <div id="studio-contrast-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
         </div>
 
-        <!-- ==================== 5-MODE EXPORT PANEL ==================== -->
+        <!-- ==================== 4-MODE EXPORT PANEL ==================== -->
         <div class="rounded-2xl border overflow-hidden" style="border-color: var(--border); background: var(--lucent-solid-surface);">
           <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b" style="border-color: var(--border);">
             <div class="flex flex-wrap items-center gap-1">
@@ -876,7 +876,7 @@ const wallpaperOptions = [
       return JSON.stringify(toPureNshUiTheme(snap.theme), null, 2);
     }
     if (exportTab === "jsx") {
-      return `import { LucentProvider, AuroraBackdrop, GlassSurface, useGlassStyle } from "./packages/index.ts";
+      return `import { LucentProvider, AuroraBackdrop, GlassSurface, useGlassStyle } from "lucent-nsh";
 import { Button, Card } from "nsh-ui";
 
 // Option 1: Load directly via Base62 look short code (auto-syncs nsh-ui + glass + effects)
@@ -917,15 +917,21 @@ create_lucent_theme {
 
   document.getElementById("exp-download-btn")?.addEventListener("click", () => {
     const snap = getSnapshot();
-    const content = JSON.stringify(
-      exportTab === "pure" ? toPureNshUiTheme(snap.theme) : snap.theme,
-      null,
-      2,
-    );
-    const blob = new Blob([content + "\n"], { type: "application/json" });
+    const content = buildExportText(snap) + "\n";
+    const isTsx = exportTab === "jsx";
+    const filename =
+      exportTab === "unified"
+        ? `lucent-theme-${snap.look}.json`
+        : exportTab === "pure"
+          ? `nsh-ui-theme-${snap.look}.json`
+          : exportTab === "jsx"
+            ? "App.tsx"
+            : `lucent-mcp-${snap.look}.txt`;
+    const mime = isTsx ? "text/plain;charset=utf-8" : exportTab === "mcp" ? "text/plain;charset=utf-8" : "application/json";
+    const blob = new Blob([content], { type: mime });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `lucent-theme-${snap.look}.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
   });
@@ -1007,7 +1013,24 @@ create_lucent_theme {
     const expPre = document.getElementById("studio-export-pre");
     if (expPre) expPre.textContent = buildExportText(snap);
 
+    const dlBtn = document.getElementById("exp-download-btn");
+    if (dlBtn) {
+      const labels = {
+        unified: { en: "Download .json", zh: "下载 theme.json" },
+        pure: { en: "Download nsh-ui .json", zh: "下载纯 nsh-ui JSON" },
+        jsx: { en: "Download App.tsx", zh: "下载 App.tsx" },
+        mcp: { en: "Download MCP Call", zh: "下载 MCP 调用" },
+      }[exportTab];
+      dlBtn.dataset.en = labels.en;
+      dlBtn.dataset.zh = labels.zh;
+      dlBtn.textContent = snap.lang === "zh" ? labels.zh : labels.en;
+    }
+
     // WCAG audit display
+    const wcagDot = document.getElementById("studio-wcag-dot");
+    if (wcagDot) {
+      wcagDot.style.background = snap.audit.passesAA ? "var(--success)" : "var(--destructive)";
+    }
     const wcagTxt = document.getElementById("studio-wcag-text");
     if (wcagTxt) {
       wcagTxt.textContent = snap.audit.passesAA

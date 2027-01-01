@@ -89,6 +89,63 @@
 
 :root[data-appearance="light"] {
   color-scheme: light;
+  --background: #f4f3f7;
+  --foreground: #16161a;
+  --card: rgba(246, 245, 250, 0.78);
+  --card-foreground: #16161a;
+  --card-border: rgba(0, 0, 0, 0.085);
+  --popover: rgba(246, 245, 250, 0.96);
+  --popover-foreground: #16161a;
+  --popover-border: rgba(0, 0, 0, 0.085);
+  --primary: #4525e4;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(0, 0, 0, 0.055);
+  --secondary-foreground: #16161a;
+  --muted: rgba(0, 0, 0, 0.055);
+  --muted-foreground: rgba(0, 0, 0, 0.68);
+  --accent: rgba(69, 37, 228, 0.16);
+  --accent-foreground: #16161a;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.085);
+  --input: rgba(0, 0, 0, 0.085);
+  --input-background: rgba(0, 0, 0, 0.055);
+  --ring: #4525e4;
+  --menu: rgba(246, 245, 250, 0.78);
+  --menu-foreground: #16161a;
+  --menu-border: rgba(0, 0, 0, 0.085);
+  --menu-item-focus: rgba(69, 37, 228, 0.16);
+  --menu-item-focus-foreground: #16161a;
+  --chart-1: #4525e4;
+  --chart-2: #15803d;
+  --chart-3: #b45309;
+  --chart-4: #b91c1c;
+  --chart-5: #1d4ed8;
+  --lucent-menu-solid: #f4f3f7;
+  --lucent-menu-accent: #4525e4;
+  --lucent-menu-accent-foreground: #ffffff;
+  --lucent-glass-top: rgba(246, 245, 250, 0.78);
+  --lucent-glass-bot: rgba(230, 228, 242, 0.84);
+  --lucent-island-top: rgba(246, 245, 250, 0.8);
+  --lucent-island-bot: rgba(230, 228, 242, 0.86);
+  --lucent-solid-surface: #f4f3f7;
+  --lucent-card-nested: rgba(255, 255, 255, 0.52);
+  --lucent-well: rgba(0, 0, 0, 0.055);
+  --lucent-raised: rgba(255, 255, 255, 0.9);
+  --lucent-track: rgba(0, 0, 0, 0.09);
+  --lucent-line: rgba(0, 0, 0, 0.085);
+  --lucent-rim-top: rgba(255, 255, 255, 0.82);
+  --lucent-rim-border: rgba(255, 255, 255, 0.55);
+  --lucent-shadow-panel: 0 18px 44px rgba(34, 28, 66, 0.14), 0 4px 12px rgba(34, 28, 66, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.84), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  --lucent-shadow-island: 0 12px 34px rgba(34, 28, 66, 0.13), 0 2px 8px rgba(34, 28, 66, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  --lucent-aurora-bg: #e4e1f4;
+  --lucent-aurora-image: radial-gradient(circle farthest-side at 14% 18%, rgba(244, 193, 185, 0.88) 0%, rgba(244, 193, 185, 0) 58%), radial-gradient(circle farthest-side at 86% 18%, rgba(193, 196, 246, 0.84) 0%, rgba(193, 196, 246, 0) 56%), radial-gradient(circle farthest-side at 54% 88%, rgba(199, 225, 244, 0.84) 0%, rgba(199, 225, 244, 0) 60%), radial-gradient(circle farthest-side at 92% 76%, rgba(244, 189, 213, 0.88) 0%, rgba(244, 189, 213, 0) 54%), linear-gradient(135deg, #f2dee3 0%, #e4e1f4 50%, #f2deee 100%);
 }
 
 * {
@@ -419,6 +476,24 @@ input[type="range"].lucent-range::-webkit-slider-thumb {
 input[type="range"].lucent-range::-webkit-slider-thumb:hover {
   transform: scale(1.12);
 }
+input[type="range"].lucent-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--lucent-track);
+  border: none;
+}
+input[type="range"].lucent-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--background);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  transition: transform 120ms ease;
+}
+input[type="range"].lucent-range::-moz-range-thumb:hover {
+  transform: scale(1.12);
+}
 
 /* Hue wheel spectrum slider */
 input[type="range"].lucent-hue-range {
@@ -443,6 +518,20 @@ input[type="range"].lucent-hue-range {
 input[type="range"].lucent-hue-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid #101014;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+input[type="range"].lucent-hue-range::-moz-range-track {
+  height: 10px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+}
+input[type="range"].lucent-hue-range::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;

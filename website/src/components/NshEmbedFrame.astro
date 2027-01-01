@@ -46,7 +46,7 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
     {posterArt && (
       <div class="scale-125 pointer-events-none" set:html={posterArt} />
     )}
-    <div class="text-center space-y-1">
+    <div class="text-center space-y-2">
       <div class="text-xs font-mono font-semibold">{label}</div>
       <div
         class="text-[11px]"
@@ -57,6 +57,16 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
       >
         正在启动真实 NSH WebAssembly 组件运行时…
       </div>
+      <button
+        type="button"
+        class="hidden lucent-btn lucent-btn-secondary text-[11px] mx-auto"
+        style="height: 28px;"
+        data-embed-retry
+        data-en="Retry WASM Load"
+        data-zh="重试加载 WASM"
+      >
+        重试加载 WASM
+      </button>
     </div>
   </div>
 
@@ -82,21 +92,34 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
     badgeDot: HTMLElement | null;
     badgeText: HTMLElement | null;
     hintEl: HTMLElement | null;
+    retryBtn: HTMLButtonElement | null;
     pageId: string;
     slug: string;
+    entry: string;
     ready: boolean;
+    bootTimer: number | null;
   }
 
   const handles: FrameHandle[] = [];
+  const WASM_BOOT_TIMEOUT_MS = 15000;
 
   function markReady(h: FrameHandle) {
     if (h.ready) return;
     h.ready = true;
+    if (h.bootTimer !== null) {
+      window.clearTimeout(h.bootTimer);
+      h.bootTimer = null;
+    }
     h.wrap.dataset.embedReady = "1";
     h.iframe.style.opacity = "1";
     if (h.poster) {
       h.poster.style.opacity = "0";
       h.poster.style.pointerEvents = "none";
+      h.poster.setAttribute("aria-hidden", "true");
+      (h.poster as HTMLElement & { inert?: boolean }).inert = true;
+      window.setTimeout(() => {
+        if (h.ready && h.poster) h.poster.hidden = true;
+      }, 320);
     }
     if (h.badgeDot) {
       h.badgeDot.classList.remove("animate-pulse");
@@ -109,24 +132,63 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
     }
   }
 
-  function markFallback(h: FrameHandle) {
+  function markFallback(h: FrameHandle, reason: "absent" | "timeout" | "error" = "absent") {
     if (h.ready) return;
+    if (h.bootTimer !== null) {
+      window.clearTimeout(h.bootTimer);
+      h.bootTimer = null;
+    }
     if (h.badgeDot) {
       h.badgeDot.classList.remove("animate-pulse");
-      h.badgeDot.style.background = "var(--primary)";
+      h.badgeDot.style.background = reason === "absent" ? "var(--primary)" : "var(--warning)";
     }
+    const isZh = getSnapshot().lang === "zh";
     if (h.badgeText) {
-      h.badgeText.dataset.en = "Static Preview (Build WASM)";
-      h.badgeText.dataset.zh = "静态预览（未构建 WASM 产物）";
-      h.badgeText.textContent =
-        getSnapshot().lang === "zh" ? "静态预览（未构建 WASM 产物）" : "Static Preview (Build WASM)";
+      if (reason === "absent") {
+        h.badgeText.dataset.en = "Static Preview (Build WASM)";
+        h.badgeText.dataset.zh = "静态预览（未构建 WASM 产物）";
+      } else {
+        h.badgeText.dataset.en = "Static Preview (WASM Fallback)";
+        h.badgeText.dataset.zh = "静态预览（WASM 加载超时或失败）";
+      }
+      h.badgeText.textContent = isZh ? h.badgeText.dataset.zh : h.badgeText.dataset.en;
     }
     if (h.hintEl) {
-      h.hintEl.textContent =
-        getSnapshot().lang === "zh"
-          ? "运行 bash website/scripts/build-wasm.sh 即可启用真实 NSH WASM 实时渲染"
-          : "Run bash website/scripts/build-wasm.sh to enable live NSH WASM rendering";
+      if (reason === "absent") {
+        h.hintEl.dataset.en = "Run bash website/scripts/build-wasm.sh to enable live NSH WASM rendering";
+        h.hintEl.dataset.zh = "运行 bash website/scripts/build-wasm.sh 即可启用真实 NSH WASM 实时渲染";
+      } else {
+        h.hintEl.dataset.en = "WebAssembly runtime took too long or failed to initialize on this connection.";
+        h.hintEl.dataset.zh = "当前网络环境下 NSH WebAssembly 运行时初始化超时或失败，可点击重试。";
+      }
+      h.hintEl.textContent = isZh ? h.hintEl.dataset.zh : h.hintEl.dataset.en;
     }
+    if (h.retryBtn) {
+      h.retryBtn.classList.toggle("hidden", reason === "absent");
+    }
+  }
+
+  function bootFrame(h: FrameHandle, snap: ReturnType<typeof getSnapshot>) {
+    if (h.bootTimer !== null) window.clearTimeout(h.bootTimer);
+    if (h.retryBtn) h.retryBtn.classList.add("hidden");
+    if (h.badgeDot) {
+      h.badgeDot.classList.add("animate-pulse");
+      h.badgeDot.style.background = "#f59e0b";
+    }
+    const isZh = snap.lang === "zh";
+    if (h.badgeText) {
+      h.badgeText.dataset.en = "Booting NSH WASM…";
+      h.badgeText.dataset.zh = "正在加载真实 NSH WASM…";
+      h.badgeText.textContent = isZh ? h.badgeText.dataset.zh : h.badgeText.dataset.en;
+    }
+    const url = new URL(h.entry, window.location.origin);
+    url.searchParams.set("embed", h.slug);
+    url.searchParams.set("look", snap.look);
+    url.searchParams.set("mode", snap.resolvedMode);
+    url.searchParams.set("wall", snap.wallpaper);
+    url.searchParams.set("page", h.pageId);
+    h.iframe.src = url.toString();
+    h.bootTimer = window.setTimeout(() => markFallback(h, "timeout"), WASM_BOOT_TIMEOUT_MS);
   }
 
   function syncHandle(h: FrameHandle, snap: ReturnType<typeof getSnapshot>) {
@@ -134,11 +196,12 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
       type: "lucent-embed-sync",
       page: h.pageId,
       look: snap.look,
+      fineTune: snap.fineTune,
       mode: snap.resolvedMode,
       wall: snap.wallpaper,
     };
     try {
-      h.iframe.contentWindow?.postMessage(payload, "*");
+      h.iframe.contentWindow?.postMessage(payload, window.location.origin);
     } catch {
       // Ignore before iframe is ready.
     }
@@ -149,18 +212,26 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
     }
   }
 
-  function handleIncoming(raw: unknown) {
+  function handleIncoming(raw: unknown, requirePageMatch = false) {
     const msg = raw as { type?: string; page?: string; embed?: string };
     if (!msg || msg.type !== "lucent-embed-ready") return;
-    const match = handles.find((h) => h.pageId === msg.page || (!msg.page && h.slug === msg.embed));
+    const match = handles.find((h) =>
+      requirePageMatch
+        ? Boolean(msg.page) && h.pageId === msg.page
+        : h.pageId === msg.page || (!msg.page && h.slug === msg.embed),
+    );
     if (match) {
       markReady(match);
       syncHandle(match, getSnapshot());
     }
   }
 
-  window.addEventListener("message", (ev) => handleIncoming(ev.data));
-  bc?.addEventListener("message", (ev) => handleIncoming(ev.data));
+  window.addEventListener("message", (ev) => {
+    // Allow same-origin frame or NSH's sandboxed web realm iframe (origin === "null") when matched by per-mount pageId nonce.
+    if (ev.origin !== window.location.origin && ev.origin !== "null") return;
+    handleIncoming(ev.data, ev.origin === "null");
+  });
+  bc?.addEventListener("message", (ev) => handleIncoming(ev.data, false));
 
   const initialSnap = getSnapshot();
 
@@ -179,24 +250,24 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
       badgeDot: wrap.querySelector<HTMLElement>("[data-embed-dot]"),
       badgeText: wrap.querySelector<HTMLElement>("[data-embed-status]"),
       hintEl: wrap.querySelector<HTMLElement>("[data-embed-hint]"),
+      retryBtn: wrap.querySelector<HTMLButtonElement>("[data-embed-retry]"),
       pageId,
       slug,
+      entry,
       ready: false,
+      bootTimer: null,
     };
     handles.push(h);
 
+    iframe.addEventListener("error", () => markFallback(h, "error"));
+    h.retryBtn?.addEventListener("click", () => bootFrame(h, getSnapshot()));
+
     if (!hasWasm) {
-      markFallback(h);
+      markFallback(h, "absent");
       continue;
     }
 
-    const url = new URL(entry, window.location.origin);
-    url.searchParams.set("embed", slug);
-    url.searchParams.set("look", initialSnap.look);
-    url.searchParams.set("mode", initialSnap.resolvedMode);
-    url.searchParams.set("wall", initialSnap.wallpaper);
-    url.searchParams.set("page", pageId);
-    iframe.src = url.toString();
+    bootFrame(h, initialSnap);
   }
 
   subscribeLucent((snap) => {

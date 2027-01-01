@@ -54,7 +54,7 @@ import { withBase } from "../lib/paths.ts";
             data-zh="复制调用"
           >复制调用</button>
         </div>
-        <pre id="agent-mcp-snippet" class="rounded-lg p-3 text-xs font-mono overflow-x-auto m-0" style="background: var(--secondary); color: var(--foreground);">create_lucent_theme look: "l86MFOaIJU"</pre>
+        <pre id="agent-mcp-snippet" class="rounded-lg p-3 text-xs font-mono overflow-x-auto m-0" style="background: var(--secondary); color: var(--foreground);">create_lucent_theme look: "l1-86MFOaIJU"</pre>
         <div class="flex flex-wrap gap-1.5 text-[11px] font-mono" style="color: var(--muted-foreground);">
           <span class="px-2 py-0.5 rounded" style="background: var(--secondary);">list_components</span>
           <span class="px-2 py-0.5 rounded" style="background: var(--secondary);">get_component</span>
@@ -82,7 +82,7 @@ import { withBase } from "../lib/paths.ts";
 
   const mcpPre = document.getElementById("agent-mcp-snippet");
   const mcpBtn = document.getElementById("agent-copy-mcp-call");
-  let currentMcpCall = 'create_lucent_theme look: "l86MFOaIJU"';
+  let currentMcpCall = 'create_lucent_theme look: "l1-86MFOaIJU"';
 
   mcpBtn?.addEventListener("click", async () => {
     if (await copyText(currentMcpCall)) {

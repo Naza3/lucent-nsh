@@ -94,8 +94,26 @@ export function runAppearanceSweep(
     return;
   }
 
+  const releaseGl = (
+    programObj: WebGLProgram | null,
+    vsObj: WebGLShader | null,
+    fsObj: WebGLShader | null,
+    bufObj: WebGLBuffer | null,
+  ) => {
+    try {
+      if (bufObj) gl.deleteBuffer(bufObj);
+      if (vsObj) gl.deleteShader(vsObj);
+      if (fsObj) gl.deleteShader(fsObj);
+      if (programObj) gl.deleteProgram(programObj);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    } catch {
+      // Ignore context loss errors.
+    }
+  };
+
   const program = gl.createProgram();
   if (!program) {
+    releaseGl(null, null, null, null);
     applyTheme();
     return;
   }
@@ -105,13 +123,17 @@ export function runAppearanceSweep(
     if (!s) return null;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      gl.deleteShader(s);
+      return null;
+    }
     return s;
   };
 
   const vs = compile(gl.VERTEX_SHADER, VERT);
   const fs = compile(gl.FRAGMENT_SHADER, FRAG);
   if (!vs || !fs) {
+    releaseGl(program, vs, fs, null);
     applyTheme();
     return;
   }
@@ -120,6 +142,7 @@ export function runAppearanceSweep(
   gl.bindAttribLocation(program, 0, "aPos");
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    releaseGl(program, vs, fs, null);
     applyTheme();
     return;
   }
@@ -171,6 +194,7 @@ export function runAppearanceSweep(
       switched = true;
       applyTheme();
     }
+    releaseGl(program, vs, fs, buf);
     canvas.remove();
     if (activeStop === finish) activeStop = null;
   };
