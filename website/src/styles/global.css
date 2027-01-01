@@ -271,6 +271,11 @@ code, pre, .font-mono {
   transition: transform var(--lucent-duration) cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
+.lucent-btn.hidden,
+.lucent-btn[hidden] {
+  display: none;
+}
+
 .lucent-btn:active {
   transform: scale(var(--lucent-press-scale));
 }

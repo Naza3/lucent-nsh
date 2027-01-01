@@ -1,6 +1,7 @@
 {
   "name": "lucent-nsh",
   "version": "0.0.1",
+  "type": "module",
   "license": "MIT",
   "description": "Lucent — frosted-glass material engine, customizable 360° WCAG glass theme studio, visual effects, and desktop shell companion for nsh-ui & Native Shell (NSH).",
   "repository": {
@@ -29,7 +30,7 @@
     "dev:gallery": "nsh run apps/gallery",
     "dev:gallery:web": "nsh run apps/gallery --target web --port 8790 --auto-reload",
     "dev:minimal": "nsh run examples/minimal",
-    "check": "nsh check apps/gallery",
+    "check": "nsh check apps/gallery && nsh check examples/minimal",
     "test:unit": "bun test ./tests",
     "test:nsh": "nsh test apps/gallery",
     "test": "bun run check && bun run test:unit && bun run test:nsh",

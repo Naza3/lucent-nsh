@@ -20,11 +20,41 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run unit tests (WCAG, Studio codec, nsh-ui bridge, material matrix)
+      - name: Install NSH CLI v0.12.0
+        run: |
+          curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.12.0/install.sh | NSH_VERSION=v0.12.0 sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache NSH check artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/gallery/.nsh
+            examples/minimal/.nsh
+          key: ${{ runner.os }}-nsh-check-v0.12.0-${{ hashFiles('apps/gallery/nsh.json', 'apps/gallery/nsh.lock', 'examples/minimal/nsh.json', 'examples/minimal/nsh.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-nsh-check-v0.12.0-
+
+      - name: Typecheck NSH apps (gallery & minimal)
+        run: |
+          nsh check apps/gallery
+          nsh check examples/minimal
+
+      - name: Run unit tests (WCAG, Studio codec, nsh-ui bridge, material matrix, catalog)
         run: bun test ./tests
 
-      - name: Generate Style Registry, llms.txt & MCP bundle
+      - name: Generate Style Registry, theme.json, llms.txt & MCP bundle
         run: bun scripts/generate-assets.ts
+
+      - name: Enforce zero asset drift for generated registry, theme.json & llms docs
+        run: |
+          git diff --exit-code \
+            registry \
+            website/public/r \
+            website/public/llms.txt \
+            website/public/llms-full.txt \
+            packages/theme/theme.json \
+            examples/minimal/theme.json
 
       - name: Verify MCP server on Node.js
         run: |
@@ -37,6 +67,10 @@ jobs:
       - name: Install website dependencies
         working-directory: website
         run: bun install --frozen-lockfile
+
+      - name: Typecheck Astro website
+        working-directory: website
+        run: bun --bun astro sync && bunx tsc --noEmit
 
       - name: Build Astro website (GitHub Pages subpath mode)
         working-directory: website

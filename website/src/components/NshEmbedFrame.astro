@@ -59,6 +59,7 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
       </div>
       <button
         type="button"
+        hidden
         class="hidden lucent-btn lucent-btn-secondary text-[11px] mx-auto"
         style="height: 28px;"
         data-embed-retry
@@ -164,13 +165,18 @@ const hasWasmBundle = existsSync(wasmEntryDisk);
       h.hintEl.textContent = isZh ? h.hintEl.dataset.zh : h.hintEl.dataset.en;
     }
     if (h.retryBtn) {
-      h.retryBtn.classList.toggle("hidden", reason === "absent");
+      const hide = reason === "absent";
+      h.retryBtn.hidden = hide;
+      h.retryBtn.classList.toggle("hidden", hide);
     }
   }
 
   function bootFrame(h: FrameHandle, snap: ReturnType<typeof getSnapshot>) {
     if (h.bootTimer !== null) window.clearTimeout(h.bootTimer);
-    if (h.retryBtn) h.retryBtn.classList.add("hidden");
+    if (h.retryBtn) {
+      h.retryBtn.hidden = true;
+      h.retryBtn.classList.add("hidden");
+    }
     if (h.badgeDot) {
       h.badgeDot.classList.add("animate-pulse");
       h.badgeDot.style.background = "#f59e0b";
