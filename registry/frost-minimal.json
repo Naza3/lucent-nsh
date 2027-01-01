@@ -4,7 +4,7 @@
   "type": "registry:style",
   "title": "Frost Minimal",
   "description": "Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography",
-  "look": "l2jAp4X2anK",
+  "look": "l1-2jAp4X2anK",
   "wcagAA": true,
   "cssVars": {
     "theme": {
@@ -29,6 +29,14 @@
       "toast-shadow": "3",
       "tooltip-radius": "8px",
       "control-height": "32px",
+      "control-height-xs": "24px",
+      "control-height-sm": "28px",
+      "control-height-md": "32px",
+      "control-height-lg": "36px",
+      "control-height-touch-xs": "32px",
+      "control-height-touch-sm": "36px",
+      "control-height-touch-md": "40px",
+      "control-height-touch-lg": "48px",
       "text-control": "14px",
       "font-sans": "\"Geist Variable\", Geist, -apple-system, system-ui, sans-serif",
       "font-heading": "\"Geist Variable\", Geist, -apple-system, system-ui, sans-serif"

@@ -20,11 +20,11 @@ npx skills add Naza3/lucent-nsh
 ## Quick Start (Unified Theme + Frosted Glass + nsh-ui)
 
 ```tsx
-import { LucentProvider, GlassSurface, AuroraBackdrop } from "./packages/index.ts";
+import { LucentProvider, GlassSurface, AuroraBackdrop } from "lucent-nsh";
 import { Button } from "nsh-ui";
 
-// Pass either a full exported theme.json (`theme={myTheme}`) or a Studio Base62 look code (`look="l..."`)
-<LucentProvider look="l86MFOaIJU" mode="system">
+// Pass either a full exported theme.json (`theme={myTheme}`) or a Studio Base62 look code (`look="l1-..."`)
+<LucentProvider look="l1-86MFOaIJU" mode="system">
   <AuroraBackdrop>
     <GlassSurface radius="panel" padding={24}>
       <Button>Synced with nsh-ui</Button>
@@ -35,14 +35,14 @@ import { Button } from "nsh-ui";
 
 ## Curated Glass Presets (`/r/<id>.json`)
 
-- **Lucent Aurora** (`lucent-aurora`, look `l86MFOaIJU`): Signature 36px frosted lavender glass with specular rim and aurora sheen — https://naza3.github.io/lucent-nsh/r/lucent-aurora.json
-- **Apple Liquid** (`apple-liquid`, look `l1pt8r0Acnx`): Airy macOS 26 clear liquid refraction with 44px blur and sky-blue pills — https://naza3.github.io/lucent-nsh/r/apple-liquid.json
-- **Frost Minimal** (`frost-minimal`, look `l2jAp4X2anK`): Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography — https://naza3.github.io/lucent-nsh/r/frost-minimal.json
-- **Obsidian HUD** (`obsidian-glass`, look `l9RhC2wRvv`): Dense smoked slate glass with vivid nebula-violet beams and spotlight glare — https://naza3.github.io/lucent-nsh/r/obsidian-glass.json
-- **Sakura Mist** (`sakura-mist`, look `l9LUlXx6Iu`): Plush rose-tinted mist glass, 16px soft corners, Figtree display face — https://naza3.github.io/lucent-nsh/r/sakura-mist.json
-- **Emerald Telemetry** (`emerald-hud`, look `lDPl43mtxoL`): Compact 28px desktop shell telemetry density with jade-emerald frosted accents — https://naza3.github.io/lucent-nsh/r/emerald-hud.json
-- **Amber Editorial** (`amber-studio`, look `l44wj6f8zsk`): Warm stone glass paired with editorial serif headings and calm atmospheric light — https://naza3.github.io/lucent-nsh/r/amber-studio.json
-- **High Contrast AAA** (`high-contrast`, look `l5zILv8LD0x`): Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion — https://naza3.github.io/lucent-nsh/r/high-contrast.json
+- **Lucent Aurora** (`lucent-aurora`, look `l1-86MFOaIJU`): Signature 36px frosted lavender glass with specular rim and aurora sheen — https://naza3.github.io/lucent-nsh/r/lucent-aurora.json
+- **Apple Liquid** (`apple-liquid`, look `l1-1pt8r0Acnx`): Airy macOS 26 clear liquid refraction with 44px blur and sky-blue pills — https://naza3.github.io/lucent-nsh/r/apple-liquid.json
+- **Frost Minimal** (`frost-minimal`, look `l1-2jAp4X2anK`): Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography — https://naza3.github.io/lucent-nsh/r/frost-minimal.json
+- **Obsidian HUD** (`obsidian-glass`, look `l1-9RhC2wRvv`): Dense smoked slate glass with vivid nebula-violet beams and spotlight glare — https://naza3.github.io/lucent-nsh/r/obsidian-glass.json
+- **Sakura Mist** (`sakura-mist`, look `l1-9LUlXx6Iu`): Plush rose-tinted mist glass, 16px soft corners, Figtree display face — https://naza3.github.io/lucent-nsh/r/sakura-mist.json
+- **Emerald Telemetry** (`emerald-hud`, look `l1-DPl43mtxoL`): Compact 28px desktop shell telemetry density with jade-emerald frosted accents — https://naza3.github.io/lucent-nsh/r/emerald-hud.json
+- **Amber Editorial** (`amber-studio`, look `l1-44wj6f8zsk`): Warm stone glass paired with editorial serif headings and calm atmospheric light — https://naza3.github.io/lucent-nsh/r/amber-studio.json
+- **High Contrast AAA** (`high-contrast`, look `l1-5zILv8LD0x`): Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion — https://naza3.github.io/lucent-nsh/r/high-contrast.json
 
 ## Component Catalog (26 entries)
 

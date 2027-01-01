@@ -126,5 +126,5 @@ test("Native Studio Drawer opens alongside any view, applies curated glass prese
   await app.clear("id:studio-look-input");
   await app.type("id:studio-look-input", "l9LUlXx6Iu");
   await app.press("id:studio-look-load");
-  expect(app.shows("Loaded look l9LUlXx6Iu")).toBe(true);
+  expect(app.shows("Loaded look l1-9LUlXx6Iu")).toBe(true);
 });

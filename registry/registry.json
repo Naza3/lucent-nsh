@@ -9,7 +9,7 @@
       "type": "registry:style",
       "title": "Lucent Aurora",
       "description": "Signature 36px frosted lavender glass with specular rim and aurora sheen",
-      "look": "l86MFOaIJU",
+      "look": "l1-86MFOaIJU",
       "url": "https://naza3.github.io/lucent-nsh/r/lucent-aurora.json"
     },
     {
@@ -17,7 +17,7 @@
       "type": "registry:style",
       "title": "Apple Liquid",
       "description": "Airy macOS 26 clear liquid refraction with 44px blur and sky-blue pills",
-      "look": "l1pt8r0Acnx",
+      "look": "l1-1pt8r0Acnx",
       "url": "https://naza3.github.io/lucent-nsh/r/apple-liquid.json"
     },
     {
@@ -25,7 +25,7 @@
       "type": "registry:style",
       "title": "Frost Minimal",
       "description": "Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography",
-      "look": "l2jAp4X2anK",
+      "look": "l1-2jAp4X2anK",
       "url": "https://naza3.github.io/lucent-nsh/r/frost-minimal.json"
     },
     {
@@ -33,7 +33,7 @@
       "type": "registry:style",
       "title": "Obsidian HUD",
       "description": "Dense smoked slate glass with vivid nebula-violet beams and spotlight glare",
-      "look": "l9RhC2wRvv",
+      "look": "l1-9RhC2wRvv",
       "url": "https://naza3.github.io/lucent-nsh/r/obsidian-glass.json"
     },
     {
@@ -41,7 +41,7 @@
       "type": "registry:style",
       "title": "Sakura Mist",
       "description": "Plush rose-tinted mist glass, 16px soft corners, Figtree display face",
-      "look": "l9LUlXx6Iu",
+      "look": "l1-9LUlXx6Iu",
       "url": "https://naza3.github.io/lucent-nsh/r/sakura-mist.json"
     },
     {
@@ -49,7 +49,7 @@
       "type": "registry:style",
       "title": "Emerald Telemetry",
       "description": "Compact 28px desktop shell telemetry density with jade-emerald frosted accents",
-      "look": "lDPl43mtxoL",
+      "look": "l1-DPl43mtxoL",
       "url": "https://naza3.github.io/lucent-nsh/r/emerald-hud.json"
     },
     {
@@ -57,7 +57,7 @@
       "type": "registry:style",
       "title": "Amber Editorial",
       "description": "Warm stone glass paired with editorial serif headings and calm atmospheric light",
-      "look": "l44wj6f8zsk",
+      "look": "l1-44wj6f8zsk",
       "url": "https://naza3.github.io/lucent-nsh/r/amber-studio.json"
     },
     {
@@ -65,7 +65,7 @@
       "type": "registry:style",
       "title": "High Contrast AAA",
       "description": "Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion",
-      "look": "l5zILv8LD0x",
+      "look": "l1-5zILv8LD0x",
       "url": "https://naza3.github.io/lucent-nsh/r/high-contrast.json"
     }
   ]

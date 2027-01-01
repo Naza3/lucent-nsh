@@ -1,15 +1,18 @@
 #!/usr/bin/env bun
 /**
- * Single-source asset generator for Lucent NSH:
+ * Single-source asset generator for Lucent NSH (works on both Bun and Node 24+):
  *   1. Generates `registry/registry.json`, `registry/schema.json`, and `registry/<preset>.json`
  *   2. Syncs `website/public/r/*` for live Style Registry HTTP serving
- *   3. Generates `website/public/llms.txt` and `website/public/llms-full.txt`
- *   4. Bundles `mcp/lib/bundle.mjs` so `mcp/server.mjs` runs in plain Node 20+ or Bun with zero deps
+ *   3. Syncs `packages/theme/theme.json` and `examples/minimal/theme.json`
+ *   4. Generates `website/public/llms.txt` and `website/public/llms-full.txt`
+ *   5. Bundles `mcp/lib/bundle.mjs` so `mcp/server.mjs` runs in plain Node 20+ or Bun with zero deps
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  buildNshThemeJson,
   composeLucentTheme,
   encodeLucentLook,
   evaluateThemeContrast,
@@ -18,7 +21,8 @@ import {
 } from "../packages/theme/index.ts";
 import { CATEGORY_META, COMPONENT_CATALOG } from "./catalog.ts";
 
-const ROOT = resolve(import.meta.dir, "..");
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(SCRIPT_DIR, "..");
 const REGISTRY_DIR = join(ROOT, "registry");
 const WEBSITE_PUBLIC_DIR = join(ROOT, "website", "public");
 const WEBSITE_R_DIR = join(WEBSITE_PUBLIC_DIR, "r");
@@ -50,8 +54,8 @@ const themeSchema = {
     name: { type: "string" },
     look: {
       type: "string",
-      pattern: "^l[0-9A-Za-z]{1,14}$",
-      description: "Compact BigInt Base62 Theme Studio short code.",
+      pattern: "^l(?:[1-9]\\d*-)?[0-9A-Za-z]{1,14}$",
+      description: "Compact versioned BigInt Base62 Theme Studio short code (e.g. l1-86MFOaIJU).",
     },
     cssVars: {
       type: "object",
@@ -140,7 +144,21 @@ writeJsonBoth("registry.json", {
   items: registryItems,
 });
 
-// 3. Generate `/llms.txt` and `/llms-full.txt`
+// 3. Keep packages/theme/theme.json and examples/minimal/theme.json synchronized with zero drift
+const baseThemeJson = buildNshThemeJson(250, "Lucent");
+writeFileSync(
+  join(ROOT, "packages", "theme", "theme.json"),
+  `${JSON.stringify(baseThemeJson, null, 2)}\n`,
+  "utf8",
+);
+const auroraTheme = composeLucentTheme(LUCENT_PRESETS[0].choices, { name: LUCENT_PRESETS[0].label });
+writeFileSync(
+  join(ROOT, "examples", "minimal", "theme.json"),
+  `${JSON.stringify(auroraTheme, null, 2)}\n`,
+  "utf8",
+);
+
+// 4. Generate `/llms.txt` and `/llms-full.txt`
 const llmsTxt = `# Lucent NSH
 
 > Frosted-glass material engine, 360° dynamic WCAG wallpaper-tint themes, visual effects, and desktop shell companion for \`native-shell/nsh-ui\`.
@@ -163,10 +181,10 @@ npx skills add Naza3/lucent-nsh
 ## Quick Start (Unified Theme + Frosted Glass + nsh-ui)
 
 \`\`\`tsx
-import { LucentProvider, GlassSurface, AuroraBackdrop } from "./packages/index.ts";
+import { LucentProvider, GlassSurface, AuroraBackdrop } from "lucent-nsh";
 import { Button } from "nsh-ui";
 
-// Pass either a full exported theme.json (\`theme={myTheme}\`) or a Studio Base62 look code (\`look="l..."\`)
+// Pass either a full exported theme.json (\`theme={myTheme}\`) or a Studio Base62 look code (\`look="l1-..."\`)
 <LucentProvider look="${encodeLucentLook(LUCENT_PRESETS[0].choices)}" mode="system">
   <AuroraBackdrop>
     <GlassSurface radius="panel" padding={24}>
@@ -220,7 +238,7 @@ ${c.code}
 writeFileSync(join(WEBSITE_PUBLIC_DIR, "llms.txt"), llmsTxt, "utf8");
 writeFileSync(join(WEBSITE_PUBLIC_DIR, "llms-full.txt"), llmsFullTxt, "utf8");
 
-// 4. Bundle zero-dependency ESM helper for `mcp/server.mjs` (runs on plain Node 20+ or Bun)
+// 5. Bundle zero-dependency ESM helper for `mcp/server.mjs` (runs on plain Node 20+ or Bun)
 const mcpEntrySource = `export * from "../../packages/theme/index.ts";
 export { buildGlassSurfaceSpecPure, resolveMaterialTier } from "../../packages/glass/material-resolver.ts";
 export { CATEGORY_META, COMPONENT_CATALOG, findComponent } from "../../scripts/catalog.ts";
@@ -228,24 +246,46 @@ export { CATEGORY_META, COMPONENT_CATALOG, findComponent } from "../../scripts/c
 const tmpEntryPath = join(MCP_LIB_DIR, "_entry.ts");
 writeFileSync(tmpEntryPath, mcpEntrySource, "utf8");
 
-const buildRes = await Bun.build({
-  entrypoints: [tmpEntryPath],
-  outdir: MCP_LIB_DIR,
-  naming: "bundle.mjs",
-  target: "node",
-  format: "esm",
-  minify: false,
-});
+try {
+  const bunRuntime = (globalThis as unknown as {
+    Bun?: {
+      build: (opts: Record<string, unknown>) => Promise<{ success: boolean; logs: unknown[] }>;
+    };
+  }).Bun;
 
-if (!buildRes.success) {
-  console.error("Failed to build mcp/lib/bundle.mjs:", buildRes.logs);
-  process.exit(1);
+  if (bunRuntime) {
+    const buildRes = await bunRuntime.build({
+      entrypoints: [tmpEntryPath],
+      outdir: MCP_LIB_DIR,
+      naming: "bundle.mjs",
+      target: "node",
+      format: "esm",
+      minify: false,
+    });
+    if (!buildRes.success) {
+      console.error("Failed to build mcp/lib/bundle.mjs:", buildRes.logs);
+      process.exit(1);
+    }
+  } else {
+    const esbuildPath = join(ROOT, "website", "node_modules", "esbuild", "lib", "main.js");
+    const esbuild = await import(pathToFileURL(esbuildPath).href);
+    await esbuild.build({
+      entryPoints: [tmpEntryPath],
+      outfile: join(MCP_LIB_DIR, "bundle.mjs"),
+      bundle: true,
+      platform: "node",
+      format: "esm",
+      minify: false,
+    });
+  }
+} finally {
+  try {
+    unlinkSync(tmpEntryPath);
+  } catch {
+    // ignore
+  }
 }
 
-// Clean up temporary entry stub
-const { unlinkSync } = await import("node:fs");
-unlinkSync(tmpEntryPath);
-
 console.log(
-  `Generated ${registryItems.length} style registry files, llms.txt, llms-full.txt, and mcp/lib/bundle.mjs`,
+  `Generated ${registryItems.length} style registry files, theme.json files, llms.txt, llms-full.txt, and mcp/lib/bundle.mjs`,
 );

@@ -19,7 +19,7 @@
 {
   "$schema": "https://naza3.github.io/lucent-nsh/r/schema.json",
   "name": "Lucent Aurora",
-  "look": "l86MFOaIJU",
+  "look": "l1-86MFOaIJU",
   "cssVars": {
     "theme": { "radius": "11px", "menu-backdrop-blur": "36px", "duration": "160", "scale-active": "0.94" },
     "light": { "background": "...", "card": "rgba(...)", "primary": "..." },

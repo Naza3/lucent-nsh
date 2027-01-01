@@ -280,11 +280,14 @@ function handleCheckUsage(args = {}) {
       issues.push(`Invalid JSON: ${err.message}`);
     }
   } else {
-    if (/packages\/ui\b/.test(code)) {
-      issues.push('Deprecated import "packages/ui": import base controls from "nsh-ui" and glass from "packages/glass".');
+    if (/(?:packages|lucent-nsh)\/ui\b/.test(code)) {
+      issues.push('Deprecated import "packages/ui" / "lucent-nsh/ui": import base controls from "nsh-ui" and glass from "lucent-nsh/glass".');
     }
     if (/packages\/core\b/.test(code)) {
-      issues.push('Renamed import "packages/core": use "packages/glass" instead.');
+      issues.push('Renamed import "packages/core": use "lucent-nsh/glass" instead.');
+    }
+    if (/from\s+["']\.\/packages\//.test(code)) {
+      issues.push('Use package exports ("lucent-nsh", "lucent-nsh/glass", "lucent-nsh/effects", "lucent-nsh/shell") instead of relative "./packages/..." paths.');
     }
     if (/glassEffect\s*:\s*["'](?:regular|clear)/.test(code) && /backgroundColor\s*:\s*["'](?!transparent)/.test(code)) {
       issues.push('Apple Liquid Glass conflict: never paint a non-transparent `backgroundColor` over `glassEffect`; use `glassTintColor` + `backgroundColor: "transparent"`.');

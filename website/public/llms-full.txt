@@ -20,11 +20,11 @@ npx skills add Naza3/lucent-nsh
 ## Quick Start (Unified Theme + Frosted Glass + nsh-ui)
 
 ```tsx
-import { LucentProvider, GlassSurface, AuroraBackdrop } from "./packages/index.ts";
+import { LucentProvider, GlassSurface, AuroraBackdrop } from "lucent-nsh";
 import { Button } from "nsh-ui";
 
-// Pass either a full exported theme.json (`theme={myTheme}`) or a Studio Base62 look code (`look="l..."`)
-<LucentProvider look="l86MFOaIJU" mode="system">
+// Pass either a full exported theme.json (`theme={myTheme}`) or a Studio Base62 look code (`look="l1-..."`)
+<LucentProvider look="l1-86MFOaIJU" mode="system">
   <AuroraBackdrop>
     <GlassSurface radius="panel" padding={24}>
       <Button>Synced with nsh-ui</Button>
@@ -35,14 +35,14 @@ import { Button } from "nsh-ui";
 
 ## Curated Glass Presets (`/r/<id>.json`)
 
-- **Lucent Aurora** (`lucent-aurora`, look `l86MFOaIJU`): Signature 36px frosted lavender glass with specular rim and aurora sheen — https://naza3.github.io/lucent-nsh/r/lucent-aurora.json
-- **Apple Liquid** (`apple-liquid`, look `l1pt8r0Acnx`): Airy macOS 26 clear liquid refraction with 44px blur and sky-blue pills — https://naza3.github.io/lucent-nsh/r/apple-liquid.json
-- **Frost Minimal** (`frost-minimal`, look `l2jAp4X2anK`): Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography — https://naza3.github.io/lucent-nsh/r/frost-minimal.json
-- **Obsidian HUD** (`obsidian-glass`, look `l9RhC2wRvv`): Dense smoked slate glass with vivid nebula-violet beams and spotlight glare — https://naza3.github.io/lucent-nsh/r/obsidian-glass.json
-- **Sakura Mist** (`sakura-mist`, look `l9LUlXx6Iu`): Plush rose-tinted mist glass, 16px soft corners, Figtree display face — https://naza3.github.io/lucent-nsh/r/sakura-mist.json
-- **Emerald Telemetry** (`emerald-hud`, look `lDPl43mtxoL`): Compact 28px desktop shell telemetry density with jade-emerald frosted accents — https://naza3.github.io/lucent-nsh/r/emerald-hud.json
-- **Amber Editorial** (`amber-studio`, look `l44wj6f8zsk`): Warm stone glass paired with editorial serif headings and calm atmospheric light — https://naza3.github.io/lucent-nsh/r/amber-studio.json
-- **High Contrast AAA** (`high-contrast`, look `l5zILv8LD0x`): Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion — https://naza3.github.io/lucent-nsh/r/high-contrast.json
+- **Lucent Aurora** (`lucent-aurora`, look `l1-86MFOaIJU`): Signature 36px frosted lavender glass with specular rim and aurora sheen — https://naza3.github.io/lucent-nsh/r/lucent-aurora.json
+- **Apple Liquid** (`apple-liquid`, look `l1-1pt8r0Acnx`): Airy macOS 26 clear liquid refraction with 44px blur and sky-blue pills — https://naza3.github.io/lucent-nsh/r/apple-liquid.json
+- **Frost Minimal** (`frost-minimal`, look `l1-2jAp4X2anK`): Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography — https://naza3.github.io/lucent-nsh/r/frost-minimal.json
+- **Obsidian HUD** (`obsidian-glass`, look `l1-9RhC2wRvv`): Dense smoked slate glass with vivid nebula-violet beams and spotlight glare — https://naza3.github.io/lucent-nsh/r/obsidian-glass.json
+- **Sakura Mist** (`sakura-mist`, look `l1-9LUlXx6Iu`): Plush rose-tinted mist glass, 16px soft corners, Figtree display face — https://naza3.github.io/lucent-nsh/r/sakura-mist.json
+- **Emerald Telemetry** (`emerald-hud`, look `l1-DPl43mtxoL`): Compact 28px desktop shell telemetry density with jade-emerald frosted accents — https://naza3.github.io/lucent-nsh/r/emerald-hud.json
+- **Amber Editorial** (`amber-studio`, look `l1-44wj6f8zsk`): Warm stone glass paired with editorial serif headings and calm atmospheric light — https://naza3.github.io/lucent-nsh/r/amber-studio.json
+- **High Contrast AAA** (`high-contrast`, look `l1-5zILv8LD0x`): Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion — https://naza3.github.io/lucent-nsh/r/high-contrast.json
 
 ## Component Catalog (26 entries)
 
@@ -105,7 +105,7 @@ import { GlassSurface, LucentProvider } from "lucent-nsh/glass";
 
 export function App() {
   return (
-    <LucentProvider look="l86MFOaIJU" mode="system" syncHostTheme>
+    <LucentProvider look="l1-86MFOaIJU" mode="system" syncHostTheme>
       <AuroraBackdrop style={{ flex: 1, padding: 24, alignItems: "center", justifyContent: "center" }}>
         <GlassSurface radius="panel" padding={22} style={{ gap: 14, width: 380 }}>
           <Text class="text-lg font-semibold text-foreground">Lucent × nsh-ui</Text>
@@ -325,7 +325,7 @@ Tracks desktop pointer coordinates to project a hue-matched radial specular shee
 | :--- | :--- | :--- | :--- |
 | `spotlightHue` | `number` | — | Custom glare hue (defaults to active seedHue). |
 | `spotlightRadius` | `number` | `220` | Radial glare diameter in points. |
-| `spotlightOpacity` | `number` | `0.24` | Peak sheen opacity (0..1; 0.24 dark / 0.20 light). |
+| `spotlightOpacity` | `number` | `0.24` | Peak sheen opacity (0..1; defaults to active effectsConfig.spotlight.intensity, 0.24 dark / 0.20 light in full pack). |
 | `disableSpotlight` | `boolean` | `false` | Disable glare while keeping glass surface. |
 
 ```tsx
@@ -479,8 +479,8 @@ Pass `collapsed` pill content and `panel` expanded content with controlled `expa
 | `onExpandedChange` | `(expanded: boolean) => void` | — | Invoked when user toggles the pill. |
 | `collapsed` | `JSX.Element` | — | Compact pill content rendered when collapsed. |
 | `panel` | `JSX.Element` | — | Full glass panel content rendered when expanded. |
-| `panelWidth` | `number` | `446` | Expanded panel width in points. |
-| `morphKey` | `string` | `"lucent-dynamic-pill"` | Shared bounds key for native container morph. |
+| `panelWidth` | `number` | `440` | Expanded panel width in points. |
+| `morphKey` | `string` | — | Optional shared bounds key for native container morph. |
 
 ```tsx
 import { signal, Text, View } from "nsh";
@@ -575,7 +575,7 @@ import {
 - Source: `packages/shell/glass-sidebar.tsx`
 - Tokens: `sidebar`, `sidebar-accent`, `sidebar-border`
 
-Built on `GlassSurface` (`surfaceRole="behind-window"`), accepting either grouped `sections` or a flat `items` list (each item requires `id`, `label`, and `icon`). Toggle `collapsed` to smoothly shrink to a 62pt icon rail.
+Built on `GlassSurface` (defaults to `surfaceRole="floating"`; pass `surfaceRole="behind-window"` for desktop Mica/HUD sidebars), accepting either grouped `sections` or a flat `items` list (each item requires `id`, `label`, and `icon`). Toggle `collapsed` to smoothly shrink to a 62pt icon rail.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -616,12 +616,12 @@ Wraps `nsh/base` `Toggle` with Lucent tactile feedback, WCAG-verified active for
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `size` | `"lg" \| "sm"` | `"lg"` | `lg` horizontal card or `sm` compact vertical tile. |
+| `size` | `"lg" \| "sm"` | `"sm"` | `lg` horizontal card or `sm` compact vertical tile. |
 | `icon` | `IconSource` | — | Required icon (`LucentIconName`, image, or JSX). |
 | `title` | `string` | — | Primary tile label. |
 | `subtitle` | `string` | — | Secondary live status text (shown in `lg` size). |
 | `active` | `boolean` | `false` | Controlled toggled on/off state. |
-| `showChevron` | `boolean` | `false` | Show trailing disclosure chevron in `lg` size. |
+| `showChevron` | `boolean` | `true` | Show trailing disclosure chevron in `lg` size. |
 | `onChange` | `(active: boolean) => void` | — | Toggle change callback. |
 
 ```tsx
@@ -853,7 +853,7 @@ Built on `GlassSurface` + `nsh-ui` (`InputGroup`, `Input`, `Avatar`, `Button`) +
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `apps` | `readonly LauncherApp[]` | — | Required searchable app items (`{ id, name, icon, pinned? }`). |
-| `userName` | `string` | `"Ada Lovelace"` | Footer account display name. |
+| `userName` | `string` | `"Ada Nowak"` | Footer account display name. |
 | `onLaunchApp` | `(app: LauncherApp) => void` | — | Called when an app item is launched. |
 | `onNotify` | `(message: string) => void` | — | Optional notification callback. |
 

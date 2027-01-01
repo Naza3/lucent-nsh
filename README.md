@@ -247,7 +247,7 @@ After `git clone https://github.com/Naza3/lucent-nsh`, you can inspect, tweak, a
 | Entry | Command | What it gives you |
 | --- | --- | --- |
 | **Native Gallery & Token Studio** (`apps/gallery/`) | `nsh run apps/gallery`<br>or `nsh run apps/gallery --target web --port 8790 --auto-reload` | Full desktop/web NSH workbench with a live **Studio** drawer (`Presets & ?look=`, `Glass & FX`, `nsh-ui Tokens` + single-token overrides, `WCAG Audit & Export` via clipboard) running on real OS glass tiers & live `nsh-ui` controls |
-| **Minimal Starter** (`examples/minimal/`) | `nsh run examples/minimal` | Clean ~60-line template showing `<LucentProvider look="l86MFOaIJU" />`, `<AuroraBackdrop>`, `<GlassSurface>`, `useGlassStyle()`, and `nsh-ui` controls |
+| **Minimal Starter** (`examples/minimal/`) | `nsh run examples/minimal` | Clean ~60-line template showing `<LucentProvider look="l1-86MFOaIJU" />`, `<AuroraBackdrop>`, `<GlassSurface>`, `useGlassStyle()`, and `nsh-ui` controls |
 | **Static Docs & Web Studio** (`website/`) | `bun run dev:website` | Local Astro docs + visual Theme Studio (no `nsh` CLI needed); copy `?look=l...` straight into `apps/gallery` |
 
 ```bash

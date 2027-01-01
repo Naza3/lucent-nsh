@@ -17,8 +17,8 @@
     },
     "look": {
       "type": "string",
-      "pattern": "^l[0-9A-Za-z]{1,14}$",
-      "description": "Compact BigInt Base62 Theme Studio short code."
+      "pattern": "^l(?:[1-9]\\d*-)?[0-9A-Za-z]{1,14}$",
+      "description": "Compact versioned BigInt Base62 Theme Studio short code (e.g. l1-86MFOaIJU)."
     },
     "cssVars": {
       "type": "object",

@@ -105,7 +105,7 @@ import { GlassSurface, LucentProvider } from "lucent-nsh/glass";
 
 export function App() {
   return (
-    <LucentProvider look="l86MFOaIJU" mode="system" syncHostTheme>
+    <LucentProvider look="l1-86MFOaIJU" mode="system" syncHostTheme>
       <AuroraBackdrop style={{ flex: 1, padding: 24, alignItems: "center", justifyContent: "center" }}>
         <GlassSurface radius="panel" padding={22} style={{ gap: 14, width: 380 }}>
           <Text class="text-lg font-semibold text-foreground">Lucent × nsh-ui</Text>
@@ -333,7 +333,7 @@ import { BackdropWallpaper, GlassSurface } from "lucent-nsh/glass";
     props: [
       { name: "spotlightHue", type: "number", description: "Custom glare hue (defaults to active seedHue).", descriptionZh: "自定义追光色相（默认跟随主色相）。" },
       { name: "spotlightRadius", type: "number", defaultValue: "220", description: "Radial glare diameter in points.", descriptionZh: "追光光斑半径（pt）。" },
-      { name: "spotlightOpacity", type: "number", defaultValue: "0.24", description: "Peak sheen opacity (0..1; 0.24 dark / 0.20 light).", descriptionZh: "高光峰值透明度（暗色 0.24 / 亮色 0.20）。" },
+      { name: "spotlightOpacity", type: "number", defaultValue: "0.24", description: "Peak sheen opacity (0..1; defaults to active effectsConfig.spotlight.intensity, 0.24 dark / 0.20 light in full pack).", descriptionZh: "高光峰值透明度（0..1；默认跟随主题 effectsConfig.spotlight.intensity，全特效预设下暗色 0.24 / 亮色 0.20）。" },
       { name: "disableSpotlight", type: "boolean", defaultValue: "false", description: "Disable glare while keeping glass surface.", descriptionZh: "仅关闭追光并保留毛玻璃表面。" },
     ],
     code: `import { Text } from "nsh";
@@ -493,8 +493,8 @@ import { GlassIsland, IslandBar } from "lucent-nsh/shell";
       { name: "onExpandedChange", type: "(expanded: boolean) => void", description: "Invoked when user toggles the pill.", descriptionZh: "展开状态切换回调。" },
       { name: "collapsed", type: "JSX.Element", description: "Compact pill content rendered when collapsed.", descriptionZh: "收起态显示的紧凑胶囊内容。" },
       { name: "panel", type: "JSX.Element", description: "Full glass panel content rendered when expanded.", descriptionZh: "展开态显示的完整面板内容。" },
-      { name: "panelWidth", type: "number", defaultValue: "446", description: "Expanded panel width in points.", descriptionZh: "展开态面板宽度（pt）。" },
-      { name: "morphKey", type: "string", defaultValue: "\"lucent-dynamic-pill\"", description: "Shared bounds key for native container morph.", descriptionZh: "原生 `sharedBounds` 容器变形键。" },
+      { name: "panelWidth", type: "number", defaultValue: "440", description: "Expanded panel width in points.", descriptionZh: "展开态面板宽度（pt）。" },
+      { name: "morphKey", type: "string", description: "Optional shared bounds key for native container morph.", descriptionZh: "可选原生 `sharedBounds` 容器变形键。" },
     ],
     code: `import { signal, Text, View } from "nsh";
 import { DynamicPill } from "lucent-nsh/shell";
@@ -590,9 +590,9 @@ const open = signal(false);
     summary: "Collapsible frosted desktop navigation rail/sidebar with grouped sections, badges, and header/footer slots.",
     summaryZh: "可折叠为图标轨的桌面级毛玻璃侧边导航栏，支持分组、徽标与头尾插槽。",
     description:
-      "Built on `GlassSurface` (`surfaceRole=\"behind-window\"`), accepting either grouped `sections` or a flat `items` list (each item requires `id`, `label`, and `icon`). Toggle `collapsed` to smoothly shrink to a 62pt icon rail.",
+      "Built on `GlassSurface` (defaults to `surfaceRole=\"floating\"`; pass `surfaceRole=\"behind-window\"` for desktop Mica/HUD sidebars), accepting either grouped `sections` or a flat `items` list (each item requires `id`, `label`, and `icon`). Toggle `collapsed` to smoothly shrink to a 62pt icon rail.",
     descriptionZh:
-      "基于 `surfaceRole=\"behind-window\"` 构建，支持分组 `sections` 或扁平 `items`（每项必填 `id`/`label`/`icon`），可通过 `collapsed` 一键折叠为 62pt 紧凑图标轨。",
+      "基于 `GlassSurface` 构建（默认 `surfaceRole=\"floating\"`，桌面 Mica/HUD 侧栏可设为 `\"behind-window\"`），支持分组 `sections` 或扁平 `items`（每项必填 `id`/`label`/`icon`），可通过 `collapsed` 一键折叠为 62pt 紧凑图标轨。",
     tokens: ["sidebar", "sidebar-accent", "sidebar-border"],
     supportsPlatformSim: true,
     props: [
@@ -633,12 +633,12 @@ const open = signal(false);
       "基于 `nsh/base` `Toggle` 封装，支持 `" + "`lg`" + "`（2×2 宽卡带副标题与箭头）与 `" + "`sm`" + "`（2×4 紧凑方块）两种形态，激活态自动保证 WCAG AA 文字对比度。",
     tokens: ["primary", "primary-foreground", "secondary"],
     props: [
-      { name: "size", type: "\"lg\" | \"sm\"", defaultValue: "\"lg\"", description: "`lg` horizontal card or `sm` compact vertical tile.", descriptionZh: "`lg` 横向控制卡或 `sm` 紧凑竖排磁贴。" },
+      { name: "size", type: "\"lg\" | \"sm\"", defaultValue: "\"sm\"", description: "`lg` horizontal card or `sm` compact vertical tile.", descriptionZh: "`lg` 横向控制卡或 `sm` 紧凑竖排磁贴。" },
       { name: "icon", type: "IconSource", description: "Required icon (`LucentIconName`, image, or JSX).", descriptionZh: "必填图标源。" },
       { name: "title", type: "string", description: "Primary tile label.", descriptionZh: "磁贴主标题。" },
       { name: "subtitle", type: "string", description: "Secondary live status text (shown in `lg` size).", descriptionZh: "实时副标题状态（`lg` 尺寸显示）。" },
       { name: "active", type: "boolean", defaultValue: "false", description: "Controlled toggled on/off state.", descriptionZh: "受控激活状态。" },
-      { name: "showChevron", type: "boolean", defaultValue: "false", description: "Show trailing disclosure chevron in `lg` size.", descriptionZh: "在 `lg` 尺寸右侧显示展开箭头。" },
+      { name: "showChevron", type: "boolean", defaultValue: "true", description: "Show trailing disclosure chevron in `lg` size.", descriptionZh: "在 `lg` 尺寸右侧显示展开箭头。" },
       { name: "onChange", type: "(active: boolean) => void", description: "Toggle change callback.", descriptionZh: "开关状态变化回调。" },
     ],
     code: `import { signal } from "nsh";
@@ -876,7 +876,7 @@ const day = signal(15);
     supportsPlatformSim: true,
     props: [
       { name: "apps", type: "readonly LauncherApp[]", description: "Required searchable app items (`{ id, name, icon, pinned? }`).", descriptionZh: "必填可检索的应用列表（每项含 `id`/`name`/`icon`/`pinned`）。" },
-      { name: "userName", type: "string", defaultValue: "\"Ada Lovelace\"", description: "Footer account display name.", descriptionZh: "底部账户名称。" },
+      { name: "userName", type: "string", defaultValue: "\"Ada Nowak\"", description: "Footer account display name.", descriptionZh: "底部账户名称。" },
       { name: "onLaunchApp", type: "(app: LauncherApp) => void", description: "Called when an app item is launched.", descriptionZh: "启动应用回调。" },
       { name: "onNotify", type: "(message: string) => void", description: "Optional notification callback.", descriptionZh: "可选消息通知回调。" },
     ],

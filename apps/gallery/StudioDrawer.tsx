@@ -269,7 +269,7 @@ export function StudioDrawer(props: StudioDrawerProps): JSX.Element {
                     accessibilityLabel="Look short code or website URL"
                     value={lookDraft()}
                     onChange={({ value }) => lookDraft.set(value)}
-                    placeholder="l86MFOaIJU or ?look=..."
+                    placeholder="l1-86MFOaIJU or ?look=..."
                   />
                 </View>
                 <Button

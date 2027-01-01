@@ -248,7 +248,7 @@ lucent.setMotionPreset("calm");     // "expressive" | "snappy" | "calm"
 | 本地入口 | 启动命令 | 适用场景与核心能力 |
 | --- | --- | --- |
 | **原生展厅 & Token 调试台**（`apps/gallery/`） | `nsh run apps/gallery`<br>或 `nsh run apps/gallery --target web --port 8790 --auto-reload` | 真实桌面/Web 原生 NSH 工作台：点击顶栏 **Studio** 展开 4 标签调试抽屉（预设与 `?look=` 双向载入、毛玻璃模糊/饱和/Liquid Glass/OS 档位模拟、360° 色相与全部 `nsh-ui` Token + 单 Token 实时覆写、WCAG 对比度审计与一键复制 `theme.json`） |
-| **极简起步模板**（`examples/minimal/`） | `nsh run examples/minimal` | 仅约 60 行的干净示例，直观展示 `<LucentProvider look="l86MFOaIJU" />` + `<AuroraBackdrop>` + `<GlassSurface>` + `useGlassStyle()` 与 `nsh-ui` 联动 |
+| **极简起步模板**（`examples/minimal/`） | `nsh run examples/minimal` | 仅约 60 行的干净示例，直观展示 `<LucentProvider look="l1-86MFOaIJU" />` + `<AuroraBackdrop>` + `<GlassSurface>` + `useGlassStyle()` 与 `nsh-ui` 联动 |
 | **静态文档官网 & Web 工作室**（`website/`） | `bun run dev:website` | 本地运行 Astro 文档与可视化主题工作室（无需 `nsh` CLI），可复制 `?look=l...` 粘回 `apps/gallery` 实机验收 |
 
 ```bash

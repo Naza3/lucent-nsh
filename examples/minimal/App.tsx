@@ -74,7 +74,7 @@ function MinimalDemo() {
 }
 
 mount(() => (
-  <LucentProvider look="l86MFOaIJU" mode="system" syncHostTheme>
+  <LucentProvider look="l1-86MFOaIJU" mode="system" syncHostTheme>
     <MinimalDemo />
   </LucentProvider>
 ));

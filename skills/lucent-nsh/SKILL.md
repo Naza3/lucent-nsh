@@ -17,15 +17,15 @@ Lucent NSH is the **material engine, 360° WCAG dynamic theme engine, visual eff
 Every theme customized in Lucent Theme Studio (`https://naza3.github.io/lucent-nsh/customize`) exports:
 - A standard `nsh-ui` compatible `cssVars` block (`theme`, `light`, `dark`) that drops directly into `nsh.json` `"theme"`; AND
 - A non-breaking top-level `"lucent"` block specifying `blurPx`, `saturate`, `liquidVariant` (`"regular" | "clear"`), `tintDensity`, `specularRim`, `nestedPolicy`, and global effect defaults; AND
-- A compact Base62 short code (`look="l..."`).
+- A compact Base62 short code (`look="l1-..."`).
 
 ```tsx
-import { LucentProvider, AuroraBackdrop, GlassSurface, useGlassStyle } from "./packages/index.ts";
+import { LucentProvider, AuroraBackdrop, GlassSurface, useGlassStyle } from "lucent-nsh";
 import { Button, Card, CardHeader, CardTitle, CardContent } from "nsh-ui";
 
 export function App() {
   return (
-    <LucentProvider look="l86MFOaIJU" mode="system">
+    <LucentProvider look="l1-86MFOaIJU" mode="system">
       <AuroraBackdrop class="flex-1 p-6">
         <GlassSurface radius="panel" padding={24}>
           <MyGlassCard />
