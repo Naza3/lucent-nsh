@@ -187,10 +187,28 @@ function applySnapshotToDom(snap: RuntimeSnapshot, syncUrl = false) {
   const headingFont =
     choices.headingFont === "match" ? bodyFont : resolveFontFamily(choices.headingFont);
 
+  const menuInverted =
+    choices.menuSurface === "inverted" || choices.menuSurface === "inverted-glass";
+  const menuPalette = menuInverted
+    ? deriveLucentPalette({
+        seedHue: theme.lucent.seed.hue,
+        seedSaturation: theme.lucent.seed.saturation,
+        mode: resolvedMode === "dark" ? "light" : "dark",
+        surfaceStyle: theme.lucent.material.surfaceStyle,
+        baseTone: theme.lucent.seed.baseTone,
+        tintDensity: theme.lucent.material.tintDensity,
+        specularRim: theme.lucent.material.specularRim,
+        rimOpacity: theme.lucent.material.rimOpacity,
+      })
+    : palette;
+
   root.style.setProperty("--lucent-hue", String(theme.lucent.seed.hue));
   root.style.setProperty("--lucent-blur", `${mat.blurPx}px`);
   root.style.setProperty("--lucent-saturate", String(mat.saturate));
   root.style.setProperty("--lucent-menu-blur", themeVars["menu-backdrop-blur"] ?? "24px");
+  root.style.setProperty("--lucent-menu-solid", menuPalette.solidSurface);
+  root.style.setProperty("--lucent-menu-accent", menuPalette.primary);
+  root.style.setProperty("--lucent-menu-accent-foreground", menuPalette.primaryForeground);
   root.style.setProperty("--lucent-glass-top", palette.glassTop);
   root.style.setProperty("--lucent-glass-bot", palette.glassBot);
   root.style.setProperty("--lucent-island-top", palette.islandTop);

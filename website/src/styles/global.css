@@ -50,6 +50,9 @@
   --lucent-blur: 36px;
   --lucent-saturate: 1.6;
   --lucent-menu-blur: 36px;
+  --lucent-menu-solid: #17161c;
+  --lucent-menu-accent: #8975ee;
+  --lucent-menu-accent-foreground: #101014;
   --lucent-glass-top: rgba(17, 16, 22, 0.74);
   --lucent-glass-bot: rgba(12, 11, 17, 0.82);
   --lucent-island-top: rgba(17, 16, 22, 0.76);
@@ -155,7 +158,7 @@ code, pre, .font-mono {
 }
 
 .lucent-menu {
-  background-color: var(--menu);
+  background-color: color-mix(in srgb, var(--menu) 76%, var(--lucent-menu-solid));
   color: var(--menu-foreground);
   border: 1px solid var(--menu-border);
   backdrop-filter: blur(var(--lucent-menu-blur)) saturate(var(--lucent-saturate));
@@ -166,13 +169,22 @@ code, pre, .font-mono {
 
 :root[data-surface="contrast"] .lucent-glass,
 :root[data-surface="contrast"] .lucent-glass-card,
-:root[data-surface="contrast"] .lucent-glass-island,
-:root[data-surface="contrast"] .lucent-menu {
+:root[data-surface="contrast"] .lucent-glass-island {
   background-image: none;
   background-color: var(--lucent-solid-surface);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: 1.5px solid var(--lucent-rim-border);
+  box-shadow: none;
+}
+
+:root[data-surface="contrast"] .lucent-menu {
+  background-image: none;
+  background-color: var(--menu);
+  color: var(--menu-foreground);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1.5px solid var(--menu-border);
   box-shadow: none;
 }
 

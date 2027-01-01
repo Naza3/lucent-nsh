@@ -130,7 +130,6 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
         <div
           id="quick-theme-popover"
           class="lucent-menu hidden absolute right-0 mt-2 w-[312px] p-3 z-50"
-          style="background-color: color-mix(in srgb, var(--popover) 96%, transparent); backdrop-filter: blur(28px) saturate(1.6); -webkit-backdrop-filter: blur(28px) saturate(1.6);"
           role="dialog"
           aria-label="Quick Theme Picker"
         >
@@ -140,7 +139,7 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
               href={withBase("/customize")}
               data-keep-look
               class="text-xs font-medium hover:underline"
-              style="color: var(--primary);"
+              style="color: var(--lucent-menu-accent, var(--primary));"
               data-en="Customize →"
               data-zh="深度定制 →"
             >
@@ -154,7 +153,7 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
                 type="button"
                 data-quick-preset={p.id}
                 class="group flex items-center gap-2 rounded-lg border p-2 text-left transition-all cursor-pointer"
-                style="border-color: var(--menu-border); background: color-mix(in srgb, var(--menu-foreground) 4%, transparent);"
+                style="color: var(--menu-foreground); border-color: var(--menu-border); background: color-mix(in srgb, var(--menu-foreground) 5%, transparent);"
               >
                 <span
                   class="relative h-7 w-7 shrink-0 rounded-md border border-white/20 overflow-hidden"
@@ -187,7 +186,7 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
             style="border-color: var(--menu-border);"
           >
             <span class="text-xs opacity-75" data-en="Density" data-zh="控件密度">控件密度</span>
-            <div class="inline-flex rounded-lg p-0.5 border" style="border-color: var(--menu-border); background: var(--secondary);">
+            <div class="inline-flex rounded-lg p-0.5 border" style="border-color: var(--menu-border); background: color-mix(in srgb, var(--menu-foreground) 8%, transparent);">
               <button
                 type="button"
                 data-quick-density="default"
@@ -228,7 +227,6 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
         <div
           id="appearance-popover"
           class="lucent-menu hidden absolute right-0 mt-2 w-40 p-1.5 z-50"
-          style="background-color: color-mix(in srgb, var(--popover) 96%, transparent); backdrop-filter: blur(28px) saturate(1.6); -webkit-backdrop-filter: blur(28px) saturate(1.6);"
           role="menu"
         >
           <button
@@ -435,8 +433,10 @@ const presetSwatches = LUCENT_PRESETS.map((p) => {
 
     document.querySelectorAll<HTMLButtonElement>("[data-quick-density]").forEach((btn) => {
       const active = btn.dataset.quickDensity === snap.choices.density;
-      btn.style.background = active ? "var(--primary)" : "transparent";
-      btn.style.color = active ? "var(--primary-foreground)" : "var(--menu-foreground)";
+      btn.style.background = active ? "var(--lucent-menu-accent, var(--primary))" : "transparent";
+      btn.style.color = active
+        ? "var(--lucent-menu-accent-foreground, var(--primary-foreground))"
+        : "var(--menu-foreground)";
     });
 
     document.querySelectorAll<HTMLButtonElement>("[data-set-appearance]").forEach((btn) => {
