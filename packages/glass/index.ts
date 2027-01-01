@@ -3,11 +3,15 @@ export {
   buildGlassSurfaceSpecPure,
   currentPlatformProbe,
   resolveMaterialTier,
+  resolvePerformanceMode,
+  WINDOWS_BALANCED_BLUR_CAP,
   type GlassRole,
   type GlassStylePatch,
+  type LucentPerformanceMode,
   type PlatformProbe,
   type ResolvedGlassSpec,
   type ResolvedMaterialTier,
+  type ResolvedPerformanceMode,
 } from "./material.ts";
 
 export {

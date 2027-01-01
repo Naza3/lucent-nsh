@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   buildGlassSurfaceSpecPure as buildGlassSurfaceSpec,
   resolveMaterialTier,
+  resolvePerformanceMode,
+  WINDOWS_BALANCED_BLUR_CAP,
   type PlatformProbe,
 } from "../packages/glass/material-resolver.ts";
 import { deriveLucentPalette } from "../packages/theme/derive.ts";
@@ -147,5 +149,67 @@ describe("Cross-Platform Glass Material Matrix & Nested-Blur Prevention", () => 
     expect(contrast.tier).toBe("contrast");
     expect(contrast.style.borderWidth).toBe(1.5);
     expect(contrast.windowsBackdrop).toBeUndefined();
+  });
+
+  test("performanceMode caps Windows Direct2D within-blur in auto/balanced and disables blur readbacks in performance mode", () => {
+    expect(resolvePerformanceMode("auto", win11)).toBe("balanced");
+    expect(resolvePerformanceMode("auto", win10)).toBe("balanced");
+    expect(resolvePerformanceMode("auto", macos26)).toBe("quality");
+    expect(resolvePerformanceMode("auto", { os: "web", version: "", desktop: true })).toBe("quality");
+    expect(resolvePerformanceMode("quality", win11)).toBe("quality");
+    expect(resolvePerformanceMode("performance", macos26)).toBe("performance");
+
+    // Windows auto -> balanced: caps blur at WINDOWS_BALANCED_BLUR_CAP and omits extra ColorMatrix saturate pass
+    const winAuto = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "floating",
+      radius: 24,
+      env: win10,
+      glassConfig: { blurPx: 44, saturate: 1.8 },
+    });
+    expect(winAuto.tier).toBe("within-blur");
+    expect(winAuto.style.backdropFilter).toBe(`blur(${WINDOWS_BALANCED_BLUR_CAP}px)`);
+
+    // Windows explicit quality: keeps full blur + saturate
+    const winQuality = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "floating",
+      radius: 24,
+      env: win10,
+      performanceMode: "quality",
+      glassConfig: { blurPx: 44, saturate: 1.8 },
+    });
+    expect(winQuality.style.backdropFilter).toBe("blur(44px) saturate(1.8)");
+
+    // Performance mode & disableBlur eliminate backdropFilter and windowsBackdrop while preserving gradient rim
+    const winPerfFloating = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "floating",
+      radius: 24,
+      env: win11,
+      performanceMode: "performance",
+      glassConfig: { blurPx: 36, saturate: 1.6 },
+    });
+    expect(winPerfFloating.style.backdropFilter).toBeUndefined();
+    expect(winPerfFloating.style.backgroundImage).toContain("linear-gradient");
+    expect(winPerfFloating.style.borderWidth).toBe(1);
+
+    const winPerfIsland = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "island",
+      radius: 9999,
+      env: win11,
+      performanceMode: "performance",
+    });
+    expect(winPerfIsland.windowsBackdrop).toBeUndefined();
+
+    const optOut = buildGlassSurfaceSpec({
+      palette: darkGlass,
+      role: "floating",
+      radius: 24,
+      env: macos15,
+      disableBlur: true,
+    });
+    expect(optOut.style.backdropFilter).toBeUndefined();
   });
 });

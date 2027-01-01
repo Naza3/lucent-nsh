@@ -57,10 +57,14 @@ export function AuroraBackdrop(props: AuroraBackdropProps): JSX.Element {
   const isAuroraVisible = () =>
     auroraFx().enabled && lucent.surfaceStyle() !== "contrast";
 
-  const shouldAnimate = () =>
-    isAuroraVisible() &&
-    (local.animated ?? auroraFx().animated) &&
-    !lucent.isReducedMotion();
+  const shouldAnimate = () => {
+    if (!isAuroraVisible() || lucent.isReducedMotion()) return false;
+    if (local.animated !== undefined) return local.animated;
+    // Continuous fullscreen background animations force every overlapping backdropFilter
+    // surface to recapture & re-blur on every frame; pause outside "quality" mode.
+    if (lucent.effectivePerformanceMode() !== "quality") return false;
+    return auroraFx().animated;
+  };
 
   return (
     <View
@@ -88,10 +92,14 @@ export function AuroraBackdrop(props: AuroraBackdropProps): JSX.Element {
             left: 0,
             pointerEvents: "none",
             backgroundImage: sheenGradient(),
-            animationName: shouldAnimate() ? "pulse" : "none",
-            animationDuration: 7200,
-            animationIterationCount: "infinite",
-            animationFrameRate: 15,
+            ...(shouldAnimate()
+              ? {
+                  animationName: "pulse",
+                  animationDuration: 7200,
+                  animationIterationCount: "infinite",
+                  animationFrameRate: 15,
+                }
+              : {}),
           }}
         />
       ) : null}

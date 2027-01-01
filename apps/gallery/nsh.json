@@ -23,6 +23,7 @@
     }
   },
   "capabilities": {
+    "application": true,
     "clipboard": true,
     "windows": {
       "kinds": [

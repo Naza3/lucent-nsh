@@ -1641,6 +1641,11 @@ function evaluateThemeContrast(theme) {
 }
 
 // packages/glass/material-resolver.ts
+var WINDOWS_BALANCED_BLUR_CAP = 12;
+function resolvePerformanceMode(mode, env) {
+  if (mode && mode !== "auto") return mode;
+  return env.os.toLowerCase() === "windows" ? "balanced" : "quality";
+}
 function parseMajorVersion(raw) {
   const n = Number.parseInt(raw, 10);
   return Number.isFinite(n) ? n : 0;
@@ -1692,6 +1697,7 @@ function resolveMaterialTier(role, surfaceStyle, env, nested = false) {
 }
 function buildGlassSurfaceSpecPure(params) {
   const { palette, role, radius, interactive = false, env, glassConfig } = params;
+  const resolvedPerf = resolvePerformanceMode(params.performanceMode, env);
   const effectiveNested = glassConfig?.nestedPolicy === "allow" ? false : params.nested ?? false;
   const tier = params.materialOverride ?? resolveMaterialTier(role, glassConfig?.surfaceStyle ?? palette.surfaceStyle, env, effectiveNested);
   const isIsland = role === "island";
@@ -1701,6 +1707,7 @@ function buildGlassSurfaceSpecPure(params) {
   const blurPx = Math.max(0, Math.round(glassConfig?.blurPx ?? 36));
   const saturate = +(glassConfig?.saturate ?? 1.6).toFixed(2);
   const liquidVariant = glassConfig?.liquidVariant ?? "regular";
+  const isWindows = env.os.toLowerCase() === "windows";
   const baseShape = {
     borderRadius: radius,
     borderCurve: "continuous",
@@ -1742,8 +1749,18 @@ function buildGlassSurfaceSpecPure(params) {
       };
     }
     case "host-blur": {
-      const os = env.os.toLowerCase();
-      if (os === "windows") {
+      if (isWindows) {
+        if (params.disableBlur || resolvedPerf === "performance") {
+          return {
+            tier,
+            style: {
+              ...baseShape,
+              backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
+              borderWidth: 1,
+              borderColor: palette.rimBorderColor
+            }
+          };
+        }
         return {
           tier,
           style: {
@@ -1768,16 +1785,40 @@ function buildGlassSurfaceSpecPure(params) {
         }
       };
     }
-    case "within-blur":
+    case "within-blur": {
+      if (params.disableBlur || resolvedPerf === "performance" || blurPx <= 0) {
+        return {
+          tier,
+          style: {
+            ...baseShape,
+            backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
+            borderWidth: 1,
+            borderColor: palette.rimBorderColor
+          }
+        };
+      }
+      if (isWindows && resolvedPerf === "balanced") {
+        const cappedBlur = Math.min(blurPx, WINDOWS_BALANCED_BLUR_CAP);
+        return {
+          tier,
+          style: {
+            ...baseShape,
+            backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
+            backdropFilter: `blur(${cappedBlur}px)`,
+            borderWidth: 0
+          }
+        };
+      }
       return {
         tier,
         style: {
           ...baseShape,
           backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
-          backdropFilter: blurPx > 0 ? `blur(${blurPx}px) saturate(${saturate})` : void 0,
+          backdropFilter: `blur(${blurPx}px) saturate(${saturate})`,
           borderWidth: 0
         }
       };
+    }
     case "opaque":
     default:
       return {

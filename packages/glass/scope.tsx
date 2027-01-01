@@ -27,7 +27,13 @@ import {
   type NshThemeJson,
   type NshUiScopeTokens,
 } from "../theme/index.ts";
-import type { ResolvedMaterialTier } from "./material.ts";
+import {
+  currentPlatformProbe,
+  resolvePerformanceMode,
+  type LucentPerformanceMode,
+  type ResolvedMaterialTier,
+  type ResolvedPerformanceMode,
+} from "./material.ts";
 import { LucentContext, useLucent, type LucentContextValue } from "./provider.tsx";
 
 export interface LucentThemeScopeProps {
@@ -53,6 +59,8 @@ export interface LucentThemeScopeProps {
   buttonShape?: LucentButtonShape;
   /** Override glass material tier for this subtree. */
   materialOverride?: ResolvedMaterialTier;
+  /** Override rendering performance policy for this subtree. */
+  performanceMode?: LucentPerformanceMode;
   children?: JSX.Element;
 }
 
@@ -138,6 +146,12 @@ export function LucentThemeScope(props: LucentThemeScopeProps): JSX.Element {
   const scopedMaterialOverride = computed<ResolvedMaterialTier | undefined>(
     () => props.materialOverride ?? parent.materialOverride(),
   );
+  const scopedPerformanceMode = computed<LucentPerformanceMode>(
+    () => props.performanceMode ?? parent.performanceMode(),
+  );
+  const scopedEffectivePerformanceMode = computed<ResolvedPerformanceMode>(() =>
+    resolvePerformanceMode(scopedPerformanceMode(), currentPlatformProbe()),
+  );
 
   const scopedGlassConfig = computed<LucentGlassConfig>(() => ({
     ...parent.glassConfig(),
@@ -221,6 +235,8 @@ export function LucentThemeScope(props: LucentThemeScopeProps): JSX.Element {
     radii: scopedRadii,
     motion: scopedMotion,
     materialOverride: scopedMaterialOverride,
+    performanceMode: scopedPerformanceMode,
+    effectivePerformanceMode: scopedEffectivePerformanceMode,
     glassConfig: scopedGlassConfig,
     effectsConfig: scopedEffectsConfig,
     themeSpec: scopedThemeSpec,

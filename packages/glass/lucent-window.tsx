@@ -35,12 +35,15 @@ export interface LucentWindowProps extends Omit<WindowProps, "id" | "children"> 
  * First-frame glass-ready desktop window wrapper for Lucent NSH apps.
  * Configures `transparent` (macOS), `backdrop: "popover"` (Windows 11 Acrylic), and `pointerEvents: "box-none"`
  * at creation time so runtime Glass <-> Solid switching never requires rebuilding the native window.
+ * Note: Standalone desktop apps using `<LucentWindow>` should include `"application": true` alongside
+ * `"windows"` in `nsh.json` `"capabilities"` so closing the last window cleanly exits the process.
  */
 export function LucentWindow(props: LucentWindowProps): JSX.Element {
   const lucent = useLucent();
   const [local, rest] = split(props, [
     "id",
     "open",
+    "defaultOpen",
     "kind",
     "frame",
     "transparent",
@@ -81,11 +84,20 @@ export function LucentWindow(props: LucentWindowProps): JSX.Element {
     <Window
       {...rest}
       id={local.id ?? "lucent-window"}
-      open={local.open ?? true}
+      {...(local.open !== undefined
+        ? { open: local.open }
+        : { defaultOpen: local.defaultOpen ?? true })}
       kind={kind()}
       frame={kind() === "overlay" || kind() === "popup" ? "none" : (local.frame ?? "default")}
       transparent={local.transparent ?? (isMac || kind() === "overlay" || kind() === "popup")}
-      backdrop={local.backdrop ?? (isWin && kind() !== "overlay" ? "popover" : "none")}
+      backdrop={
+        local.backdrop ??
+        (isWin &&
+        kind() !== "overlay" &&
+        lucent.effectivePerformanceMode() !== "performance"
+          ? "popover"
+          : "none")
+      }
       pointerEvents={pointerEvents()}
       workspaces={local.workspaces ?? (kind() === "overlay" || kind() === "popup" ? "all" : "current")}
       level={local.level ?? (kind() === "overlay" ? "aboveDock" : kind() === "popup" ? "floating" : "normal")}

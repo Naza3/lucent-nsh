@@ -52,6 +52,8 @@ export interface UseGlassStyleOptions {
   allowNestedBlur?: boolean;
   /** Optional explicit material tier override. */
   materialOverride?: ResolvedMaterialTier;
+  /** Opt out of backdrop blur readback for large/high-frequency scrollable containers while keeping glass styling. */
+  disableBlur?: boolean;
 }
 
 /**
@@ -81,6 +83,8 @@ export function useGlassStyle(options: UseGlassStyleOptions = {}): Accessor<Reso
       nested,
       materialOverride: options.materialOverride ?? lucent.materialOverride(),
       glassConfig: gc,
+      performanceMode: lucent.effectivePerformanceMode(),
+      disableBlur: options.disableBlur,
     });
   });
 }
@@ -98,6 +102,8 @@ export interface GlassSurfaceProps extends Omit<ViewProps, "style"> {
   padding?: number;
   /** Optional material tier override for testing or specialized views. */
   materialOverride?: ResolvedMaterialTier;
+  /** Opt out of backdrop blur readback for large/high-frequency scrollable containers while keeping glass styling. */
+  disableBlur?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: JSX.Element;
 }
@@ -118,6 +124,7 @@ export function GlassSurface(props: GlassSurfaceProps): JSX.Element {
     "allowNestedBlur",
     "padding",
     "materialOverride",
+    "disableBlur",
     "style",
     "windows",
     "macos",
@@ -140,6 +147,8 @@ export function GlassSurface(props: GlassSurfaceProps): JSX.Element {
       nested,
       materialOverride: local.materialOverride ?? lucent.materialOverride(),
       glassConfig: gc,
+      performanceMode: lucent.effectivePerformanceMode(),
+      disableBlur: local.disableBlur,
     });
   });
 

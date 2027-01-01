@@ -48,15 +48,33 @@ function isFluentAppIcon(icon: DockAppIcon): icon is FluentAppIconName {
 export function DockBar(props: DockBarProps): JSX.Element {
   const lucent = useLucent();
   const pointerX = signal<number | null>(null);
+  let lastMoveMs = 0;
+  let lastX = Number.NaN;
   const p = () => lucent.palette();
 
   const handleMove = (e: MouseEvent) => {
-    if (!platform.desktop || lucent.isReducedMotion()) return;
-    pointerX.set(e.position.x);
+    if (
+      !platform.desktop ||
+      lucent.isReducedMotion() ||
+      lucent.effectivePerformanceMode() === "performance"
+    ) {
+      return;
+    }
+    const now = performance.now();
+    const minInterval = lucent.effectivePerformanceMode() === "balanced" ? 24 : 16;
+    if (now - lastMoveMs < minInterval) return;
+    const x = Math.round(e.position.x);
+    if (Math.abs(x - lastX) < 2) return;
+    lastMoveMs = now;
+    lastX = x;
+    pointerX.set(x);
   };
 
   const handleLeave = () => {
-    pointerX.set(null);
+    lastX = Number.NaN;
+    if (pointerX() !== null) {
+      pointerX.set(null);
+    }
   };
 
   const computeMagnification = (slotIndex: number): { scale: number; lift: number } => {

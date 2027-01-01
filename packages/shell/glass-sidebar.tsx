@@ -84,9 +84,6 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
           minHeight: 220,
           gap: 10,
           justifyContent: "space-between",
-          transitionProperty: "width",
-          transitionDuration: lucent.motion().durationNormal,
-          transitionTimingFunction: lucent.motion().springCss,
         },
         local.style,
       ]}

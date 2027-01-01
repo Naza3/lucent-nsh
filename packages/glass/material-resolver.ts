@@ -10,6 +10,31 @@ export type ResolvedMaterialTier =
   | "opaque"
   | "contrast";
 
+/**
+ * Rendering performance policy for frosted-glass backdrops and continuous visual effects:
+ * - `"auto"`: `"balanced"` on Windows (caps Direct2D unpooled Gaussian blur radius & pauses idle fullscreen animations), `"quality"` on macOS/iOS/Android/Web.
+ * - `"quality"`: Full blur radius, color saturation pass, and continuous ambient animations on every platform.
+ * - `"balanced"`: Safe blur radius cap (`12px`) without extra Direct2D ColorMatrix chain on Windows, static aurora mesh, hover-driven BorderBeam, throttled pointer tracking.
+ * - `"performance"`: Disables expensive `backdropFilter` readback and continuous animations while keeping translucent glass gradients, specular rims, and WCAG contrast.
+ */
+export type LucentPerformanceMode = "auto" | "quality" | "balanced" | "performance";
+export type ResolvedPerformanceMode = Exclude<LucentPerformanceMode, "auto">;
+
+/**
+ * Maximum Direct2D `within-blur` radius (in DIPs) used in `"balanced"` mode on Windows.
+ * Direct2D `GaussianBlur` expands backdrop capture by `3 * sigma` on each edge and runs unpooled
+ * per-frame readbacks; capping at 12px preserves frosted appearance while cutting fill cost ~5-9x.
+ */
+export const WINDOWS_BALANCED_BLUR_CAP = 12;
+
+export function resolvePerformanceMode(
+  mode: LucentPerformanceMode | undefined,
+  env: PlatformProbe,
+): ResolvedPerformanceMode {
+  if (mode && mode !== "auto") return mode;
+  return env.os.toLowerCase() === "windows" ? "balanced" : "quality";
+}
+
 export interface PlatformProbe {
   os: string;
   version: string;
@@ -138,8 +163,11 @@ export function buildGlassSurfaceSpecPure(params: {
   env: PlatformProbe;
   materialOverride?: ResolvedMaterialTier;
   glassConfig?: Partial<LucentGlassConfig>;
+  performanceMode?: LucentPerformanceMode;
+  disableBlur?: boolean;
 }): ResolvedGlassSpec {
   const { palette, role, radius, interactive = false, env, glassConfig } = params;
+  const resolvedPerf = resolvePerformanceMode(params.performanceMode, env);
   const effectiveNested =
     glassConfig?.nestedPolicy === "allow" ? false : (params.nested ?? false);
   const tier =
@@ -153,6 +181,7 @@ export function buildGlassSurfaceSpecPure(params: {
   const blurPx = Math.max(0, Math.round(glassConfig?.blurPx ?? 36));
   const saturate = +(glassConfig?.saturate ?? 1.6).toFixed(2);
   const liquidVariant = glassConfig?.liquidVariant ?? "regular";
+  const isWindows = env.os.toLowerCase() === "windows";
 
   const baseShape = {
     borderRadius: radius,
@@ -208,8 +237,18 @@ export function buildGlassSurfaceSpecPure(params: {
     }
 
     case "host-blur": {
-      const os = env.os.toLowerCase();
-      if (os === "windows") {
+      if (isWindows) {
+        if (params.disableBlur || resolvedPerf === "performance") {
+          return {
+            tier,
+            style: {
+              ...baseShape,
+              backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
+              borderWidth: 1,
+              borderColor: palette.rimBorderColor,
+            },
+          };
+        }
         return {
           tier,
           style: {
@@ -235,16 +274,40 @@ export function buildGlassSurfaceSpecPure(params: {
       };
     }
 
-    case "within-blur":
+    case "within-blur": {
+      if (params.disableBlur || resolvedPerf === "performance" || blurPx <= 0) {
+        return {
+          tier,
+          style: {
+            ...baseShape,
+            backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
+            borderWidth: 1,
+            borderColor: palette.rimBorderColor,
+          },
+        };
+      }
+      if (isWindows && resolvedPerf === "balanced") {
+        const cappedBlur = Math.min(blurPx, WINDOWS_BALANCED_BLUR_CAP);
+        return {
+          tier,
+          style: {
+            ...baseShape,
+            backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
+            backdropFilter: `blur(${cappedBlur}px)`,
+            borderWidth: 0,
+          },
+        };
+      }
       return {
         tier,
         style: {
           ...baseShape,
           backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
-          backdropFilter: blurPx > 0 ? `blur(${blurPx}px) saturate(${saturate})` : undefined,
+          backdropFilter: `blur(${blurPx}px) saturate(${saturate})`,
           borderWidth: 0,
         },
       };
+    }
 
     case "opaque":
     default:

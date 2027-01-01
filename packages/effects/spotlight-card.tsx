@@ -1,5 +1,5 @@
 import type { JSX, MouseEvent, StyleProp, ViewStyle } from "nsh";
-import { platform, signal, split, View } from "nsh";
+import { computed, createAnimatedValue, Easing, platform, split, View } from "nsh";
 import { GlassSurface, type GlassSurfaceProps } from "../glass/glass-surface.tsx";
 import { useLucent } from "../glass/provider.tsx";
 import { clamp, deriveHueAccent, hexToRgb, rgbToCss } from "../theme/index.ts";
@@ -19,9 +19,8 @@ export interface SpotlightCardProps extends GlassSurfaceProps {
 /**
  * Pointer-tracking specular spotlight frosted-glass card.
  * Paints a soft radial light orb following the desktop cursor over a cross-platform `<GlassSurface>`
- * (including automatic nested-blur safety). Uses a fixed-size `radial-gradient(circle, ...)` orb
- * translated to `(x - r, y - r)` so it parses natively in NSH's Rust CSS engine across all platforms
- * without regenerating gradient stylesheets on every mouse frame.
+ * (including automatic nested-blur safety). Drives orb coordinates via native UI-thread `AnimatedValue`
+ * `translate` (zero Taffy layout thrash, zero signal re-renders, memoized gradient, throttled move updates).
  */
 export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
   const lucent = useLucent();
@@ -37,40 +36,72 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
     "children",
   ]);
 
-  const pointer = signal<{ x: number; y: number } | null>(null);
+  const orbX = createAnimatedValue(-480);
+  const orbY = createAnimatedValue(-480);
+  const orbOpacity = createAnimatedValue(0);
+  let lastMoveMs = 0;
+  let lastX = Number.NaN;
+  let lastY = Number.NaN;
 
   const isSpotlightEnabled = () =>
     !local.disableSpotlight &&
     lucent.effectsConfig().spotlight.enabled &&
+    lucent.effectivePerformanceMode() !== "performance" &&
     platform.desktop &&
     !lucent.isReducedMotion() &&
     lucent.surfaceStyle() !== "contrast";
-
-  const handleEnter = (e: MouseEvent) => {
-    if (isSpotlightEnabled()) {
-      pointer.set({ x: e.position.x, y: e.position.y });
-    }
-    local.onMouseEnter?.(e);
-  };
-
-  const handleMove = (e: MouseEvent) => {
-    if (isSpotlightEnabled()) {
-      pointer.set({ x: e.position.x, y: e.position.y });
-    }
-    local.onMouseMove?.(e);
-  };
-
-  const handleLeave = (e: MouseEvent) => {
-    pointer.set(null);
-    local.onMouseLeave?.(e);
-  };
 
   const orbRadius = () => {
     const fx = lucent.effectsConfig().spotlight;
     return Math.max(80, local.spotlightRadius ?? fx.radius ?? 220);
   };
 
-  const spotlightGradient = () => {
+  const updateOrbPosition = (px: number, py: number, force = false) => {
+    const now = performance.now();
+    const minInterval = lucent.effectivePerformanceMode() === "balanced" ? 32 : 16;
+    if (!force && now - lastMoveMs < minInterval) return;
+    const r = orbRadius();
+    const x = Math.round(px - r);
+    const y = Math.round(py - r);
+    if (!force && Math.abs(x - lastX) < 2 && Math.abs(y - lastY) < 2) return;
+    lastMoveMs = now;
+    lastX = x;
+    lastY = y;
+    orbX.set(x);
+    orbY.set(y);
+  };
+
+  const handleEnter = (e: MouseEvent) => {
+    if (isSpotlightEnabled()) {
+      updateOrbPosition(e.position.x, e.position.y, true);
+      void orbOpacity.timing(1, {
+        duration: lucent.motion().durationFast,
+        easing: Easing.out(Easing.quad),
+      });
+    }
+    local.onMouseEnter?.(e);
+  };
+
+  const handleMove = (e: MouseEvent) => {
+    if (isSpotlightEnabled()) {
+      updateOrbPosition(e.position.x, e.position.y, false);
+    }
+    local.onMouseMove?.(e);
+  };
+
+  const handleLeave = (e: MouseEvent) => {
+    if (isSpotlightEnabled()) {
+      void orbOpacity.timing(0, {
+        duration: lucent.motion().durationNormal,
+        easing: Easing.out(Easing.quad),
+      });
+    } else {
+      orbOpacity.set(0);
+    }
+    local.onMouseLeave?.(e);
+  };
+
+  const spotlightGradient = computed(() => {
     const mode = lucent.mode();
     const fx = lucent.effectsConfig().spotlight;
     const accent = deriveHueAccent(local.spotlightHue ?? lucent.seedHue(), mode);
@@ -80,27 +111,21 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
       fx.intensity > 0 ? (mode === "dark" ? fx.intensity : fx.intensity * 0.85) : fallbackAlpha;
     const alpha = clamp(local.spotlightOpacity ?? configuredAlpha, 0.04, 0.65);
     return `radial-gradient(circle, ${rgbToCss(rgb, alpha)} 0%, ${rgbToCss(rgb, alpha * 0.44)} 42%, ${rgbToCss(rgb, 0)} 74%)`;
-  };
+  });
 
   const orbStyle = (): ViewStyle => {
-    const pt = pointer();
-    const active = Boolean(pt && isSpotlightEnabled());
-    const r = orbRadius();
-    const diameter = r * 2;
-    const x = pt ? Math.round(pt.x - r) : -diameter;
-    const y = pt ? Math.round(pt.y - r) : -diameter;
+    const diameter = orbRadius() * 2;
     return {
       position: "absolute",
-      left: x,
-      top: y,
+      left: 0,
+      top: 0,
       width: diameter,
       height: diameter,
       borderRadius: 9999,
       pointerEvents: "none",
       backgroundImage: spotlightGradient(),
-      opacity: active ? 1 : 0,
-      transitionProperty: "opacity",
-      transitionDuration: lucent.motion().durationNormal,
+      translate: [orbX, orbY],
+      opacity: orbOpacity,
     };
   };
 
@@ -119,7 +144,9 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
         local.style,
       ]}
     >
-      <View accessibilityElementsHidden style={orbStyle()} />
+      {isSpotlightEnabled() ? (
+        <View accessibilityElementsHidden style={orbStyle()} />
+      ) : null}
       {local.children}
     </GlassSurface>
   );

@@ -1,6 +1,7 @@
 import type { Accessor, JSX } from "nsh";
 import {
   accentColor,
+  batch,
   colorScheme,
   computed,
   context,
@@ -43,7 +44,13 @@ import {
   type NshThemeJson,
   type NshThemeTokenOverrides,
 } from "../theme/index.ts";
-import type { ResolvedMaterialTier } from "./material.ts";
+import {
+  currentPlatformProbe,
+  resolvePerformanceMode,
+  type LucentPerformanceMode,
+  type ResolvedMaterialTier,
+  type ResolvedPerformanceMode,
+} from "./material.ts";
 
 export interface LucentContextValue {
   readonly seedHue: Accessor<number>;
@@ -60,6 +67,10 @@ export interface LucentContextValue {
   readonly motion: Accessor<LucentMotionTokens>;
   readonly spacing: LucentSpacingTokens;
   readonly materialOverride: Accessor<ResolvedMaterialTier | undefined>;
+  /** Configured rendering performance policy (`"auto" | "quality" | "balanced" | "performance"`). */
+  readonly performanceMode: Accessor<LucentPerformanceMode>;
+  /** Concrete platform-resolved rendering performance tier (`"quality" | "balanced" | "performance"`). */
+  readonly effectivePerformanceMode: Accessor<ResolvedPerformanceMode>;
   /** Active frosted-glass material parameters (blurPx, saturate, liquidVariant, tintDensity, specularRim, nestedPolicy). */
   readonly glassConfig: Accessor<LucentGlassConfig>;
   /** Active global defaults for Lucent visual effects (`SpotlightCard`, `BorderBeam`, `AuroraBackdrop`, `Tactile`). */
@@ -86,6 +97,8 @@ export interface LucentContextValue {
   setRadiusScale: (scale: LucentRadiusScale) => void;
   setButtonShape: (shape: LucentButtonShape) => void;
   setMaterialOverride: (tier: ResolvedMaterialTier | undefined) => void;
+  /** Change rendering performance policy live (`"auto" | "quality" | "balanced" | "performance"`). */
+  setPerformanceMode: (mode: LucentPerformanceMode) => void;
   /** Patch frosted-glass material parameters live (blurPx, saturate, liquidVariant, tintDensity, specularRim, nestedPolicy). */
   updateGlassConfig: (patch: Partial<LucentGlassConfig>) => void;
   /** Patch global visual-effects defaults live. */
@@ -128,6 +141,8 @@ const fallbackContext: LucentContextValue = {
   motion: () => LUCENT_MOTION.expressive,
   spacing: LUCENT_SPACING,
   materialOverride: () => undefined,
+  performanceMode: () => "auto",
+  effectivePerformanceMode: () => resolvePerformanceMode("auto", currentPlatformProbe()),
   glassConfig: () => DEFAULT_GLASS_CONFIG,
   effectsConfig: () => DEFAULT_EFFECTS_CONFIG,
   tokenOverrides: () => ({}),
@@ -145,6 +160,7 @@ const fallbackContext: LucentContextValue = {
   setRadiusScale: () => {},
   setButtonShape: () => {},
   setMaterialOverride: () => {},
+  setPerformanceMode: () => {},
   updateGlassConfig: () => {},
   updateEffectsConfig: () => {},
   setTokenOverride: () => false,
@@ -199,6 +215,12 @@ export interface LucentProviderProps {
   syncHostTheme?: boolean;
   /** Optional explicit material tier override (useful in visual gallery & headless tests). */
   materialOverride?: ResolvedMaterialTier;
+  /**
+   * Rendering performance policy (`"auto"` default).
+   * `"auto"` resolves to `"balanced"` on Windows (safe 12px Direct2D blur cap, static aurora,
+   * hover-driven BorderBeam, throttled pointer tracking) and `"quality"` on macOS/iOS/Android/Web.
+   */
+  performanceMode?: LucentPerformanceMode;
   children?: JSX.Element;
 }
 
@@ -274,6 +296,10 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     props.buttonShape ?? rawInitialSpec.buttonShape ?? "pill",
   );
   const materialOverrideSig = signal<ResolvedMaterialTier | undefined>(props.materialOverride);
+  const performanceModeSig = signal<LucentPerformanceMode>(props.performanceMode ?? "auto");
+  const effectivePerformanceMode = computed<ResolvedPerformanceMode>(() =>
+    resolvePerformanceMode(performanceModeSig(), currentPlatformProbe()),
+  );
 
   const glassConfigSig = signal<LucentGlassConfig>({
     ...DEFAULT_GLASS_CONFIG,
@@ -423,17 +449,19 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
 
   const applyTheme = (theme: LucentThemeFile) => {
     const spec = extractThemeSpecFromFile(theme);
-    themeSpecSig.set(spec);
-    hueSettingSig.set(normalizeHue(theme.lucent.seed.hue));
-    satSig.set(theme.lucent.seed.saturation);
-    baseToneSig.set(theme.lucent.seed.baseTone);
-    surfaceSig.set(theme.lucent.material.surfaceStyle);
-    motionSig.set(theme.lucent.effects.motionPreset);
-    calmForceSig.set(theme.lucent.effects.motionPreset === "calm");
-    radiusScaleSig.set(theme.lucent.seed.density === "compact" ? "compact" : "lucent");
-    if (spec.buttonShape) buttonShapeSig.set(spec.buttonShape);
-    glassConfigSig.set({ ...DEFAULT_GLASS_CONFIG, ...theme.lucent.material });
-    effectsConfigSig.set({ ...DEFAULT_EFFECTS_CONFIG, ...theme.lucent.effects });
+    batch(() => {
+      themeSpecSig.set(spec);
+      hueSettingSig.set(normalizeHue(theme.lucent.seed.hue));
+      satSig.set(theme.lucent.seed.saturation);
+      baseToneSig.set(theme.lucent.seed.baseTone);
+      surfaceSig.set(theme.lucent.material.surfaceStyle);
+      motionSig.set(theme.lucent.effects.motionPreset);
+      calmForceSig.set(theme.lucent.effects.motionPreset === "calm");
+      radiusScaleSig.set(theme.lucent.seed.density === "compact" ? "compact" : "lucent");
+      if (spec.buttonShape) buttonShapeSig.set(spec.buttonShape);
+      glassConfigSig.set({ ...DEFAULT_GLASS_CONFIG, ...theme.lucent.material });
+      effectsConfigSig.set({ ...DEFAULT_EFFECTS_CONFIG, ...theme.lucent.effects });
+    });
   };
 
   const lookCode = computed<string | undefined>(() => themeSpecSig().look);
@@ -453,6 +481,8 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     motion,
     spacing: LUCENT_SPACING,
     materialOverride: materialOverrideSig,
+    performanceMode: performanceModeSig,
+    effectivePerformanceMode,
     glassConfig: resolvedGlassConfig,
     effectsConfig: resolvedEffectsConfig,
     tokenOverrides: tokenOverridesSig,
@@ -461,14 +491,18 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     lastThemeError: lastThemeErrorSig,
     nshUiTheme,
     setSeedHue: (h) => {
-      markLookDiverged(true);
-      hueSettingSig.set(h === "system" ? "system" : normalizeHue(h));
+      batch(() => {
+        markLookDiverged(true);
+        hueSettingSig.set(h === "system" ? "system" : normalizeHue(h));
+      });
     },
     setWallpaperTint: (cssColor) => {
       const extracted = extractHueFromCssColor(cssColor);
       if (extracted === null) return false;
-      markLookDiverged(true);
-      hueSettingSig.set(extracted);
+      batch(() => {
+        markLookDiverged(true);
+        hueSettingSig.set(extracted);
+      });
       return true;
     },
     setMode: (m) => {
@@ -489,45 +523,60 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
       }
     },
     setSurfaceStyle: (s) => {
-      markLookDiverged(true);
-      surfaceSig.set(s);
-      glassConfigSig.set({ ...glassConfigSig(), surfaceStyle: s });
+      batch(() => {
+        markLookDiverged(true);
+        surfaceSig.set(s);
+        glassConfigSig.set({ ...glassConfigSig(), surfaceStyle: s });
+      });
     },
     setMotionPreset: (p) => {
-      markLookDiverged();
-      motionSig.set(p);
-      calmForceSig.set(p === "calm");
-      effectsConfigSig.set({ ...effectsConfigSig(), motionPreset: p });
+      batch(() => {
+        markLookDiverged();
+        motionSig.set(p);
+        calmForceSig.set(p === "calm");
+        effectsConfigSig.set({ ...effectsConfigSig(), motionPreset: p });
+      });
     },
     setCalmMode: (calm) => {
-      markLookDiverged();
-      calmForceSig.set(calm);
-      if (calm) motionSig.set("calm");
-      else if (motionSig() === "calm") motionSig.set("expressive");
+      batch(() => {
+        markLookDiverged();
+        calmForceSig.set(calm);
+        if (calm) motionSig.set("calm");
+        else if (motionSig() === "calm") motionSig.set("expressive");
+      });
     },
     setRadiusScale: (scale) => {
-      markLookDiverged(false, true);
-      radiusScaleSig.set(scale);
+      batch(() => {
+        markLookDiverged(false, true);
+        radiusScaleSig.set(scale);
+      });
     },
     setButtonShape: (shape) => {
-      markLookDiverged();
-      buttonShapeSig.set(shape);
+      batch(() => {
+        markLookDiverged();
+        buttonShapeSig.set(shape);
+      });
     },
     setMaterialOverride: (tier) => materialOverrideSig.set(tier),
+    setPerformanceMode: (mode) => performanceModeSig.set(mode),
     updateGlassConfig: (patch) => {
-      markLookDiverged(patch.surfaceStyle !== undefined || patch.tintDensity !== undefined);
-      const next = { ...glassConfigSig(), ...patch };
-      glassConfigSig.set(next);
-      if (patch.surfaceStyle) surfaceSig.set(patch.surfaceStyle);
+      batch(() => {
+        markLookDiverged(patch.surfaceStyle !== undefined || patch.tintDensity !== undefined);
+        const next = { ...glassConfigSig(), ...patch };
+        glassConfigSig.set(next);
+        if (patch.surfaceStyle) surfaceSig.set(patch.surfaceStyle);
+      });
     },
     updateEffectsConfig: (patch) => {
-      markLookDiverged();
-      const next = { ...effectsConfigSig(), ...patch };
-      effectsConfigSig.set(next);
-      if (patch.motionPreset) {
-        motionSig.set(patch.motionPreset);
-        calmForceSig.set(patch.motionPreset === "calm");
-      }
+      batch(() => {
+        markLookDiverged();
+        const next = { ...effectsConfigSig(), ...patch };
+        effectsConfigSig.set(next);
+        if (patch.motionPreset) {
+          motionSig.set(patch.motionPreset);
+          calmForceSig.set(patch.motionPreset === "calm");
+        }
+      });
     },
     setTokenOverride: (section, name, val) => {
       const cur = tokenOverridesSig();
