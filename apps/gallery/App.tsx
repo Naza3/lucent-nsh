@@ -75,7 +75,7 @@ function LucentDesktopGallery() {
   };
 
   return (
-    <LucentWindow kind="normal" title="lucent-nsh v0.2 Gallery">
+    <LucentWindow kind="normal" title="lucent-nsh Gallery">
       <AuroraBackdrop intensity="balanced">
         <Toaster />
         <View

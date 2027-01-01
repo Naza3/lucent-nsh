@@ -17,7 +17,7 @@
 
 ---
 
-**Lucent**（意为“透光微芒”）v0.3 定位为 [Native Shell (NSH)](https://github.com/longbridge/nsh) 与官方组件库 [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui) 的 **专属原生毛玻璃材质引擎、可定制 360° 动态主题工作室、视觉特效层与桌面外壳增强套件**。
+**Lucent**（意为“透光微芒”，当前实验阶段 `0.0.1`）定位为 [Native Shell (NSH)](https://github.com/longbridge/nsh) 与官方组件库 [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui) 的 **专属原生毛玻璃材质引擎、可定制 360° 动态主题工作室、视觉特效层与桌面外壳增强套件**。
 
 我们主动与官方 `nsh-ui` 形成 100% 互补，聚焦中性基础组件库不会覆盖的五大差异化能力：
 - **含毛玻璃与特效的自定义主题系统（Unified `theme.json` + `?look=l...` 短码）**：在[主题与毛玻璃工作室](https://naza3.github.io/lucent-nsh/customize)中同时定制色彩、字体、圆角、图标库以及 **模糊半径（`blurPx`）、饱和度、Apple Liquid Glass `regular`/`clear`、透光浓度、1px 顶部高光棱线、嵌套策略与特效组合**；导出的一份 `theme.json` 同时驱动 `nsh-ui` 全部 55 个组件与 Lucent 玻璃特效，或直接 `<LucentProvider look="l..." />` 一行加载。
@@ -43,8 +43,8 @@
 nsh add nsh-ui
 nsh add github:Naza3/lucent-nsh
 
-# 或指定版本标签 / 本地路径开发接入
-nsh add github:Naza3/lucent-nsh --tag v0.2.0
+# 或指定标签 / 本地路径开发接入
+nsh add github:Naza3/lucent-nsh --tag v0.0.1
 nsh add --path /path/to/lucent-nsh
 ```
 
@@ -229,11 +229,11 @@ lucent.setMotionPreset("calm");     // "expressive" | "snappy" | "calm"
 - 半透明毛玻璃叠色（`compositeOver`）对比度；
 - `packages/theme/theme.json` 与 `buildNshUiThemeJson()` 零漂移及 `nsh-ui` 全量 Token 键名校验。
 
-## v0.1 → v0.2 迁移指南
+## 旧版导入路径迁移说明
 
-v0.2 移除了与 `nsh-ui` 重叠的 `lucent-nsh/ui`，聚焦成为 `nsh-ui` 的专属玻璃材质与桌面外壳套件：
+已移除与 `nsh-ui` 重叠的 `lucent-nsh/ui`，聚焦成为 `nsh-ui` 的专属玻璃材质与桌面外壳套件：
 
-| v0.1 导入 | v0.2 替代方案 |
+| 旧版导入 | 当前替代方案 |
 | --- | --- |
 | `lucent-nsh/ui` 的 `Button`、`Input`、`Field`、`Select`、`Combobox`、`Checkbox`、`Switch`、`RadioGroup`、`Card`、`Dialog`、`AlertDialog`、`Popover`、`Sheet`、`Tabs`、`Table`、`Alert`、`Badge`、`Avatar`、`Kbd`、`ToastHost` | 改用官方 `nsh-ui`（`nsh add nsh-ui`），并搭配 `LucentProvider`（`syncHostTheme`）与 `useGlassStyle()` |
 | `lucent-nsh/core` | `lucent-nsh/glass`（保留 `lucent-nsh/core` 作为过渡别名） |

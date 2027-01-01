@@ -1,6 +1,6 @@
 {
   "name": "lucent-nsh",
-  "version": "0.2.0",
+  "version": "0.0.1",
   "nsh": ">=0.12",
   "exports": {
     "lucent-nsh": "packages/index.ts",

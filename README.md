@@ -17,7 +17,7 @@
 
 ---
 
-**Lucent** v0.3 is the specialized **native frosted-glass material engine, customizable 360° dynamic WCAG theme studio, visual effects layer, and desktop shell companion** for [Native Shell (NSH)](https://github.com/longbridge/nsh) and [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui).
+**Lucent** (`0.0.1`, experimental) is the specialized **native frosted-glass material engine, customizable 360° dynamic WCAG theme studio, visual effects layer, and desktop shell companion** for [Native Shell (NSH)](https://github.com/longbridge/nsh) and [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui).
 
 Instead of re-implementing 55 general-purpose form controls that `nsh-ui` already excels at, `lucent-nsh` stays laser-focused on what neutral enterprise UI kits deliberately avoid:
 - **Customizable Frosted-Glass Themes & `?look=l...` Short Codes** — Customize colors, typography, radii, icon sets, AND frosted-glass parameters (`blurPx`, `saturate`, Apple Liquid Glass `regular` vs `clear`, `tintDensity`, 1px specular rim, nested-blur policy, and visual effects) in [Theme Studio](https://naza3.github.io/lucent-nsh/customize), exporting one unified `theme.json` (100% compatible with `nsh-ui` `cssVars` + non-breaking `"lucent"` extension) or passing `<LucentProvider look="l..." />` directly.
@@ -43,8 +43,8 @@ Instead of re-implementing 55 general-purpose form controls that `nsh-ui` alread
 nsh add nsh-ui
 nsh add github:Naza3/lucent-nsh
 
-# Or pin a version tag / local development checkout
-nsh add github:Naza3/lucent-nsh --tag v0.2.0
+# Or pin a tag / local development checkout
+nsh add github:Naza3/lucent-nsh --tag v0.0.1
 nsh add --path /path/to/lucent-nsh
 ```
 
@@ -228,11 +228,11 @@ All 360° hues (24 hue steps × 2 modes × 3 surface styles = **144 combinations
 - Zero drift between `packages/theme/theme.json` and `buildNshUiThemeJson()`,
 - 100% token key compatibility with `native-shell/nsh-ui`.
 
-## Migrating from v0.1 to v0.2
+## Migration Notes (Legacy Imports)
 
-v0.2 removes `lucent-nsh/ui` so `lucent-nsh` focuses 100% on glass materials, dynamic theming, effects, and desktop shell widgets alongside official `nsh-ui`:
+`lucent-nsh/ui` has been removed so `lucent-nsh` focuses 100% on glass materials, dynamic theming, effects, and desktop shell widgets alongside official `nsh-ui`:
 
-| v0.1 Import | v0.2 Replacement |
+| Legacy Import | Current Replacement |
 | --- | --- |
 | `Button`, `Input`, `Field`, `Select`, `Combobox`, `Checkbox`, `Switch`, `RadioGroup`, `Card`, `Dialog`, `AlertDialog`, `Popover`, `Sheet`, `Tabs`, `Table`, `Alert`, `Badge`, `Avatar`, `Kbd`, `ToastHost` from `lucent-nsh/ui` | Import from `nsh-ui` (`nsh add nsh-ui`); pair with `LucentProvider` (`syncHostTheme`) and `useGlassStyle()` |
 | `lucent-nsh/core` | `lucent-nsh/glass` (`lucent-nsh/core` kept as transition alias) |

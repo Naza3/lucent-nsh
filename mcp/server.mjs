@@ -27,7 +27,7 @@ import {
 
 const SERVER_INFO = {
   name: "lucent-nsh",
-  version: "0.3.0",
+  version: "0.0.1",
 };
 
 const TOOLS = [
@@ -284,7 +284,7 @@ function handleCheckUsage(args = {}) {
       issues.push('Deprecated import "packages/ui": import base controls from "nsh-ui" and glass from "packages/glass".');
     }
     if (/packages\/core\b/.test(code)) {
-      issues.push('Renamed import "packages/core": use "packages/glass" in Lucent v0.2+.');
+      issues.push('Renamed import "packages/core": use "packages/glass" instead.');
     }
     if (/glassEffect\s*:\s*["'](?:regular|clear)/.test(code) && /backgroundColor\s*:\s*["'](?!transparent)/.test(code)) {
       issues.push('Apple Liquid Glass conflict: never paint a non-transparent `backgroundColor` over `glassEffect`; use `glassTintColor` + `backgroundColor: "transparent"`.');

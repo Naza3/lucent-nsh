@@ -1,7 +1,7 @@
 {
   "name": "lucent-nsh Gallery",
   "id": "dev.lucent-nsh.gallery",
-  "version": "0.2.0",
+  "version": "0.0.1",
   "build": 2,
   "appearance": "system",
   "theme": "../../packages/theme/theme.json",

@@ -1,4 +1,4 @@
-// packages/theme/contrast.ts
+// ../packages/theme/contrast.ts
 function clamp(value, min, max) {
   return value < min ? min : value > max ? max : value;
 }
@@ -131,7 +131,7 @@ function contrastRatio(a, b) {
 }
 var RGB_WHITE = { r: 1, g: 1, b: 1 };
 var RGB_BLACK = { r: 0, g: 0, b: 0 };
-// packages/theme/derive.ts
+// ../packages/theme/derive.ts
 var DARK_BASE_REF = hexToRgb("#131318");
 var DARK_ON_ACCENT = hexToRgb("#101014");
 function solveDarkAccent(hue, sat) {
@@ -451,7 +451,7 @@ function deriveBackdropMesh(seedHue, mode, intensity = "balanced") {
     ].join(", ")
   };
 }
-// packages/theme/nsh-ui-bridge.ts
+// ../packages/theme/nsh-ui-bridge.ts
 var ICON_LIBRARY_INDEX = {
   lucide: "0",
   tabler: "1",
@@ -680,7 +680,7 @@ function toNshUiScopeTokens(options = {}) {
   return out;
 }
 
-// packages/theme/tokens.ts
+// ../packages/theme/tokens.ts
 var LUCENT_RADII = {
   lucent: {
     panel: 24,
@@ -747,7 +747,7 @@ var LUCENT_TYPOGRAPHY = {
   captionSize: 12,
   microSize: 11
 };
-// packages/theme/studio.ts
+// ../packages/theme/studio.ts
 var LUCENT_THEME_SCHEMA_URL = "https://naza3.github.io/lucent-nsh/r/schema.json";
 var LUCENT_FONTS = [
   {
@@ -1429,7 +1429,7 @@ function evaluateThemeContrast(theme) {
   const passesAA = all.filter((i) => i.id !== "glass-muted").every((i) => i.ratio >= 4.5);
   return { dark, light, minRatio, passesAA };
 }
-// packages/glass/material-resolver.ts
+// ../packages/glass/material-resolver.ts
 function parseMajorVersion(raw) {
   const n = Number.parseInt(raw, 10);
   return Number.isFinite(n) ? n : 0;
@@ -1573,7 +1573,7 @@ function buildGlassSurfaceSpecPure(params) {
       };
   }
 }
-// scripts/catalog.ts
+// ../scripts/catalog.ts
 var CATEGORY_META = {
   glass: {
     label: "Glass Engine",

@@ -353,7 +353,7 @@ export function buildNshUiThemeJson(options: NshUiThemeOptions = {}): NshThemeJs
 }
 
 /**
- * Convenience overload preserved from v0.1 (`buildNshThemeJson(seedHue, name)`).
+ * Convenience compatibility overload (`buildNshThemeJson(seedHue, name)`).
  */
 export function buildNshThemeJson(seedHue = 250, name = "Lucent"): NshThemeJson {
   return buildNshUiThemeJson({ seedHue, name });

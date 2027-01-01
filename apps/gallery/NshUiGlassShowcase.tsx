@@ -79,7 +79,7 @@ function ScopedAmberCard(): JSX.Element {
 }
 
 /**
- * Interactive showcase demonstrating `lucent-nsh` v0.2 driving `native-shell/nsh-ui` components:
+ * Interactive showcase demonstrating `lucent-nsh` driving `native-shell/nsh-ui` components:
  * - Automatic live `setTheme()` token sync across all 55 `nsh-ui` controls
  * - `useGlassStyle()` injecting cross-platform Liquid Glass / Acrylic directly into `DialogContent` & `AlertDialogContent`
  * - `LucentThemeScope` + `useLucentScopeTokens()` driving `nsh-ui` `<ThemeScope>`
