@@ -6,7 +6,7 @@
   "appearance": "system",
   "theme": "../../packages/theme/theme.json",
   "dependencies": {
-    "nsh-ui": "^0.3.0"
+    "nsh-ui": "^0.2.1"
   },
   "window": {
     "title": "lucent-nsh Gallery & Native Studio",

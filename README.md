@@ -5,7 +5,7 @@
 **Frosted-glass material engine, 360° dynamic WCAG wallpaper-tint themes, visual effects, and desktop shell companion for [`nsh-ui`](https://github.com/native-shell/nsh-ui) & [Native Shell (`nsh`)](https://github.com/longbridge/nsh).**
 
 [![Interactive Preview](https://img.shields.io/badge/Live%20Preview-GitHub%20Pages-8B7CF6?style=flat-square)](https://naza3.github.io/lucent-nsh/)
-[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.12-6366F1?style=flat-square)](https://github.com/longbridge/nsh)
+[![NSH](https://img.shields.io/badge/nsh-%3E%3D0.11-6366F1?style=flat-square)](https://github.com/longbridge/nsh)
 [![nsh-ui Companion](https://img.shields.io/badge/nsh--ui-Companion-4F46E5?style=flat-square)](https://github.com/native-shell/nsh-ui)
 [![WCAG AA](https://img.shields.io/badge/WCAG%20AA-360%C2%B0%20Verified-22C55E?style=flat-square)](#dynamic-wallpaper-tint--nsh-ui-live-sync)
 [![Zero Dependencies](https://img.shields.io/badge/Core%20Dependencies-0-0EA5E9?style=flat-square)](#installation)
@@ -173,7 +173,7 @@ mount(() => (
 | Symbol | Description |
 | --- | --- |
 | `deriveLucentPalette`, `deriveHueAccent`, `deriveBackdropMesh` | Pure deterministic 360° palette, contextual accent, and multi-orb mesh generators |
-| `buildNshUiThemeJson`, `toNshUiColorTokens`, `toNshUiScopeTokens` | Generates 170+ verified `nsh-ui` (`0.3.x`) + Tailwind tokens (incl. `menu-backdrop-blur`, WCAG-safe `destructive-foreground`, `ThemeScope` pairs) |
+| `buildNshUiThemeJson`, `toNshUiColorTokens`, `toNshUiScopeTokens` | Generates 170+ verified `nsh-ui` (`0.2.1+`) + Tailwind tokens (incl. `menu-backdrop-blur`, WCAG-safe `destructive-foreground`, `ThemeScope` pairs) |
 | `contrastRatio`, `compositeOver`, `solveOnAccent`, `extractHueFromCssColor` | Zero-dependency WCAG 2.1 contrast solver & alpha-compositing utilities |
 
 ### `lucent-nsh/glass` — Cross-Platform Glass Engine & Subtree Scoping *(alias: `lucent-nsh/core`)*

@@ -123,7 +123,7 @@ export type NshUiScopeTokens = Record<string, NshUiScopeTokenValue>;
 
 /**
  * Map a single `LucentPalette` (light or dark) to the full semantic, surface, and component
- * color tokens recognized by `native-shell/nsh-ui` (`0.3.x`) and NSH Tailwind classes.
+ * color tokens recognized by `native-shell/nsh-ui` (`0.2.1+`) and NSH Tailwind classes.
  */
 export function toNshUiColorTokens(
   palette: LucentPalette,

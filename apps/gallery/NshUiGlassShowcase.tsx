@@ -344,7 +344,7 @@ export function NshUiGlassShowcase(): JSX.Element {
                   <Text>Inspect Menu Blur</Text>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  icon="sparkles"
+                  icon="activity"
                   onSelect={() => void toast("Switched menu highlight", { kind: "success" })}
                 >
                   <Text>Toggle Effects</Text>
