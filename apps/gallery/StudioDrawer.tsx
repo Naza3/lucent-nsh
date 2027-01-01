@@ -57,7 +57,9 @@ type StudioTab = "presets" | "glass" | "tokens" | "export";
 const OVERRIDE_TOKEN_SUGGESTIONS: Record<"theme" | "dark" | "light", { value: string; title: string }[]> = {
   theme: [
     { value: "radius", title: "radius (e.g. 16px)" },
-    { value: "control-height", title: "control-height (e.g. 36px)" },
+    { value: "control-height-md", title: "control-height-md (e.g. 36px)" },
+    { value: "control-height-sm", title: "control-height-sm (e.g. 28px)" },
+    { value: "control-height", title: "control-height (legacy alias)" },
     { value: "text-control", title: "text-control (e.g. 15px)" },
     { value: "button-radius", title: "button-radius (e.g. 8px)" },
     { value: "menu-backdrop-blur", title: "menu-backdrop-blur (e.g. 32px)" },
@@ -165,7 +167,8 @@ export function StudioDrawer(props: StudioDrawerProps): JSX.Element {
   };
 
   const activeControlHeightPx = () => {
-    const raw = lucent.nshUiTheme().cssVars.theme["control-height"] ?? "32px";
+    const tv = lucent.nshUiTheme().cssVars.theme;
+    const raw = tv["control-height-md"] ?? tv["control-height"] ?? "32px";
     const parsed = Number.parseFloat(raw);
     return Number.isFinite(parsed) ? parsed : 32;
   };
@@ -657,7 +660,18 @@ export function StudioDrawer(props: StudioDrawerProps): JSX.Element {
                   testID="studio-token-apply-btn"
                   size="sm"
                   onPress={() => {
-                    lucent.setTokenOverride(overrideSection(), overrideTokenName(), overrideTokenValue());
+                    const ok = lucent.setTokenOverride(
+                      overrideSection(),
+                      overrideTokenName(),
+                      overrideTokenValue(),
+                    );
+                    if (!ok) {
+                      void toast(
+                        lucent.lastThemeError() ?? `Invalid value for ${overrideTokenName()}`,
+                        { kind: "error" },
+                      );
+                      return;
+                    }
                     void toast(
                       `Set cssVars.${overrideSection()}.${overrideTokenName()} = ${overrideTokenValue()}`,
                       { kind: "success" },

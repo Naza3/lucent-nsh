@@ -30,11 +30,14 @@ import {
 } from "./derive.ts";
 import {
   buildNshUiThemeJson,
+  diffNshThemeVars,
+  ICON_LIBRARY_INDEX,
   type LucentButtonShape,
   type LucentIconLibrary,
   type LucentMenuAccent,
   type LucentMenuSurface,
   type NshThemeJson,
+  type NshThemeTokenOverrides,
   type NshUiThemeOptions,
 } from "./nsh-ui-bridge.ts";
 import { LUCENT_MOTION } from "./tokens.ts";
@@ -842,6 +845,125 @@ export function toPureNshUiTheme(theme: LucentThemeFile): NshThemeJson {
   return {
     name: theme.name,
     cssVars: theme.cssVars,
+  };
+}
+
+export interface ExtractedThemeSpec {
+  readonly name: string;
+  readonly look?: string;
+  readonly buttonShape?: LucentButtonShape;
+  readonly radiusPx?: number;
+  readonly controlHeightPx?: number;
+  readonly textControlPx?: number;
+  readonly fontSans?: string;
+  readonly fontHeading?: string;
+  readonly iconLibrary?: LucentIconLibrary;
+  readonly menuSurface?: LucentMenuSurface;
+  readonly menuAccent?: LucentMenuAccent;
+  readonly chartColors?: NshUiThemeOptions["chartColors"];
+  /** Only tokens in `theme.cssVars` that cannot be derived from structured options (e.g. hand-authored custom vars). */
+  readonly customVars: NshThemeTokenOverrides;
+}
+
+const ICON_INDEX_TO_LIBRARY: Record<string, LucentIconLibrary> = Object.fromEntries(
+  Object.entries(ICON_LIBRARY_INDEX).map(([k, v]) => [v, k as LucentIconLibrary]),
+);
+
+function parseOptionalPx(raw?: string): number | undefined {
+  if (!raw) return undefined;
+  const n = Number.parseFloat(raw);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/**
+ * Deconstruct any `LucentThemeFile` (whether produced by `composeLucentTheme` or hand-authored)
+ * into structured `NshUiThemeOptions` + minimal residual `customVars`.
+ * Allows `LucentProvider` and `LucentThemeScope` to mutate single axes (hue, blur, specularRim,
+ * motionPreset, etc.) while preserving fonts, chart ramps, menu surfaces, icon libraries, and
+ * custom tokens from the loaded theme without dual-source desync.
+ */
+export function extractThemeSpecFromFile(theme: LucentThemeFile): ExtractedThemeSpec {
+  const decoded = theme.look ? decodeLucentLook(theme.look) : null;
+  const fromLook = decoded ? resolveStudioSpec(decoded).themeOptions : undefined;
+  const tv = theme.cssVars.theme ?? {};
+
+  const radiusScale =
+    fromLook?.radiusScale ?? (theme.lucent.seed.density === "compact" ? "compact" : "lucent");
+  const parsedRadius = parseOptionalPx(tv.radius);
+  const radiusPx =
+    fromLook !== undefined
+      ? parsedRadius !== undefined &&
+        parsedRadius !== (fromLook.radiusPx ?? (radiusScale === "compact" ? 8 : 11))
+        ? parsedRadius
+        : fromLook.radiusPx
+      : parsedRadius !== undefined && parsedRadius !== (radiusScale === "compact" ? 8 : 11)
+        ? parsedRadius
+        : undefined;
+  const controlHeightPx =
+    parseOptionalPx(tv["control-height-md"] ?? tv["control-height"]) ??
+    fromLook?.controlHeightPx;
+  const textControlPx = parseOptionalPx(tv["text-control"]) ?? fromLook?.textControlPx;
+  const fontSans = tv["font-sans"] ?? fromLook?.fontSans;
+  const fontHeading = tv["font-heading"] ?? fromLook?.fontHeading;
+  const iconLibrary =
+    (tv["icon-library"] ? ICON_INDEX_TO_LIBRARY[tv["icon-library"]] : undefined) ??
+    fromLook?.iconLibrary;
+  const buttonShape: LucentButtonShape | undefined =
+    fromLook?.buttonShape ??
+    (tv["button-radius"] === "9999px"
+      ? "pill"
+      : tv["button-radius"] && tv["button-radius"] !== "0px"
+        ? "rounded"
+        : undefined);
+  const menuSurface = fromLook?.menuSurface;
+  const menuAccent = fromLook?.menuAccent;
+  const chartColors = fromLook?.chartColors;
+
+  const baseline = buildNshUiThemeJson({
+    name: theme.name,
+    seedHue: theme.lucent.seed.hue,
+    seedSaturation: theme.lucent.seed.saturation,
+    surfaceStyle: theme.lucent.material.surfaceStyle,
+    baseTone: theme.lucent.seed.baseTone,
+    tintDensity: theme.lucent.material.tintDensity,
+    specularRim: theme.lucent.material.specularRim,
+    rimOpacity: theme.lucent.material.rimOpacity,
+    blurPx: theme.lucent.material.blurPx,
+    motionPreset: theme.lucent.effects.motionPreset,
+    radiusScale,
+    radiusPx,
+    buttonShape,
+    controlHeightPx,
+    textControlPx,
+    fontSans,
+    fontHeading,
+    iconLibrary,
+    menuSurface,
+    menuAccent,
+    chartColors,
+    reducedMotion:
+      theme.lucent.effects.motionPreset === "calm" &&
+      !theme.lucent.effects.spotlight.enabled &&
+      !theme.lucent.effects.borderBeam.enabled &&
+      !theme.lucent.effects.aurora.enabled,
+  });
+
+  const customVars = diffNshThemeVars(theme, baseline);
+
+  return {
+    name: theme.name,
+    look: theme.look,
+    buttonShape,
+    radiusPx,
+    controlHeightPx,
+    textControlPx,
+    fontSans,
+    fontHeading,
+    iconLibrary,
+    menuSurface,
+    menuAccent,
+    chartColors,
+    customVars,
   };
 }
 

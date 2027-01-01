@@ -8,6 +8,7 @@ import {
   deriveLucentPalette,
   encodeLucentLook,
   evaluateThemeContrast,
+  extractThemeSpecFromFile,
   LOOK_CODEC_VERSION,
   LUCENT_PRESETS,
   mergeNshThemeVars,
@@ -194,5 +195,57 @@ describe("Lucent Unified Theme & Frosted-Glass Studio Engine", () => {
     expect(merged.cssVars.theme["control-height"]).toBe("38px");
     expect(merged.cssVars.dark.primary).toBe("#38bdf8");
     expect(merged.cssVars.dark["menu-item-focus"]).toBe(custom.cssVars.dark["menu-item-focus"]);
+  });
+
+  test("extractThemeSpecFromFile reconstructs every curated preset without loss and isolates hand-authored custom tokens", () => {
+    for (const preset of LUCENT_PRESETS) {
+      const composed = composeLucentTheme(preset.choices, { name: preset.label });
+      const spec = extractThemeSpecFromFile(composed);
+      expect(spec.name).toBe(preset.label);
+      expect(spec.look).toBe(composed.look);
+      expect(spec.customVars.theme).toBeUndefined();
+      expect(spec.customVars.light).toBeUndefined();
+      expect(spec.customVars.dark).toBeUndefined();
+
+      // Mutating a single axis (e.g. specularRim or seedHue) keeps fonts, iconLibrary, charts, menus, and heights intact
+      const mutated = buildNshUiThemeJson({
+        name: spec.name,
+        seedHue: 158,
+        seedSaturation: composed.lucent.seed.saturation,
+        surfaceStyle: composed.lucent.material.surfaceStyle,
+        baseTone: composed.lucent.seed.baseTone,
+        tintDensity: composed.lucent.material.tintDensity,
+        specularRim: false,
+        blurPx: composed.lucent.material.blurPx,
+        motionPreset: composed.lucent.effects.motionPreset,
+        radiusScale: composed.lucent.seed.density === "compact" ? "compact" : "lucent",
+        radiusPx: spec.radiusPx,
+        buttonShape: spec.buttonShape,
+        controlHeightPx: spec.controlHeightPx,
+        textControlPx: spec.textControlPx,
+        fontSans: spec.fontSans,
+        fontHeading: spec.fontHeading,
+        iconLibrary: spec.iconLibrary,
+        menuSurface: spec.menuSurface,
+        menuAccent: spec.menuAccent,
+        chartColors: spec.chartColors,
+      });
+      expect(mutated.cssVars.theme["font-sans"]).toBe(composed.cssVars.theme["font-sans"]);
+      expect(mutated.cssVars.theme["font-heading"]).toBe(composed.cssVars.theme["font-heading"]);
+      expect(mutated.cssVars.theme["icon-library"]).toBe(composed.cssVars.theme["icon-library"]);
+      expect(mutated.cssVars.theme["control-height-md"]).toBe(composed.cssVars.theme["control-height-md"]);
+    }
+
+    // Hand-authored custom vars are preserved cleanly in spec.customVars
+    const base = composeLucentTheme(LUCENT_PRESETS[0].choices, { name: "Custom Brand" });
+    const withCustom = {
+      ...base,
+      cssVars: {
+        ...base.cssVars,
+        theme: { ...base.cssVars.theme, "brand-elevation": "12px" },
+      },
+    };
+    const spec = extractThemeSpecFromFile(withCustom);
+    expect(spec.customVars.theme?.["brand-elevation"]).toBe("12px");
   });
 });

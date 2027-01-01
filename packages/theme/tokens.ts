@@ -6,6 +6,7 @@ export {
   diffNshThemeVars,
   ICON_LIBRARY_INDEX,
   mergeNshThemeVars,
+  mergeTokenOverrides,
   themeJsonToScopeTokens,
   toNshBaseThemeTokens,
   toNshUiColorTokens,

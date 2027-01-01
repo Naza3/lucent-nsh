@@ -139,6 +139,18 @@ export function mergeNshThemeVars(
   };
 }
 
+/** Combine two `NshThemeTokenOverrides` layers (`higher` wins over `lower`). */
+export function mergeTokenOverrides(
+  lower?: NshThemeTokenOverrides | null,
+  higher?: NshThemeTokenOverrides | null,
+): NshThemeTokenOverrides {
+  return {
+    theme: { ...(lower?.theme ?? {}), ...(higher?.theme ?? {}) },
+    light: { ...(lower?.light ?? {}), ...(higher?.light ?? {}) },
+    dark: { ...(lower?.dark ?? {}), ...(higher?.dark ?? {}) },
+  };
+}
+
 export interface NshUiThemeOptions {
   /** Dominant wallpaper hue (0..360). Default: `250`. */
   seedHue?: number;
