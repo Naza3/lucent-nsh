@@ -46,6 +46,24 @@ function parseMajorVersion(raw: string): number {
 }
 
 /**
+ * Parse a Windows build number from either bare build strings (`"22631"`, `"19045"`),
+ * standard NT version strings (`"10.0.22631"`, `"10.0.22631.4169"`), or marketing major (`"11.0"`).
+ * Returns `0` when empty/unparseable (dev fallback).
+ */
+function parseWindowsBuild(raw: string): number {
+  const trimmed = raw.trim();
+  if (!trimmed) return 0;
+  const parts = trimmed.match(/\d+/g);
+  if (!parts || parts.length === 0) return 0;
+  if (parts.length >= 3) {
+    return Number.parseInt(parts[2], 10) || 0;
+  }
+  const first = Number.parseInt(parts[0], 10) || 0;
+  if (first >= 11 && first < 100) return 22000;
+  return first;
+}
+
+/**
  * Pure, deterministic cross-platform material resolver following NSH official Design Guides.
  * Includes automatic `nested` degradation to prevent double-blur GPU overhead & muddy layering
  * when one glass surface sits inside another.
@@ -93,7 +111,8 @@ export function resolveMaterialTier(
   if (os === "windows") {
     if (role === "popover") return "opaque";
     if (role === "behind-window" || role === "island") {
-      return ver === 0 || ver >= 22000 ? "host-blur" : "opaque";
+      const build = parseWindowsBuild(env.version);
+      return build === 0 || build >= 22000 ? "host-blur" : "opaque";
     }
     return "within-blur";
   }

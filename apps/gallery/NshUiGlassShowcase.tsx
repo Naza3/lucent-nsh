@@ -161,7 +161,7 @@ export function NshUiGlassShowcase(): JSX.Element {
           </Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Avatar fallback="LN" size="sm" />
+          <Avatar name="Lucent NSH" size="sm" />
           <Badge>{`Hue ${Math.round(lucent.seedHue())}°`}</Badge>
           <Badge variant="secondary">{`${lucent.surfaceStyle()} · ${lucent.glassConfig().blurPx}px`}</Badge>
           <Badge variant="outline">WCAG AA+</Badge>

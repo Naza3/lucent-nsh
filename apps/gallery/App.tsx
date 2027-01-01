@@ -374,8 +374,8 @@ function App() {
         look={embedRoute.look ?? undefined}
         seedHue={embedRoute.look ? undefined : 250}
         mode={embedRoute.mode ?? "dark"}
-        surfaceStyle="glass"
-        motionPreset="expressive"
+        surfaceStyle={embedRoute.look ? undefined : "glass"}
+        motionPreset={embedRoute.look ? undefined : "expressive"}
         syncHostTheme
       >
         <EmbedStage route={embedRoute} />

@@ -1,5 +1,5 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { platform, Scroll, Text, View } from "nsh";
+import { platform, Scroll, split, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { GlassSurface, type GlassSurfaceProps } from "../glass/glass-surface.tsx";
 import { RenderIcon, type IconSource } from "../glass/icons.tsx";
@@ -48,22 +48,36 @@ export interface GlassSidebarProps extends Omit<GlassSurfaceProps, "surfaceRole"
  */
 export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
   const lucent = useLucent();
+  const [local, rest] = split(props, [
+    "sections",
+    "items",
+    "activeId",
+    "onSelect",
+    "width",
+    "collapsedWidth",
+    "collapsed",
+    "header",
+    "footer",
+    "surfaceRole",
+    "padding",
+    "style",
+  ]);
   const p = () => lucent.palette();
-  const collapsed = () => Boolean(props.collapsed);
-  const currentWidth = () => (collapsed() ? (props.collapsedWidth ?? 62) : (props.width ?? 228));
+  const collapsed = () => Boolean(local.collapsed);
+  const currentWidth = () => (collapsed() ? (local.collapsedWidth ?? 62) : (local.width ?? 228));
 
   const resolvedSections = (): readonly GlassSidebarSection[] => {
-    if (props.sections && props.sections.length > 0) return props.sections;
-    if (props.items && props.items.length > 0) return [{ items: props.items }];
+    if (local.sections && local.sections.length > 0) return local.sections;
+    if (local.items && local.items.length > 0) return [{ items: local.items }];
     return [];
   };
 
   return (
     <GlassSurface
-      testID={props.testID}
-      surfaceRole={props.surfaceRole ?? "floating"}
+      {...rest}
+      surfaceRole={local.surfaceRole ?? "floating"}
       radius="panel"
-      padding={10}
+      padding={local.padding ?? 10}
       style={[
         {
           width: currentWidth(),
@@ -74,10 +88,10 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
           transitionDuration: lucent.motion().durationNormal,
           transitionTimingFunction: lucent.motion().springCss,
         },
-        props.style,
+        local.style,
       ]}
     >
-      {props.header ? <View style={{ gap: 6 }}>{props.header}</View> : null}
+      {local.header ? <View style={{ gap: 6 }}>{local.header}</View> : null}
 
       <Scroll style={{ flex: 1, minHeight: 140 }} contentStyle={{ gap: 12 }}>
         {resolvedSections().map((section) => (
@@ -97,14 +111,14 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
             ) : null}
 
             {section.items.map((item) => {
-              const isActive = () => props.activeId === item.id;
+              const isActive = () => local.activeId === item.id;
               return (
                 <BaseButton
                   testID={`sidebar-item-${item.id}`}
                   disabled={item.disabled}
                   selected={isActive()}
                   accessibilityLabel={item.label}
-                  onPress={() => props.onSelect?.(item.id)}
+                  onPress={() => local.onSelect?.(item.id)}
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
@@ -186,7 +200,7 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
         ))}
       </Scroll>
 
-      {props.footer ? (
+      {local.footer ? (
         <View
           style={{
             paddingTop: 8,
@@ -194,7 +208,7 @@ export function GlassSidebar(props: GlassSidebarProps): JSX.Element {
             borderTopColor: p().line,
           }}
         >
-          {props.footer}
+          {local.footer}
         </View>
       ) : null}
     </GlassSurface>

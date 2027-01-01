@@ -15,7 +15,7 @@ export interface DynamicPillProps {
   collapsed: JSX.Element;
   /** Full panel content rendered when expanded (e.g., `HomeHub`). */
   panel: JSX.Element;
-  /** Expanded panel width in points. Default: `446`. */
+  /** Expanded panel width in points. Default: `440`. */
   panelWidth?: number;
   /** Accessible label for the toggle pill. */
   accessibilityLabel?: string;
@@ -34,6 +34,7 @@ export function DynamicPill(props: DynamicPillProps): JSX.Element {
     <View style={{ pointerEvents: "box-none", alignItems: "center", gap: 12 }}>
       <DynamicPillPanel
         expanded={props.expanded}
+        morphKey={props.morphKey}
         panelWidth={props.panelWidth}
         testID={props.panelTestID}
         style={props.panelStyle}
@@ -43,6 +44,7 @@ export function DynamicPill(props: DynamicPillProps): JSX.Element {
       <DynamicPillTrigger
         expanded={props.expanded}
         onExpandedChange={props.onExpandedChange}
+        morphKey={props.morphKey}
         accessibilityLabel={props.accessibilityLabel}
         testID={props.pillTestID}
       >

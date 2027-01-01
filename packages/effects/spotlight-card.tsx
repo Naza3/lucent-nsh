@@ -9,7 +9,7 @@ export interface SpotlightCardProps extends GlassSurfaceProps {
   spotlightHue?: number;
   /** Spotlight glow radius in points. Default: `220`. */
   spotlightRadius?: number;
-  /** Spotlight peak alpha (0..1). Defaults to `0.34` (dark) / `0.26` (light). */
+  /** Spotlight peak alpha (0..1). Defaults to active `effectsConfig.spotlight.intensity` (`0.24` dark / `0.20` light in `full` pack). */
   spotlightOpacity?: number;
   /** Disable pointer spotlight tracking while keeping the glass surface. */
   disableSpotlight?: boolean;
@@ -75,8 +75,10 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
     const fx = lucent.effectsConfig().spotlight;
     const accent = deriveHueAccent(local.spotlightHue ?? lucent.seedHue(), mode);
     const rgb = hexToRgb(accent.bright);
-    const baseAlpha = fx.intensity > 0 ? Math.max(fx.intensity, mode === "dark" ? 0.34 : 0.26) : mode === "dark" ? 0.34 : 0.26;
-    const alpha = clamp(local.spotlightOpacity ?? baseAlpha, 0.08, 0.65);
+    const fallbackAlpha = mode === "dark" ? 0.24 : 0.2;
+    const configuredAlpha =
+      fx.intensity > 0 ? (mode === "dark" ? fx.intensity : fx.intensity * 0.85) : fallbackAlpha;
+    const alpha = clamp(local.spotlightOpacity ?? configuredAlpha, 0.04, 0.65);
     return `radial-gradient(circle, ${rgbToCss(rgb, alpha)} 0%, ${rgbToCss(rgb, alpha * 0.44)} 42%, ${rgbToCss(rgb, 0)} 74%)`;
   };
 

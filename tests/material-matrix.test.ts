@@ -15,7 +15,11 @@ describe("Cross-Platform Glass Material Matrix & Nested-Blur Prevention", () => 
   const macos15: PlatformProbe = { os: "macos", version: "15.4", desktop: true };
   const ios26: PlatformProbe = { os: "ios", version: "26.0", desktop: false };
   const win11: PlatformProbe = { os: "windows", version: "22631", desktop: true };
+  const win11Full: PlatformProbe = { os: "windows", version: "10.0.22631", desktop: true };
+  const win11BuildRev: PlatformProbe = { os: "windows", version: "10.0.22631.4169", desktop: true };
+  const win11Marketing: PlatformProbe = { os: "windows", version: "11.0", desktop: true };
   const win10: PlatformProbe = { os: "windows", version: "19045", desktop: true };
+  const win10Full: PlatformProbe = { os: "windows", version: "10.0.19045", desktop: true };
   const android14: PlatformProbe = { os: "android", version: "34", desktop: false };
   const android12: PlatformProbe = { os: "android", version: "31", desktop: false };
   const android10: PlatformProbe = { os: "android", version: "29", desktop: false };
@@ -85,6 +89,12 @@ describe("Cross-Platform Glass Material Matrix & Nested-Blur Prevention", () => 
     });
     expect(popover.tier).toBe("opaque");
     expect(popover.style.backgroundColor).toBe(darkGlass.popoverSurface);
+
+    // Full NT version strings (e.g. NSH platform.version "10.0.22631") resolve to Win11 host-blur
+    expect(resolveMaterialTier("island", "glass", win11Full)).toBe("host-blur");
+    expect(resolveMaterialTier("behind-window", "glass", win11BuildRev)).toBe("host-blur");
+    expect(resolveMaterialTier("island", "glass", win11Marketing)).toBe("host-blur");
+    expect(resolveMaterialTier("island", "glass", win10Full)).toBe("opaque");
   });
 
   test("Windows 10, older Android, and Linux safely fall back to crisp opaque surfaces", () => {
