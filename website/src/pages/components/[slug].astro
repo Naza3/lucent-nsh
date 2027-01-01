@@ -1,0 +1,434 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  CATEGORY_META,
+  COMPONENT_CATALOG,
+  type ComponentCategory,
+  type ComponentEntry,
+} from "../../../../scripts/catalog.ts";
+import { withBase } from "../../lib/paths.ts";
+
+export function getStaticPaths() {
+  return COMPONENT_CATALOG.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+export interface Props {
+  entry: ComponentEntry;
+}
+
+const { entry } = Astro.props;
+const stripBackticks = (s: string) => s.split("\u0060").join("");
+
+const grouped: { category: ComponentCategory; items: ComponentEntry[] }[] = (
+  ["glass", "interop", "effects", "shell", "recipes"] as ComponentCategory[]
+).map((category) => ({
+  category,
+  items: COMPONENT_CATALOG.filter((c) => c.category === category),
+}));
+
+const platformScenarios = [
+  { id: "macos26", label: "macOS 26 (Liquid Glass)", os: "macos", version: "26.0", nested: false },
+  { id: "win11", label: "Windows 11 (HostBackdrop)", os: "windows", version: "22631", nested: false },
+  { id: "macos15", label: "macOS 15 (NSVisualEffect)", os: "macos", version: "15.2", nested: false },
+  { id: "web", label: "Web / GPUI (backdropFilter)", os: "web", version: "", nested: false },
+  { id: "nested", label: "Nested Auto-Downgrade", os: "web", version: "", nested: true },
+  { id: "linux", label: "Linux / Win10 (Opaque)", os: "linux", version: "", nested: false },
+] as const;
+---
+
+<BaseLayout
+  title={`${entry.name} — Lucent NSH`}
+  description={entry.summary}
+  activeNav="components"
+>
+  <div class="mx-auto max-w-[1380px] px-4 sm:px-6 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+      <!-- Left Component Sidebar -->
+      <aside class="hidden lg:block w-60 shrink-0 sticky top-[76px] max-h-[calc(100vh-96px)] overflow-y-auto pr-2 space-y-5">
+        {grouped.map((g) => (
+          <div class="space-y-1">
+            <div
+              class="px-2.5 text-[11px] font-mono uppercase tracking-wider mb-1.5"
+              style="color: var(--muted-foreground);"
+              data-en={CATEGORY_META[g.category].label}
+              data-zh={CATEGORY_META[g.category].labelZh}
+            >
+              {CATEGORY_META[g.category].labelZh}
+            </div>
+            {g.items.map((item) => (
+              <a
+                href={withBase(`/components/${item.slug}`)}
+                data-keep-look
+                class="block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors truncate"
+                style={
+                  item.slug === entry.slug
+                    ? "background: var(--accent); color: var(--foreground); font-weight: 600;"
+                    : "color: var(--muted-foreground);"
+                }
+              >
+                {item.name}
+              </a>
+            ))}
+          </div>
+        ))}
+      </aside>
+
+      <!-- Main Component Content -->
+      <article class="flex-1 min-w-0 space-y-8" data-component-slug={entry.slug}>
+        <!-- Breadcrumb & Title -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono" style="color: var(--muted-foreground);">
+            <a href={withBase("/components")} data-keep-look class="hover:underline" data-en="Components" data-zh="组件">组件</a>
+            <span>/</span>
+            <span>{CATEGORY_META[entry.category].label}</span>
+            <span>·</span>
+            <span>{entry.sourceFile}</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">{entry.name}</h1>
+            <a
+              href={withBase("/customize")}
+              data-keep-look
+              class="lucent-btn lucent-btn-secondary text-xs"
+              data-en="Open in Theme Studio"
+              data-zh="在 Theme Studio 中定制"
+            >
+              在 Theme Studio 中定制
+            </a>
+          </div>
+
+          <p
+            class="text-sm sm:text-base leading-relaxed max-w-3xl"
+            style="color: var(--muted-foreground);"
+            data-en={stripBackticks(entry.description)}
+            data-zh={stripBackticks(entry.descriptionZh)}
+          >
+            {stripBackticks(entry.descriptionZh)}
+          </p>
+        </div>
+
+        <!-- Interactive Preview Frame with Desktop/Mobile Toggle + Inline Tweaker -->
+        <section class="rounded-3xl border overflow-hidden" style="border-color: var(--border); background: var(--lucent-solid-surface);">
+          <!-- Preview Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b" style="border-color: var(--border);">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <div class="inline-flex rounded-lg p-0.5 border" style="border-color: var(--border); background: var(--secondary);">
+                <button type="button" data-comp-vp="desktop" class="rounded-md px-2.5 py-1 font-medium cursor-pointer" data-en="Desktop" data-zh="桌面视图">桌面视图</button>
+                <button type="button" data-comp-vp="mobile" class="rounded-md px-2.5 py-1 font-medium cursor-pointer" data-en="Mobile (?view=mobile)" data-zh="移动视图">移动视图</button>
+              </div>
+
+              <label class="inline-flex items-center gap-2">
+                <span class="opacity-70" data-en="Blur" data-zh="模糊">模糊</span>
+                <input id="comp-blur-slider" type="range" min="0" max="64" step="2" value="36" class="lucent-range w-24" />
+                <span id="comp-blur-val" class="font-mono text-[11px] opacity-75">36px</span>
+              </label>
+
+              <label class="inline-flex items-center gap-2">
+                <span class="opacity-70" data-en="Hue" data-zh="色相">色相</span>
+                <input id="comp-hue-slider" type="range" min="0" max="359" value="250" class="lucent-hue-range w-24" />
+              </label>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <button type="button" data-comp-wall="aurora" class="rounded-full px-2.5 py-1 border cursor-pointer" style="border-color: var(--border);">Aurora</button>
+              <button type="button" data-comp-wall="sunrise" class="rounded-full px-2.5 py-1 border cursor-pointer" style="border-color: var(--border);">Sunrise</button>
+              <button type="button" data-comp-wall="high-detail" class="rounded-full px-2.5 py-1 border cursor-pointer" style="border-color: var(--border);">Stress</button>
+            </div>
+          </div>
+
+          <!-- Live Stage -->
+          <div class="lucent-stage p-6 sm:p-10 flex items-center justify-center min-h-[300px]" data-lucent-stage data-wallpaper="aurora">
+            <div id="comp-viewport" class="w-full transition-all duration-300 flex justify-center">
+              <div class="w-full max-w-lg lucent-glass p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-semibold">{entry.name}</div>
+                    <div class="text-xs font-mono opacity-70">{entry.packagePath}</div>
+                  </div>
+                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-mono" style="background: var(--primary); color: var(--primary-foreground);">
+                    Live Preview
+                  </span>
+                </div>
+
+                {entry.slug === "border-beam" ? (
+                  <div class="lucent-beam-shell">
+                    <div class="lucent-beam-inner p-5 space-y-2">
+                      <div class="text-sm font-semibold">Rotating Specular BorderBeam</div>
+                      <p class="text-xs" style="color: var(--muted-foreground);">Pure UI-thread rotation synced with your theme's primary hue & duration.</p>
+                    </div>
+                  </div>
+                ) : entry.slug === "spotlight-card" ? (
+                  <div class="lucent-nested lucent-spotlight p-5 space-y-2">
+                    <div class="text-sm font-semibold">Move Cursor Across Surface</div>
+                    <p class="text-xs" style="color: var(--muted-foreground);">Pointer-tracked specular radial highlight over nested-safe glass.</p>
+                  </div>
+                ) : entry.slug === "telemetry" ? (
+                  <div class="lucent-nested p-4 flex items-center justify-around gap-4">
+                    <div class="flex flex-col items-center gap-1">
+                      <svg width="56" height="56" viewBox="0 0 56 56">
+                        <circle cx="28" cy="28" r="22" fill="none" stroke="var(--lucent-track)" stroke-width="5" />
+                        <circle cx="28" cy="28" r="22" fill="none" stroke="var(--chart-1)" stroke-width="5" stroke-dasharray="96 138" stroke-linecap="round" transform="rotate(-90 28 28)" />
+                      </svg>
+                      <span class="text-[11px] font-mono">GPU 69%</span>
+                    </div>
+                    <svg width="150" height="54" viewBox="0 0 150 54">
+                      <polyline points="4,44 26,34 48,38 72,20 96,26 122,12 146,18" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                ) : entry.slug === "island-bar" || entry.slug === "dock-bar" || entry.slug === "floating-toolbar" ? (
+                  <div class="flex flex-wrap items-center justify-center gap-2 py-3">
+                    <div class="lucent-glass-island px-4 py-2 flex items-center gap-3 text-xs font-medium">
+                      <span class="h-2.5 w-2.5 rounded-full" style="background: var(--primary);"></span>
+                      <span>Select</span>
+                      <span class="opacity-30">|</span>
+                      <span>Glass</span>
+                      <span class="opacity-30">|</span>
+                      <span>Effects</span>
+                      <button type="button" class="lucent-btn lucent-btn-primary text-xs px-3" style="height: 26px;">Export</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div class="lucent-nested p-4 space-y-3">
+                    <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);" data-en={entry.summary} data-zh={entry.summaryZh}>
+                      {entry.summaryZh}
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" class="lucent-btn lucent-btn-primary text-xs">Primary Action</button>
+                      <button type="button" class="lucent-btn lucent-btn-secondary text-xs">Secondary</button>
+                      <input class="lucent-input flex-1 min-w-[140px] text-xs" value="Synced nsh-ui token" aria-label="Demo input" />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cross-Platform 6-Tier Material Simulator (Runs REAL buildGlassSurfaceSpecPure!) -->
+        <section class="rounded-2xl border p-5 space-y-4" style="border-color: var(--border); background: var(--lucent-solid-surface);">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold" data-en="Cross-Platform Material Tier Simulator" data-zh="6 档跨平台原生材质解析模拟器">
+                6 档跨平台原生材质解析模拟器
+              </h2>
+              <p class="text-xs" style="color: var(--muted-foreground);" data-en="Runs packages/glass/material-resolver.ts live with your active Theme Studio settings." data-zh="直接运行 packages/glass/material-resolver.ts，查看不同操作系统下自动派发的精准样式与原生 backdrop 属性。">
+                直接运行 packages/glass/material-resolver.ts，查看不同操作系统下自动派发的精准样式与原生 backdrop 属性。
+              </p>
+            </div>
+            <select id="sim-role-select" class="lucent-input text-xs" style="height: 30px;">
+              <option value="floating">role: floating</option>
+              <option value="behind-window">role: behind-window</option>
+              <option value="island">role: island</option>
+              <option value="popover">role: popover</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            {platformScenarios.map((sc, i) => (
+              <button
+                type="button"
+                data-sim-os={sc.os}
+                data-sim-ver={sc.version}
+                data-sim-nested={String(sc.nested)}
+                data-sim-id={sc.id}
+                class="rounded-lg border px-2.5 py-1.5 text-xs font-mono cursor-pointer transition-colors"
+                style={
+                  i === 0
+                    ? "background: var(--primary); color: var(--primary-foreground); border-color: transparent;"
+                    : "background: var(--secondary); color: var(--foreground); border-color: var(--border);"
+                }
+              >
+                {sc.label}
+              </button>
+            ))}
+          </div>
+
+          <pre id="sim-output-pre" class="m-0 rounded-xl p-4 text-xs font-mono overflow-x-auto" style="background: var(--secondary); color: var(--foreground);"></pre>
+        </section>
+
+        <!-- Copyable TSX Usage -->
+        <section class="rounded-2xl border overflow-hidden" style="border-color: var(--border); background: var(--lucent-solid-surface);">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b text-xs font-mono" style="border-color: var(--border); color: var(--muted-foreground);">
+            <span>Usage · TSX</span>
+            <button id="comp-copy-tsx" type="button" class="rounded-md px-2.5 py-1 font-sans font-medium cursor-pointer" style="background: var(--secondary); color: var(--foreground);" data-en="Copy TSX" data-zh="复制代码">
+              复制代码
+            </button>
+          </div>
+          <pre id="comp-code-pre" class="m-0 p-4 text-xs leading-6 font-mono overflow-x-auto" style="color: var(--foreground);">{entry.code}</pre>
+        </section>
+
+        <!-- Props Reference Table -->
+        <section class="space-y-3">
+          <h2 class="text-lg font-semibold" data-en="Props API" data-zh="属性 API">属性 API</h2>
+          <div class="overflow-x-auto rounded-2xl border" style="border-color: var(--border);">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b" style="border-color: var(--border); background: var(--secondary);">
+                  <th class="px-4 py-2.5 font-mono">Prop</th>
+                  <th class="px-4 py-2.5 font-mono">Type</th>
+                  <th class="px-4 py-2.5 font-mono">Default</th>
+                  <th class="px-4 py-2.5" data-en="Description" data-zh="说明">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entry.props.map((p) => (
+                  <tr class="border-b last:border-b-0" style="border-color: var(--border);">
+                    <td class="px-4 py-2.5 font-mono font-semibold">{p.name}</td>
+                    <td class="px-4 py-2.5 font-mono opacity-80">{p.type}</td>
+                    <td class="px-4 py-2.5 font-mono opacity-70">{p.defaultValue ?? "—"}</td>
+                    <td class="px-4 py-2.5" style="color: var(--muted-foreground);" data-en={stripBackticks(p.description)} data-zh={stripBackticks(p.descriptionZh)}>
+                      {stripBackticks(p.descriptionZh)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Synced Tokens -->
+        <section class="space-y-3">
+          <h2 class="text-lg font-semibold" data-en="Synced nsh-ui & Lucent Tokens" data-zh="联动主题 Token">联动主题 Token</h2>
+          <div class="flex flex-wrap gap-2">
+            {entry.tokens.map((tok) => (
+              <span class="rounded-lg border px-2.5 py-1 text-xs font-mono" style="border-color: var(--border); background: var(--secondary);">
+                --{tok}
+              </span>
+            ))}
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { buildGlassSurfaceSpecPure, type GlassRole } from "../../../../packages/glass/material-resolver.ts";
+  import {
+    copyText,
+    getSnapshot,
+    setWallpaperPreset,
+    subscribeLucent,
+    updateChoices,
+    type WallpaperPresetId,
+  } from "../../lib/theme-runtime.ts";
+
+  // Desktop / Mobile Viewport (`?view=mobile` parity with ui.nsh.dev)
+  const params = new URLSearchParams(window.location.search);
+  let vpMode: "desktop" | "mobile" = params.get("view") === "mobile" ? "mobile" : "desktop";
+
+  function syncVp() {
+    const el = document.getElementById("comp-viewport");
+    if (el) el.style.maxWidth = vpMode === "mobile" ? "360px" : "100%";
+    document.querySelectorAll<HTMLButtonElement>("[data-comp-vp]").forEach((btn) => {
+      const act = btn.dataset.compVp === vpMode;
+      btn.style.background = act ? "var(--primary)" : "transparent";
+      btn.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-comp-vp]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      vpMode = (btn.dataset.compVp as "desktop" | "mobile") || "desktop";
+      const url = new URL(window.location.href);
+      if (vpMode === "mobile") url.searchParams.set("view", "mobile");
+      else url.searchParams.delete("view");
+      window.history.replaceState({}, "", url.pathname + url.search);
+      syncVp();
+    });
+  });
+
+  // Inline sliders
+  const blurSlider = document.getElementById("comp-blur-slider") as HTMLInputElement | null;
+  const hueSlider = document.getElementById("comp-hue-slider") as HTMLInputElement | null;
+  blurSlider?.addEventListener("input", () => {
+    const v = Number(blurSlider.value);
+    updateChoices({ blurPx: v, surface: v === 0 ? "solid" : "glass" });
+  });
+  hueSlider?.addEventListener("input", () => {
+    updateChoices({ accentPreset: "hue", hue: Number(hueSlider.value) });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-comp-wall]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setWallpaperPreset(btn.dataset.compWall as WallpaperPresetId);
+    });
+  });
+
+  // Copy TSX
+  const copyBtn = document.getElementById("comp-copy-tsx");
+  const codePre = document.getElementById("comp-code-pre");
+  copyBtn?.addEventListener("click", async () => {
+    if (codePre && (await copyText(codePre.textContent ?? ""))) {
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = getSnapshot().lang === "zh" ? "已复制 ✓" : "Copied ✓";
+      setTimeout(() => (copyBtn.textContent = prev), 1400);
+    }
+  });
+
+  // 6-Platform Material Tier Simulator
+  let simEnv = { id: "macos26", os: "macos", version: "26.0", nested: false };
+  const roleSel = document.getElementById("sim-role-select") as HTMLSelectElement | null;
+
+  function renderSimulator(snap: ReturnType<typeof getSnapshot>) {
+    if (blurSlider) blurSlider.value = String(snap.theme.lucent.material.blurPx);
+    const bv = document.getElementById("comp-blur-val");
+    if (bv) bv.textContent = `${snap.theme.lucent.material.blurPx}px`;
+    if (hueSlider) hueSlider.value = String(snap.theme.lucent.seed.hue);
+
+    const role = (roleSel?.value as GlassRole) || "floating";
+    const resolved = buildGlassSurfaceSpecPure({
+      palette: snap.palette,
+      role,
+      radius: 24,
+      interactive: true,
+      nested: simEnv.nested,
+      env: { os: simEnv.os, version: simEnv.version, desktop: true },
+      glassConfig: snap.theme.lucent.material,
+    });
+
+    const outEl = document.getElementById("sim-output-pre");
+    if (outEl) {
+      outEl.textContent = JSON.stringify(
+        {
+          platform: { os: simEnv.os, version: simEnv.version || "(default)", nested: simEnv.nested },
+          role,
+          resolvedTier: resolved.tier,
+          style: resolved.style,
+          ...(resolved.windowsBackdrop ? { windows: { backdrop: resolved.windowsBackdrop } } : {}),
+          ...(resolved.macosBackdrop ? { macos: { backdrop: resolved.macosBackdrop } } : {}),
+        },
+        null,
+        2,
+      );
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-sim-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      simEnv = {
+        id: btn.dataset.simId ?? "macos26",
+        os: btn.dataset.simOs ?? "macos",
+        version: btn.dataset.simVer ?? "",
+        nested: btn.dataset.simNested === "true",
+      };
+      document.querySelectorAll<HTMLButtonElement>("[data-sim-id]").forEach((b) => {
+        const act = b.dataset.simId === simEnv.id;
+        b.style.background = act ? "var(--primary)" : "var(--secondary)";
+        b.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+        b.style.borderColor = act ? "transparent" : "var(--border)";
+      });
+      renderSimulator(getSnapshot());
+    });
+  });
+
+  roleSel?.addEventListener("change", () => renderSimulator(getSnapshot()));
+
+  syncVp();
+  subscribeLucent(renderSimulator);
+  renderSimulator(getSnapshot());
+</script>

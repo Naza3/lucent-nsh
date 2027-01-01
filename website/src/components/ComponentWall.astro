@@ -1,0 +1,217 @@
+---
+import { CATEGORY_META, COMPONENT_CATALOG, type ComponentCategory } from "../../../scripts/catalog.ts";
+import { withBase } from "../lib/paths.ts";
+
+export interface Props {
+  compactHeading?: boolean;
+}
+
+const { compactHeading = false } = Astro.props;
+const categories: (ComponentCategory | "all")[] = ["all", "glass", "effects", "shell", "recipes", "interop"];
+---
+
+<section class="mx-auto max-w-[1380px] px-4 sm:px-6 py-16 lg:py-20">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+    <div class="space-y-2">
+      {!compactHeading && (
+        <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);" data-en="Component Wall" data-zh="组件与配方全景墙">
+          组件与配方全景墙
+        </div>
+      )}
+      <h2
+        class="text-2xl sm:text-3xl font-semibold tracking-tight"
+        data-en="Glass primitives, visual effects, and desktop shell scenes."
+        data-zh={`${COMPONENT_CATALOG.length} 个原生毛玻璃原语、视觉特效与桌面场景配方。`}
+      >
+        {COMPONENT_CATALOG.length} 个原生毛玻璃原语、视觉特效与桌面场景配方。
+      </h2>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <input
+        id="wall-search"
+        type="search"
+        class="lucent-input w-full sm:w-56"
+        placeholder="搜索组件..."
+        data-ph-en="Filter components..."
+        data-ph-zh="搜索组件..."
+        aria-label="Filter components"
+      />
+    </div>
+  </div>
+
+  <!-- Category Filter Tabs -->
+  <div class="flex flex-wrap items-center gap-1.5 mb-7">
+    {categories.map((cat) => (
+      <button
+        type="button"
+        data-wall-cat={cat}
+        class="rounded-full border px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors"
+        style={
+          cat === "all"
+            ? "background: var(--primary); color: var(--primary-foreground); border-color: transparent;"
+            : "background: var(--secondary); color: var(--foreground); border-color: var(--border);"
+        }
+        data-en={cat === "all" ? `All (${COMPONENT_CATALOG.length})` : CATEGORY_META[cat].label}
+        data-zh={cat === "all" ? `全部 (${COMPONENT_CATALOG.length})` : CATEGORY_META[cat].labelZh}
+      >
+        {cat === "all" ? `全部 (${COMPONENT_CATALOG.length})` : CATEGORY_META[cat].labelZh}
+      </button>
+    ))}
+  </div>
+
+  <!-- Component Wall Grid -->
+  <div id="component-wall-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    {COMPONENT_CATALOG.map((item) => (
+      <a
+        href={withBase(`/components/${item.slug}`)}
+        data-keep-look
+        data-wall-item
+        data-cat={item.category}
+        data-search={`${item.name} ${item.slug} ${item.summary} ${item.summaryZh} ${item.tokens.join(" ")}`.toLowerCase()}
+        class="group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5"
+        style="border-color: var(--border); background: var(--lucent-solid-surface);"
+      >
+        <!-- Miniature Live Visual Artwork Stage -->
+        <div
+          class="lucent-stage relative h-32 p-4 flex items-center justify-center overflow-hidden border-b"
+          data-lucent-stage
+          data-wallpaper="aurora"
+          style="border-color: var(--border);"
+        >
+          {item.slug === "border-beam" ? (
+            <div class="lucent-beam-shell w-40">
+              <div class="lucent-beam-inner px-3.5 py-2.5 text-center text-[11px] font-mono">
+                BorderBeam · 30Hz
+              </div>
+            </div>
+          ) : item.slug === "spotlight-card" ? (
+            <div class="lucent-glass-card lucent-spotlight w-44 p-3 space-y-1.5">
+              <div class="h-2 w-16 rounded-full" style="background: var(--primary);"></div>
+              <div class="h-1.5 w-28 rounded-full opacity-40" style="background: var(--foreground);"></div>
+            </div>
+          ) : item.slug === "island-bar" || item.slug === "floating-toolbar" || item.slug === "dock-bar" ? (
+            <div class="lucent-glass-island px-3.5 py-2 flex items-center gap-2">
+              <span class="h-3.5 w-3.5 rounded-full" style="background: var(--primary);"></span>
+              <span class="h-2 w-10 rounded-full opacity-60" style="background: var(--foreground);"></span>
+              <span class="h-3.5 w-3.5 rounded-md opacity-40" style="background: var(--foreground);"></span>
+              <span class="h-3.5 w-3.5 rounded-md opacity-40" style="background: var(--foreground);"></span>
+            </div>
+          ) : item.slug === "telemetry" ? (
+            <div class="lucent-glass-card px-4 py-2.5 flex items-center gap-3">
+              <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="18" cy="18" r="13" fill="none" stroke="var(--lucent-track)" stroke-width="3.5" />
+                <circle cx="18" cy="18" r="13" fill="none" stroke="var(--primary)" stroke-width="3.5" stroke-dasharray="58 82" stroke-linecap="round" transform="rotate(-90 18 18)" />
+              </svg>
+              <svg width="56" height="24" viewBox="0 0 56 24" aria-hidden="true">
+                <polyline points="2,18 12,14 22,16 32,7 42,11 54,4" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          ) : item.slug === "pill-slider" ? (
+            <div class="lucent-glass-island w-44 h-8 p-1 flex items-center">
+              <div class="h-full w-3/4 rounded-full flex items-center justify-end pr-2 text-[10px] font-mono font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
+                74%
+              </div>
+            </div>
+          ) : item.slug === "glass-sidebar" ? (
+            <div class="flex gap-2 w-48 h-20">
+              <div class="lucent-glass-card w-16 p-2 space-y-1.5">
+                <div class="h-2 rounded-full" style="background: var(--primary);"></div>
+                <div class="h-1.5 rounded-full opacity-40" style="background: var(--foreground);"></div>
+                <div class="h-1.5 rounded-full opacity-40" style="background: var(--foreground);"></div>
+              </div>
+              <div class="lucent-nested flex-1 p-2.5 space-y-1.5">
+                <div class="h-2 w-16 rounded-full opacity-65" style="background: var(--foreground);"></div>
+                <div class="h-1.5 w-20 rounded-full opacity-35" style="background: var(--foreground);"></div>
+              </div>
+            </div>
+          ) : (
+            <div class="lucent-glass-card w-44 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="h-2 w-14 rounded-full opacity-75" style="background: var(--foreground);"></span>
+                <span class="h-3 w-7 rounded-full" style="background: var(--primary);"></span>
+              </div>
+              <div class="lucent-nested h-8 px-2 flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full" style="background: var(--primary);"></span>
+                <span class="h-1.5 flex-1 rounded-full opacity-45" style="background: var(--foreground);"></span>
+              </div>
+            </div>
+          )}
+
+          {item.badge && (
+            <span
+              class="absolute top-2.5 right-2.5 rounded-md px-1.5 py-0.5 text-[10px] font-mono font-medium"
+              style="background: color-mix(in srgb, var(--background) 70%, transparent); color: var(--foreground); border: 1px solid var(--border);"
+            >
+              {item.badge}
+            </span>
+          )}
+        </div>
+
+        <!-- Text Metadata -->
+        <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold group-hover:underline" style="color: var(--foreground);">
+                {item.name}
+              </h3>
+              <span class="text-[10px] font-mono opacity-60">{item.category}</span>
+            </div>
+            <p
+              class="mt-1 text-xs leading-relaxed line-clamp-2"
+              style="color: var(--muted-foreground);"
+              data-en={item.summary}
+              data-zh={item.summaryZh}
+            >
+              {item.summaryZh}
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 text-[11px] font-mono opacity-60">
+            <span class="truncate">{item.sourceFile}</span>
+            <span>→</span>
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <p id="wall-empty" class="hidden py-12 text-center text-sm" style="color: var(--muted-foreground);" data-en="No components match your filter." data-zh="没有匹配的组件，请更换关键词或分类。">
+    没有匹配的组件，请更换关键词或分类。
+  </p>
+</section>
+
+<script>
+  let activeCat = "all";
+  const searchEl = document.getElementById("wall-search") as HTMLInputElement | null;
+  const items = Array.from(document.querySelectorAll<HTMLElement>("[data-wall-item]"));
+  const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-wall-cat]"));
+  const emptyEl = document.getElementById("wall-empty");
+
+  function applyFilter() {
+    const q = (searchEl?.value ?? "").trim().toLowerCase();
+    let shown = 0;
+    for (const el of items) {
+      const catOk = activeCat === "all" || el.dataset.cat === activeCat;
+      const qOk = !q || (el.dataset.search ?? "").includes(q);
+      const visible = catOk && qOk;
+      el.classList.toggle("hidden", !visible);
+      if (visible) shown++;
+    }
+    emptyEl?.classList.toggle("hidden", shown > 0);
+    catBtns.forEach((btn) => {
+      const act = btn.dataset.wallCat === activeCat;
+      btn.style.background = act ? "var(--primary)" : "var(--secondary)";
+      btn.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+      btn.style.borderColor = act ? "transparent" : "var(--border)";
+    });
+  }
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.dataset.wallCat ?? "all";
+      applyFilter();
+    });
+  });
+
+  searchEl?.addEventListener("input", applyFilter);
+</script>

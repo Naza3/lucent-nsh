@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "lucent-nsh",
+  "homepage": "https://naza3.github.io/lucent-nsh/",
+  "description": "Frosted-glass material presets, 360° dynamic WCAG themes, and visual-effect profiles for Native Shell (NSH) & nsh-ui.",
+  "items": [
+    {
+      "name": "lucent-aurora",
+      "type": "registry:style",
+      "title": "Lucent Aurora",
+      "description": "Signature 36px frosted lavender glass with specular rim and aurora sheen",
+      "look": "l86MFOaIJU",
+      "url": "https://naza3.github.io/lucent-nsh/r/lucent-aurora.json"
+    },
+    {
+      "name": "apple-liquid",
+      "type": "registry:style",
+      "title": "Apple Liquid",
+      "description": "Airy macOS 26 clear liquid refraction with 44px blur and sky-blue pills",
+      "look": "l1pt8r0Acnx",
+      "url": "https://naza3.github.io/lucent-nsh/r/apple-liquid.json"
+    },
+    {
+      "name": "frost-minimal",
+      "type": "registry:style",
+      "title": "Frost Minimal",
+      "description": "Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography",
+      "look": "l2jAp4X2anK",
+      "url": "https://naza3.github.io/lucent-nsh/r/frost-minimal.json"
+    },
+    {
+      "name": "obsidian-glass",
+      "type": "registry:style",
+      "title": "Obsidian HUD",
+      "description": "Dense smoked slate glass with vivid nebula-violet beams and spotlight glare",
+      "look": "l9RhC2wRvv",
+      "url": "https://naza3.github.io/lucent-nsh/r/obsidian-glass.json"
+    },
+    {
+      "name": "sakura-mist",
+      "type": "registry:style",
+      "title": "Sakura Mist",
+      "description": "Plush rose-tinted mist glass, 16px soft corners, Figtree display face",
+      "look": "l9LUlXx6Iu",
+      "url": "https://naza3.github.io/lucent-nsh/r/sakura-mist.json"
+    },
+    {
+      "name": "emerald-hud",
+      "type": "registry:style",
+      "title": "Emerald Telemetry",
+      "description": "Compact 28px desktop shell telemetry density with jade-emerald frosted accents",
+      "look": "lDPl43mtxoL",
+      "url": "https://naza3.github.io/lucent-nsh/r/emerald-hud.json"
+    },
+    {
+      "name": "amber-studio",
+      "type": "registry:style",
+      "title": "Amber Editorial",
+      "description": "Warm stone glass paired with editorial serif headings and calm atmospheric light",
+      "look": "l44wj6f8zsk",
+      "url": "https://naza3.github.io/lucent-nsh/r/amber-studio.json"
+    },
+    {
+      "name": "high-contrast",
+      "type": "registry:style",
+      "title": "High Contrast AAA",
+      "description": "Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion",
+      "look": "l5zILv8LD0x",
+      "url": "https://naza3.github.io/lucent-nsh/r/high-contrast.json"
+    }
+  ]
+}

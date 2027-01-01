@@ -1,0 +1,23 @@
+{
+  "name": "lucent-nsh-website",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --bun astro dev",
+    "build": "bun ../scripts/generate-assets.ts && bun --bun astro build",
+    "preview": "bun --bun astro preview",
+    "site": "sh scripts/build-site.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.0",
+    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource-variable/geist-mono": "^5.2.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.7.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

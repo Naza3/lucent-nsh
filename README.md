@@ -11,19 +11,20 @@
 [![Zero Dependencies](https://img.shields.io/badge/Core%20Dependencies-0-0EA5E9?style=flat-square)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
-[**Live Playground ↗**](https://naza3.github.io/lucent-nsh/) · **English** · [简体中文](./README.zh-CN.md)
+[**Website & Theme Studio ↗**](https://naza3.github.io/lucent-nsh/) · [**Customize Glass Theme ↗**](https://naza3.github.io/lucent-nsh/customize) · [**Components ↗**](https://naza3.github.io/lucent-nsh/components) · **English** · [简体中文](./README.zh-CN.md)
 
 </div>
 
 ---
 
-**Lucent** v0.2 is the specialized **native glass material, dynamic theming, visual effects, and desktop shell companion** for [Native Shell (NSH)](https://github.com/longbridge/nsh) and [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui).
+**Lucent** v0.3 is the specialized **native frosted-glass material engine, customizable 360° dynamic WCAG theme studio, visual effects layer, and desktop shell companion** for [Native Shell (NSH)](https://github.com/longbridge/nsh) and [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui).
 
 Instead of re-implementing 55 general-purpose form controls that `nsh-ui` already excels at, `lucent-nsh` stays laser-focused on what neutral enterprise UI kits deliberately avoid:
+- **Customizable Frosted-Glass Themes & `?look=l...` Short Codes** — Customize colors, typography, radii, icon sets, AND frosted-glass parameters (`blurPx`, `saturate`, Apple Liquid Glass `regular` vs `clear`, `tintDensity`, 1px specular rim, nested-blur policy, and visual effects) in [Theme Studio](https://naza3.github.io/lucent-nsh/customize), exporting one unified `theme.json` (100% compatible with `nsh-ui` `cssVars` + non-breaking `"lucent"` extension) or passing `<LucentProvider look="l..." />` directly.
 - **Zero-dependency core layers** (`lucent-nsh/theme`, `lucent-nsh/glass`, `lucent-nsh/effects`, `lucent-nsh/shell`) — pure TypeScript/TSX with instant hot-reload and OTA support.
-- **Live `nsh-ui` synchronization** — `LucentProvider` computes 170+ WCAG-verified `nsh-ui` tokens from a single wallpaper hue (`0–360°`) and pushes them live via NSH `setTheme()`, instantly tinting all 55 `nsh-ui` components alongside Lucent glass surfaces.
+- **Live `nsh-ui` synchronization** — `LucentProvider` computes 170+ WCAG-verified `nsh-ui` tokens from any wallpaper hue (`0–360°`) or Studio look and pushes them live via NSH `setTheme()`, instantly tinting all 55 `nsh-ui` components alongside Lucent glass surfaces.
 - **Cross-platform native glass + automatic nested-blur prevention** — Apple Liquid Glass (macOS/iOS 26+), macOS `NSVisualEffectView`, Windows 11 `HostBackdropBrush` (with Win32 popover ghosting protection), Android 13+ refractive glass, Web `backdropFilter`, plus automatic inner-card downgrade via `GlassDepthContext`.
-- **Signature visual effects & desktop shell HUD** — `SpotlightCard`, UI-thread `BorderBeam`, `AuroraBackdrop`, `Tactile`, `IslandBar`, `DynamicPill` (`sharedBounds`), `DockBar`, `FloatingToolbar`, `GlassSidebar`, `QuickTile`, `PillSlider`, 2D Canvas `TelemetryRing` / `Sparkline`, and `MediaCard`.
+- **AI Agent Skill, Zero-Dep MCP Server & Style Registry** — Install via `npx skills add Naza3/lucent-nsh`, connect `node mcp/server.mjs` (`list_components`, `get_component`, `create_lucent_theme`, `check_usage`), or fetch `/r/registry.json` & `/llms.txt`.
 
 ## Visual Preview
 

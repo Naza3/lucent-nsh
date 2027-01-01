@@ -44,8 +44,12 @@ export function Tactile(props: TactileProps): JSX.Element {
   const bloomScale = createAnimatedValue(0);
   const bloomOpacity = createAnimatedValue(0);
 
+  const tactileFx = () => lucent.effectsConfig().tactile;
+  const rippleEnabled = () =>
+    local.ripple !== undefined ? local.ripple : tactileFx().ripple;
+
   const triggerBloom = () => {
-    if (local.disabled || local.ripple === false || lucent.isReducedMotion()) return;
+    if (local.disabled || !rippleEnabled() || !tactileFx().enabled || lucent.isReducedMotion()) return;
     if (platform.os === "android") return;
     bloomScale.set(0.15);
     bloomOpacity.set(0.55);
@@ -64,9 +68,9 @@ export function Tactile(props: TactileProps): JSX.Element {
 
   const computedActiveStyle = (): ViewStyle => {
     if (local.disabled) return {};
-    if (lucent.isReducedMotion()) return { opacity: 0.82 };
+    if (lucent.isReducedMotion() || !tactileFx().enabled) return { opacity: 0.82 };
     return {
-      scale: local.pressScale ?? lucent.motion().pressScale,
+      scale: local.pressScale ?? tactileFx().pressScale ?? lucent.motion().pressScale,
     };
   };
 
@@ -86,7 +90,7 @@ export function Tactile(props: TactileProps): JSX.Element {
       onPress={local.disabled ? undefined : handlePress}
       hitSlop={effectiveHitSlop()}
       android={
-        local.ripple === false || local.disabled
+        !rippleEnabled() || local.disabled
           ? local.android
           : { ...local.android, ripple: { color: lucent.palette().ripple } }
       }
@@ -112,7 +116,7 @@ export function Tactile(props: TactileProps): JSX.Element {
         local.focusVisibleStyle,
       ]}
     >
-      {local.ripple !== false && platform.os !== "android" ? (
+      {rippleEnabled() && platform.os !== "android" ? (
         <View
           accessibilityElementsHidden
           style={{

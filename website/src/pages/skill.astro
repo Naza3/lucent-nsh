@@ -1,0 +1,119 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { LUCENT_PRESETS, encodeLucentLook } from "../../../packages/theme/index.ts";
+import { withBase } from "../lib/paths.ts";
+
+const mcpConfigJson = JSON.stringify(
+  {
+    mcpServers: {
+      "lucent-nsh": {
+        command: "node",
+        args: ["/path/to/lucent-nsh/mcp/server.mjs"],
+      },
+    },
+  },
+  null,
+  2,
+);
+---
+
+<BaseLayout
+  title="Agent Skill, MCP Server & Style Registry — Lucent NSH"
+  description="Install the Lucent NSH Agent Skill, connect the zero-dependency stdio MCP server, and fetch shadcn/nsh-ui compatible glass style presets."
+  activeNav="skill"
+>
+  <div class="mx-auto max-w-[1160px] px-4 sm:px-6 py-10 space-y-10">
+    <div class="space-y-2.5 max-w-2xl">
+      <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);">AI Ecosystem · Skill & MCP</div>
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight" data-en="Agent Skill, MCP Server & Style Registry" data-zh="AI Agent Skill、MCP 服务与样式注册表">
+        AI Agent Skill、MCP 服务与样式注册表
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--muted-foreground);" data-en="Equip any coding agent with verified Lucent glass APIs, Liquid Glass rules, and instant theme.json generation from your Theme Studio ?look= code." data-zh="一键为 Claude Code、Cursor、Codex、Antigravity 装备 Lucent 毛玻璃组件知识库、避坑规范与实时主题生成能力。">
+        一键为 Claude Code、Cursor、Codex、Antigravity 装备 Lucent 毛玻璃组件知识库、避坑规范与实时主题生成能力。
+      </p>
+    </div>
+
+    <!-- 1. Agent Skill -->
+    <section class="lucent-glass-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold" data-en="1. Install the Agent Skill" data-zh="1. 安装 Agent Skill">1. 安装 Agent Skill</h2>
+        <button type="button" data-skill-copy="npx skills add Naza3/lucent-nsh" class="lucent-btn lucent-btn-primary text-xs" style="height: 30px;" data-en="Copy Command" data-zh="复制命令">复制命令</button>
+      </div>
+      <pre class="rounded-xl p-4 text-xs font-mono overflow-x-auto m-0" style="background: var(--secondary); color: var(--foreground);">npx skills add Naza3/lucent-nsh</pre>
+      <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);" data-en="Installs skills/lucent-nsh/SKILL.md and references/glass-and-tokens.md covering cross-platform material routing, nested-blur protection, and nsh-ui × Glass composition." data-zh="自动安装 skills/lucent-nsh/SKILL.md 与 references/glass-and-tokens.md，涵盖 6 档平台材质、防嵌套双重模糊规则以及与官方 nsh-ui 的组合写法。">
+        自动安装 skills/lucent-nsh/SKILL.md 与 references/glass-and-tokens.md，涵盖 6 档平台材质、防嵌套双重模糊规则以及与官方 nsh-ui 的组合写法。
+      </p>
+    </section>
+
+    <!-- 2. MCP Server -->
+    <section class="lucent-glass-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold" data-en="2. Connect the Zero-Dependency MCP Server" data-zh="2. 接入零依赖 stdio MCP Server">2. 接入零依赖 stdio MCP Server</h2>
+        <button type="button" data-skill-copy={mcpConfigJson} class="lucent-btn lucent-btn-secondary text-xs" style="height: 30px;" data-en="Copy JSON" data-zh="复制配置">复制配置</button>
+      </div>
+      <pre class="rounded-xl p-4 text-xs font-mono overflow-x-auto m-0" style="background: var(--secondary); color: var(--foreground);">{mcpConfigJson}</pre>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
+        <div class="lucent-nested p-3.5 space-y-1">
+          <div class="font-mono font-semibold">list_components</div>
+          <div style="color: var(--muted-foreground);" data-en="Filter Lucent glass, effects, shell, recipes, and interop entries." data-zh="按分类或关键词检索全部 Lucent 组件与配方。">按分类或关键词检索全部 Lucent 组件与配方。</div>
+        </div>
+        <div class="lucent-nested p-3.5 space-y-1">
+          <div class="font-mono font-semibold">get_component</div>
+          <div style="color: var(--muted-foreground);" data-en="Fetch exact props table, tokens, source path, and copyable TSX." data-zh="查询指定组件的完整 Props、Token 与 TSX 示例。">查询指定组件的完整 Props、Token 与 TSX 示例。</div>
+        </div>
+        <div class="lucent-nested p-3.5 space-y-1">
+          <div class="font-mono font-semibold">create_lucent_theme</div>
+          <div style="color: var(--muted-foreground);" data-en="Compile any ?look=l... code or glass parameters into unified theme.json + WCAG audit." data-zh="根据 ?look=l... 短码或毛玻璃参数生成完整 theme.json 与 WCAG 审计。">根据 ?look=l... 短码或毛玻璃参数生成完整 theme.json 与 WCAG 审计。</div>
+        </div>
+        <div class="lucent-nested p-3.5 space-y-1">
+          <div class="font-mono font-semibold">check_usage</div>
+          <div style="color: var(--muted-foreground);" data-en="Detect Apple Liquid Glass conflicts, NSH JSX errors, and invalid theme fields." data-zh="静态检查 Liquid Glass 背景冲突、NSH 语法错误与无效主题字段。">静态检查 Liquid Glass 背景冲突、NSH 语法错误与无效主题字段。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Style Registry & llms.txt -->
+    <section class="lucent-glass-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold" data-en="3. Style Registry & Static LLM Endpoints" data-zh="3. 样式注册表 (/r/*.json) 与静态 LLM 文档">3. 样式注册表 (/r/*.json) 与静态 LLM 文档</h2>
+        <div class="flex gap-2">
+          <a href={withBase("/llms.txt")} class="lucent-btn lucent-btn-secondary text-xs font-mono" style="height: 30px;">/llms.txt</a>
+          <a href={withBase("/llms-full.txt")} class="lucent-btn lucent-btn-secondary text-xs font-mono" style="height: 30px;">/llms-full.txt</a>
+          <a href={withBase("/r/registry.json")} class="lucent-btn lucent-btn-secondary text-xs font-mono" style="height: 30px;">/r/registry.json</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+        {LUCENT_PRESETS.map((p) => {
+          const code = encodeLucentLook(p.choices);
+          return (
+            <a
+              href={withBase(`/r/${p.id}.json`)}
+              class="lucent-nested p-3 space-y-1 hover:underline block"
+            >
+              <div class="font-semibold" data-en={p.label} data-zh={p.labelZh}>{p.labelZh}</div>
+              <div class="font-mono text-[11px] opacity-70">/r/{p.id}.json</div>
+              <div class="font-mono text-[10px] opacity-60">look: {code}</div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { copyText, getSnapshot } from "../lib/theme-runtime.ts";
+
+  document.querySelectorAll<HTMLButtonElement>("[data-skill-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const val = btn.dataset.skillCopy ?? "";
+      if (await copyText(val)) {
+        const prev = btn.textContent;
+        btn.textContent = getSnapshot().lang === "zh" ? "已复制 ✓" : "Copied ✓";
+        setTimeout(() => (btn.textContent = prev), 1400);
+      }
+    });
+  });
+</script>

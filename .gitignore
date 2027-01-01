@@ -6,6 +6,7 @@ apps/*/.nsh/
 node_modules/
 dist/
 out/
+.astro/
 
 # OS & editor artifacts
 .DS_Store

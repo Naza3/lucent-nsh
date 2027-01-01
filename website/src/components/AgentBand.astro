@@ -1,0 +1,102 @@
+---
+import { withBase } from "../lib/paths.ts";
+---
+
+<section class="mx-auto max-w-[1380px] px-4 sm:px-6 py-16 lg:py-20 border-b" style="border-color: var(--border);">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="lg:col-span-5 space-y-4">
+      <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);" data-en="Built for AI Coding Agents" data-zh="原生适配 AI Coding Agent">
+        原生适配 AI Coding Agent
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-en="Agent Skill, MCP Server, Style Registry & llms.txt." data-zh="Skill、MCP 服务、样式注册表与 llms.txt 一应俱全。">
+        Skill、MCP 服务、样式注册表与 llms.txt 一应俱全。
+      </h2>
+      <p class="text-sm leading-relaxed" style="color: var(--muted-foreground);" data-en="Give Claude Code, Cursor, Codex, or Antigravity direct access to every Lucent component API, Liquid Glass safety rules, and create_lucent_theme using your exact Theme Studio ?look= code." data-zh="让 Claude Code、Cursor、Codex 或 Antigravity 直接查询组件 API、遵循跨平台毛玻璃避坑规范，并用你在 Theme Studio 里生成的 ?look= 短码一键产出完整主题文件。">
+        让 Claude Code、Cursor、Codex 或 Antigravity 直接查询组件 API、遵循跨平台毛玻璃避坑规范，并用你在 Theme Studio 里生成的 ?look= 短码一键产出完整主题文件。
+      </p>
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <a href={withBase("/skill")} data-keep-look class="lucent-btn lucent-btn-primary text-xs" data-en="Full Agent & MCP Guide" data-zh="查看完整 Agent / MCP 指南">查看完整 Agent / MCP 指南</a>
+        <a href={withBase("/llms.txt")} class="lucent-btn lucent-btn-secondary text-xs font-mono">/llms.txt</a>
+        <a href={withBase("/r/registry.json")} class="lucent-btn lucent-btn-secondary text-xs font-mono">/r/registry.json</a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Skill Card -->
+      <div class="lucent-glass-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold" data-en="1. Install Agent Skill" data-zh="1. 一键安装 Agent Skill">1. 一键安装 Agent Skill</span>
+          <button
+            type="button"
+            data-copy-val="npx skills add Naza3/lucent-nsh"
+            class="rounded-md px-2 py-0.5 text-[11px] font-medium cursor-pointer"
+            style="background: var(--secondary); color: var(--foreground);"
+            data-en="Copy"
+            data-zh="复制"
+          >复制</button>
+        </div>
+        <pre class="rounded-lg p-3 text-xs font-mono overflow-x-auto m-0" style="background: var(--secondary); color: var(--foreground);">npx skills add Naza3/lucent-nsh</pre>
+        <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);" data-en="Teaches agents the 6-tier glass matrix, nested-blur guard, and nsh-ui composition." data-zh="内置 6 档跨平台材质矩阵、防嵌套双重模糊规则与 nsh-ui 融合范式。">
+          内置 6 档跨平台材质矩阵、防嵌套双重模糊规则与 nsh-ui 融合范式。
+        </p>
+      </div>
+
+      <!-- MCP Card -->
+      <div class="lucent-glass-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold" data-en="2. Zero-Dependency MCP" data-zh="2. 零依赖本地 MCP 服务">2. 零依赖本地 MCP 服务</span>
+          <button
+            type="button"
+            id="agent-copy-mcp-call"
+            class="rounded-md px-2 py-0.5 text-[11px] font-medium cursor-pointer"
+            style="background: var(--secondary); color: var(--foreground);"
+            data-en="Copy Call"
+            data-zh="复制调用"
+          >复制调用</button>
+        </div>
+        <pre id="agent-mcp-snippet" class="rounded-lg p-3 text-xs font-mono overflow-x-auto m-0" style="background: var(--secondary); color: var(--foreground);">create_lucent_theme look: "l86MFOaIJU"</pre>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-mono" style="color: var(--muted-foreground);">
+          <span class="px-2 py-0.5 rounded" style="background: var(--secondary);">list_components</span>
+          <span class="px-2 py-0.5 rounded" style="background: var(--secondary);">get_component</span>
+          <span class="px-2 py-0.5 rounded" style="background: var(--secondary);">create_lucent_theme</span>
+          <span class="px-2 py-0.5 rounded" style="background: var(--secondary);">check_usage</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { copyText, getSnapshot, subscribeLucent } from "../lib/theme-runtime.ts";
+
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-val]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = btn.dataset.copyVal ?? "";
+      if (await copyText(text)) {
+        const prev = btn.textContent;
+        btn.textContent = getSnapshot().lang === "zh" ? "已复制 ✓" : "Copied ✓";
+        setTimeout(() => (btn.textContent = prev), 1400);
+      }
+    });
+  });
+
+  const mcpPre = document.getElementById("agent-mcp-snippet");
+  const mcpBtn = document.getElementById("agent-copy-mcp-call");
+  let currentMcpCall = 'create_lucent_theme look: "l86MFOaIJU"';
+
+  mcpBtn?.addEventListener("click", async () => {
+    if (await copyText(currentMcpCall)) {
+      const prev = mcpBtn.textContent;
+      mcpBtn.textContent = getSnapshot().lang === "zh" ? "已复制 ✓" : "Copied ✓";
+      setTimeout(() => (mcpBtn.textContent = prev), 1400);
+    }
+  });
+
+  function syncAgent(snap: ReturnType<typeof getSnapshot>) {
+    currentMcpCall = `create_lucent_theme look: "${snap.look}"`;
+    if (mcpPre) mcpPre.textContent = currentMcpCall;
+  }
+
+  subscribeLucent(syncAgent);
+  syncAgent(getSnapshot());
+</script>

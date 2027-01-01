@@ -39,6 +39,7 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
 
   const isSpotlightEnabled = () =>
     !local.disableSpotlight &&
+    lucent.effectsConfig().spotlight.enabled &&
     platform.desktop &&
     !lucent.isReducedMotion() &&
     lucent.surfaceStyle() !== "contrast";
@@ -59,10 +60,12 @@ export function SpotlightCard(props: SpotlightCardProps): JSX.Element {
     const pt = pointer();
     if (!pt || !isSpotlightEnabled()) return undefined;
     const mode = lucent.mode();
+    const fx = lucent.effectsConfig().spotlight;
     const accent = deriveHueAccent(local.spotlightHue ?? lucent.seedHue(), mode);
     const rgb = hexToRgb(accent.bright);
-    const alpha = clamp(local.spotlightOpacity ?? (mode === "dark" ? 0.24 : 0.2), 0.05, 0.6);
-    const r = Math.max(80, local.spotlightRadius ?? 220);
+    const defaultAlpha = fx.intensity > 0 ? fx.intensity : mode === "dark" ? 0.24 : 0.2;
+    const alpha = clamp(local.spotlightOpacity ?? defaultAlpha, 0.05, 0.6);
+    const r = Math.max(80, local.spotlightRadius ?? fx.radius ?? 220);
     return `radial-gradient(circle ${r}px at ${Math.round(pt.x)}px ${Math.round(pt.y)}px, ${rgbToCss(rgb, alpha)} 0%, ${rgbToCss(rgb, alpha * 0.35)} 40%, transparent 74%)`;
   };
 

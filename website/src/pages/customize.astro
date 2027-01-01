@@ -1,0 +1,963 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  ACCENT_PRESETS,
+  BASE_TONE_OPTIONS,
+  CHART_SCHEME_OPTIONS,
+  DENSITY_OPTIONS,
+  EFFECTS_PACK_OPTIONS,
+  GLASS_DENSITY_OPTIONS,
+  ICON_LIBRARY_OPTIONS,
+  LIQUID_VARIANT_OPTIONS,
+  LUCENT_FONTS,
+  LUCENT_PRESETS,
+  MENU_ACCENT_OPTIONS,
+  MENU_SURFACE_OPTIONS,
+  NESTED_POLICY_OPTIONS,
+  PRESET_STYLES,
+  RADIUS_OPTIONS,
+  SURFACE_OPTIONS,
+} from "../../../packages/theme/index.ts";
+
+const wallpaperOptions = [
+  { id: "aurora", en: "Aurora", zh: "极光" },
+  { id: "obsidian", en: "Obsidian", zh: "暗夜" },
+  { id: "sunrise", en: "Sunrise", zh: "晨曦" },
+  { id: "ocean", en: "Ocean", zh: "深海" },
+  { id: "high-detail", en: "Stress", zh: "高频纹理压测" },
+  { id: "solid", en: "Solid", zh: "纯色" },
+] as const;
+---
+
+<BaseLayout
+  title="Theme & Frosted-Glass Studio — Lucent NSH"
+  description="Customize every color, font, radius, frosted-glass blur, Liquid Glass variant, specular rim, and visual effect — export one unified theme.json for nsh-ui + Lucent NSH."
+  activeNav="customize"
+  hideFooter={true}
+>
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 py-5">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+      <!-- ==================== LEFT 372px CONTROL RAIL ==================== -->
+      <aside
+        class="w-full lg:w-[372px] shrink-0 lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto rounded-2xl border p-4 space-y-5"
+        style="border-color: var(--border); background: var(--lucent-solid-surface);"
+      >
+        <!-- Header + Actions (Shuffle / Share / Reset) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-semibold tracking-tight" data-en="Theme & Glass Studio" data-zh="主题与毛玻璃工作室">
+                主题与毛玻璃工作室
+              </h1>
+              <p class="text-[11px]" style="color: var(--muted-foreground);" data-en="Lock any axis, then shuffle or fine-tune." data-zh="可锁定任意维度后随机混搭或精细调节。">
+                可锁定任意维度后随机混搭或精细调节。
+              </p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                id="studio-shuffle"
+                type="button"
+                class="rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+                style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+                title="Randomize unlocked axes"
+                data-en="Shuffle"
+                data-zh="随机"
+              >随机</button>
+              <button
+                id="studio-share"
+                type="button"
+                class="rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+                style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+                data-en="Share"
+                data-zh="分享"
+              >分享</button>
+              <button
+                id="studio-reset"
+                type="button"
+                class="rounded-lg border px-2 py-1.5 text-xs cursor-pointer opacity-80 hover:opacity-100"
+                style="border-color: var(--border); color: var(--muted-foreground);"
+                title="Reset to defaults"
+                data-en="Reset"
+                data-zh="重置"
+              >重置</button>
+            </div>
+          </div>
+
+          <!-- Look Short Code Bar -->
+          <div class="flex items-center gap-1.5">
+            <input
+              id="studio-look-input"
+              type="text"
+              class="lucent-input flex-1 font-mono text-xs"
+              style="height: 30px;"
+              value="l86MFOaIJU"
+              aria-label="Theme Studio Look Code"
+            />
+            <button
+              id="studio-apply-look"
+              type="button"
+              class="rounded-lg border px-2.5 text-xs font-medium cursor-pointer"
+              style="height: 30px; border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+              data-en="Load"
+              data-zh="载入"
+            >载入</button>
+          </div>
+        </div>
+
+        <!-- Curated Presets Strip -->
+        <div class="space-y-2 border-t pt-4" style="border-color: var(--border);">
+          <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--muted-foreground);" data-en="Curated Glass Presets" data-zh="精选毛玻璃预设">
+            精选毛玻璃预设
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            {LUCENT_PRESETS.map((p) => (
+              <button
+                type="button"
+                data-studio-preset={p.id}
+                class="rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer truncate"
+                style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+                data-en={p.label}
+                data-zh={p.labelZh}
+              >
+                {p.labelZh}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- SECTION A: Frosted Glass & Visual Effects (Lucent Exclusive!) -->
+        <div class="space-y-3.5 border-t pt-4" style="border-color: var(--border);">
+          <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--primary);" data-en="Frosted Glass & Visual Effects" data-zh="毛玻璃材质与视觉特效">
+            毛玻璃材质与视觉特效
+          </div>
+
+          <!-- Surface Tier -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-surface" class="font-medium" data-en="Surface Material" data-zh="表面材质模式">表面材质模式</label>
+              <button type="button" data-lock-axis="surface" class="text-[11px] opacity-60 hover:opacity-100 cursor-pointer" title="Lock axis">🔓</button>
+            </div>
+            <select id="ctl-surface" class="lucent-input w-full text-xs" style="height: 32px;">
+              {SURFACE_OPTIONS.map((o) => <option value={o.id}>{o.label} / {o.labelZh}</option>)}
+            </select>
+          </div>
+
+          <!-- Glass Density -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-glass-density" class="font-medium" data-en="Glass Opacity Density" data-zh="毛玻璃透光浓度">毛玻璃透光浓度</label>
+              <button type="button" data-lock-axis="glassDensity" class="text-[11px] opacity-60 hover:opacity-100 cursor-pointer" title="Lock axis">🔓</button>
+            </div>
+            <select id="ctl-glass-density" class="lucent-input w-full text-xs" style="height: 32px;">
+              {GLASS_DENSITY_OPTIONS.map((o) => <option value={o.id}>{o.label} / {o.labelZh}</option>)}
+            </select>
+          </div>
+
+          <!-- Blur Px Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium" data-en="Backdrop Blur (blurPx)" data-zh="背景模糊半径 (blurPx)">背景模糊半径 (blurPx)</span>
+              <div class="flex items-center gap-2">
+                <span id="read-blur" class="font-mono text-[11px]" style="color: var(--muted-foreground);">36px</span>
+                <button type="button" data-lock-axis="blurPx" class="text-[11px] opacity-60 hover:opacity-100 cursor-pointer">🔓</button>
+              </div>
+            </div>
+            <input id="ctl-blur" type="range" min="0" max="64" step="2" value="36" class="lucent-range" aria-label="Backdrop Blur" />
+          </div>
+
+          <!-- Backdrop Saturation Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium" data-en="Backdrop Saturation" data-zh="玻璃色彩饱和度 (saturate)">玻璃色彩饱和度 (saturate)</span>
+              <div class="flex items-center gap-2">
+                <span id="read-saturate" class="font-mono text-[11px]" style="color: var(--muted-foreground);">1.6x</span>
+                <button type="button" data-lock-axis="saturate" class="text-[11px] opacity-60 hover:opacity-100 cursor-pointer">🔓</button>
+              </div>
+            </div>
+            <input id="ctl-saturate" type="range" min="1.0" max="2.2" step="0.1" value="1.6" class="lucent-range" aria-label="Backdrop Saturation" />
+          </div>
+
+          <!-- Liquid Glass Variant + Specular Rim -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-liquid" class="font-medium" data-en="Liquid Glass" data-zh="Liquid 变体">Liquid 变体</label>
+                <button type="button" data-lock-axis="liquidVariant" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-liquid" class="lucent-input w-full text-xs" style="height: 32px;">
+                {LIQUID_VARIANT_OPTIONS.map((o) => <option value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-nested" class="font-medium" data-en="Nested Blur" data-zh="嵌套策略">嵌套策略</label>
+                <button type="button" data-lock-axis="nestedPolicy" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-nested" class="lucent-input w-full text-xs" style="height: 32px;">
+                {NESTED_POLICY_OPTIONS.map((o) => <option value={o.id}>{o.id === "auto-downgrade" ? "Auto Guard" : "Allow"}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <!-- Specular 1px Rim Checkbox -->
+          <label class="flex items-center justify-between rounded-lg border px-3 py-2 text-xs cursor-pointer" style="border-color: var(--border); background: var(--secondary);">
+            <span class="font-medium" data-en="1px Specular Top Rim Highlight" data-zh="开启顶部 1px 玻璃高光棱线">开启顶部 1px 玻璃高光棱线</span>
+            <input id="ctl-rim" type="checkbox" checked class="accent-[var(--primary)] h-4 w-4 cursor-pointer" />
+          </label>
+
+          <!-- Visual Effects Pack -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-effects" class="font-medium" data-en="Effects Pack" data-zh="视觉特效组合">视觉特效组合</label>
+              <button type="button" data-lock-axis="effectsPack" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+            </div>
+            <select id="ctl-effects" class="lucent-input w-full text-xs" style="height: 32px;">
+              {EFFECTS_PACK_OPTIONS.map((o) => <option value={o.id}>{o.label} / {o.labelZh}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <!-- SECTION B: Core nsh-ui Parity Theme Axes -->
+        <div class="space-y-3.5 border-t pt-4" style="border-color: var(--border);">
+          <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--muted-foreground);" data-en="Theme, Color & Typography (nsh-ui)" data-zh="基础风格、色系与排版 (nsh-ui)">
+            基础风格、色系与排版 (nsh-ui)
+          </div>
+
+          <!-- Style Preset -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-preset" class="font-medium" data-en="Style Architecture" data-zh="设计风格">设计风格</label>
+              <button type="button" data-lock-axis="preset" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+            </div>
+            <select id="ctl-preset" class="lucent-input w-full text-xs" style="height: 32px;">
+              {PRESET_STYLES.map((o) => <option value={o.id}>{o.label} — {o.labelZh}</option>)}
+            </select>
+          </div>
+
+          <!-- Base Neutral Tone -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-base" class="font-medium" data-en="Base Neutral" data-zh="中性灰基底">中性灰基底</label>
+              <button type="button" data-lock-axis="baseTone" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+            </div>
+            <select id="ctl-base" class="lucent-input w-full text-xs" style="height: 32px;">
+              {BASE_TONE_OPTIONS.map((o) => <option value={o.id}>{o.label} / {o.labelZh}</option>)}
+            </select>
+          </div>
+
+          <!-- Accent Preset + 360° Continuous Hue Slider -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-accent" class="font-medium" data-en="Accent & 360° Hue" data-zh="强调色与 360° 色轮">强调色与 360° 色轮</label>
+              <div class="flex items-center gap-2">
+                <span id="read-hue" class="font-mono text-[11px]" style="color: var(--muted-foreground);">250°</span>
+                <button type="button" data-lock-axis="hue" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+            </div>
+            <select id="ctl-accent" class="lucent-input w-full text-xs" style="height: 32px;">
+              {ACCENT_PRESETS.map((o) => <option value={o.id}>{o.label} / {o.labelZh}</option>)}
+            </select>
+            <input id="ctl-hue" type="range" min="0" max="359" value="250" class="lucent-hue-range" aria-label="360 degree Hue Wheel" />
+          </div>
+
+          <!-- Chart Colors -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-chart" class="font-medium" data-en="Chart Ramp" data-zh="图表配色方案">图表配色方案</label>
+              <button type="button" data-lock-axis="chart" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+            </div>
+            <select id="ctl-chart" class="lucent-input w-full text-xs" style="height: 32px;">
+              {CHART_SCHEME_OPTIONS.map((o) => <option value={o.id}>{o.label} / {o.labelZh}</option>)}
+            </select>
+          </div>
+
+          <!-- Body & Heading Fonts -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-font" class="font-medium" data-en="Body Font" data-zh="正文字体">正文字体</label>
+                <button type="button" data-lock-axis="bodyFont" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-font" class="lucent-input w-full text-xs" style="height: 32px;">
+                {LUCENT_FONTS.map((o) => <option value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-heading" class="font-medium" data-en="Heading" data-zh="标题字体">标题字体</label>
+                <button type="button" data-lock-axis="headingFont" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-heading" class="lucent-input w-full text-xs" style="height: 32px;">
+                <option value="match">Match Body</option>
+                {LUCENT_FONTS.map((o) => <option value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <!-- Icon Library + Radius -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-icon" class="font-medium" data-en="Icons" data-zh="图标库">图标库</label>
+                <button type="button" data-lock-axis="iconLibrary" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-icon" class="lucent-input w-full text-xs" style="height: 32px;">
+                {ICON_LIBRARY_OPTIONS.map((o) => <option value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-radius" class="font-medium" data-en="Radius" data-zh="圆角">圆角</label>
+                <button type="button" data-lock-axis="radius" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-radius" class="lucent-input w-full text-xs" style="height: 32px;">
+                {RADIUS_OPTIONS.map((o) => <option value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <!-- Menu Surface + Menu Accent -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-menu" class="font-medium" data-en="Menu" data-zh="菜单表面">菜单表面</label>
+                <button type="button" data-lock-axis="menuSurface" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-menu" class="lucent-input w-full text-xs" style="height: 32px;">
+                {MENU_SURFACE_OPTIONS.map((o) => <option value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="ctl-menu-accent" class="font-medium" data-en="Menu Accent" data-zh="菜单高亮">菜单高亮</label>
+                <button type="button" data-lock-axis="menuAccent" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+              </div>
+              <select id="ctl-menu-accent" class="lucent-input w-full text-xs" style="height: 32px;">
+                {MENU_ACCENT_OPTIONS.map((o) => <option value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <!-- Density -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="ctl-density" class="font-medium" data-en="Control Density" data-zh="控件密度">控件密度</label>
+              <button type="button" data-lock-axis="density" class="text-[11px] opacity-60 cursor-pointer">🔓</button>
+            </div>
+            <select id="ctl-density" class="lucent-input w-full text-xs" style="height: 32px;">
+              {DENSITY_OPTIONS.map((o) => <option value={o.id}>{o.label} / {o.labelZh}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <!-- SECTION C: Fine-Tune Accordion -->
+        <details class="border-t pt-3.5" style="border-color: var(--border);">
+          <summary class="text-xs font-semibold cursor-pointer select-none flex items-center justify-between">
+            <span data-en="Fine-tune Tokens & FX Physics" data-zh="高级微调（字号 / 高度 / 高光 / 速度）">高级微调（字号 / 高度 / 高光 / 速度）</span>
+            <span class="font-mono text-[11px] opacity-60">+</span>
+          </summary>
+          <div class="mt-3.5 space-y-3">
+            <div class="space-y-1">
+              <label for="ft-name" class="text-xs font-medium" data-en="Theme Name" data-zh="导出主题名称">导出主题名称</label>
+              <input id="ft-name" type="text" class="lucent-input w-full text-xs" style="height: 30px;" placeholder="My Glass Theme" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span data-en="Control Height" data-zh="控件高度">控件高度</span>
+                <span id="ft-height-val" class="font-mono opacity-70">32px</span>
+              </div>
+              <input id="ft-height" type="range" min="26" max="42" step="2" value="32" class="lucent-range" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span data-en="Control Text Size" data-zh="控件字号">控件字号</span>
+                <span id="ft-text-val" class="font-mono opacity-70">14px</span>
+              </div>
+              <input id="ft-text" type="range" min="12" max="16" step="1" value="14" class="lucent-range" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span data-en="Specular Rim Intensity" data-zh="1px 高光棱线强度">1px 高光棱线强度</span>
+                <span id="ft-rim-val" class="font-mono opacity-70">1.0x</span>
+              </div>
+              <input id="ft-rim" type="range" min="0" max="1.5" step="0.1" value="1.0" class="lucent-range" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span data-en="BorderBeam Orbit Period" data-zh="流光边框旋转周期">流光边框旋转周期</span>
+                <span id="ft-beam-val" class="font-mono opacity-70">4600ms</span>
+              </div>
+              <input id="ft-beam" type="range" min="1800" max="9000" step="200" value="4600" class="lucent-range" />
+            </div>
+          </div>
+        </details>
+      </aside>
+
+      <!-- ==================== RIGHT LIVE COMPOSITE PREVIEW + EXPORT ==================== -->
+      <div class="flex-1 min-w-0 space-y-5">
+        <!-- Toolbar: Wallpaper Legibility Switcher + Viewport Switch + Live WCAG Meter -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+          style="border-color: var(--border); background: var(--lucent-solid-surface);"
+        >
+          <!-- Wallpaper Legibility Switcher -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-mono mr-1" style="color: var(--muted-foreground);" data-en="Wallpaper:" data-zh="壁纸压测：">壁纸压测：</span>
+            {wallpaperOptions.map((w) => (
+              <button
+                type="button"
+                data-studio-wall={w.id}
+                class="rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors"
+                style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+                data-en={w.en}
+                data-zh={w.zh}
+              >
+                {w.zh}
+              </button>
+            ))}
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Live WCAG Badge -->
+            <div
+              id="studio-wcag-pill"
+              class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-mono font-medium"
+              style="border-color: var(--border); background: var(--secondary);"
+            >
+              <span class="h-2 w-2 rounded-full" style="background: var(--success);"></span>
+              <span id="studio-wcag-text">WCAG AA · 6.8:1</span>
+            </div>
+
+            <!-- Desktop / Mobile Preview Viewport Toggle -->
+            <div class="inline-flex rounded-lg p-0.5 border text-[11px] font-medium" style="border-color: var(--border); background: var(--secondary);">
+              <button type="button" data-vp="desktop" class="rounded-md px-2.5 py-1 cursor-pointer" data-en="Desktop" data-zh="桌面">桌面</button>
+              <button type="button" data-vp="mobile" class="rounded-md px-2.5 py-1 cursor-pointer" data-en="Mobile" data-zh="移动">移动</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE GLASS COMPOSITE CANVAS -->
+        <div
+          id="studio-canvas-outer"
+          class="lucent-stage rounded-3xl border p-5 sm:p-7 transition-all duration-300"
+          data-lucent-stage
+          data-wallpaper="aurora"
+          style="border-color: var(--lucent-rim-border);"
+        >
+          <div id="studio-viewport" class="mx-auto w-full space-y-5 transition-all duration-300">
+            <!-- Top IslandBar inside Studio -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="lucent-glass-island px-3.5 py-1.5 flex items-center gap-2 text-xs font-medium">
+                <span class="h-2 w-2 rounded-full" style="background: var(--primary);"></span>
+                <span id="studio-preview-title">Lucent Aurora</span>
+              </div>
+              <div class="lucent-glass-island px-3.5 py-1.5 text-xs font-mono" id="studio-material-tag">
+                glass · blur 36px · sat 1.6x · regular
+              </div>
+            </div>
+
+            <!-- Primary Composite Grid -->
+            <div id="studio-preview-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+              <!-- Panel 1: Main Frosted Control Center + nsh-ui Controls -->
+              <div class="xl:col-span-7 lucent-glass p-5 space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 class="text-base font-semibold" data-en="Workspace & Controls" data-zh="毛玻璃工作台与 nsh-ui 控件">毛玻璃工作台与 nsh-ui 控件</h2>
+                    <p class="text-xs mt-0.5" style="color: var(--muted-foreground);" data-en="Buttons, inputs, tabs, and nested cards all read your live tokens." data-zh="按钮、输入框、选项卡与嵌套卡片实时读取左侧主题配置。">
+                      按钮、输入框、选项卡与嵌套卡片实时读取左侧主题配置。
+                    </p>
+                  </div>
+                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-mono" style="background: var(--accent); color: var(--foreground);">
+                    nsh-ui 0.3
+                  </span>
+                </div>
+
+                <!-- Nested card illustrating auto-downgrade vs allow-nested -->
+                <div id="studio-nested-demo" class="lucent-nested p-3.5 space-y-3">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-medium" data-en="Nested Layer inside GlassSurface" data-zh="GlassSurface 内部嵌套层">GlassSurface 内部嵌套层</span>
+                    <span id="studio-nested-label" class="font-mono text-[10px] opacity-70">tier: nested (no double blur)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" class="lucent-btn lucent-btn-primary">Primary</button>
+                    <button type="button" class="lucent-btn lucent-btn-secondary">Secondary</button>
+                    <button type="button" class="lucent-btn lucent-btn-ghost">Ghost</button>
+                    <button type="button" class="lucent-btn lucent-btn-destructive">Delete</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input class="lucent-input w-full" value="Command search..." aria-label="Sample input" />
+                    <div class="flex items-center gap-1 rounded-full p-1 border text-xs" style="border-color: var(--border); background: var(--secondary);">
+                      <span class="flex-1 text-center rounded-full py-1 font-medium" style="background: var(--lucent-raised); color: var(--foreground);">Overview</span>
+                      <span class="flex-1 text-center py-1 opacity-70">Tokens</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5-Bar Chart Ramp using --chart-1..5 -->
+                <div class="lucent-nested p-3.5 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-medium" data-en="Chart Palette (--chart-1..5)" data-zh="图表色阶 (--chart-1..5)">图表色阶 (--chart-1..5)</span>
+                    <span class="font-mono text-[10px] opacity-70">60fps · GPU</span>
+                  </div>
+                  <div class="grid grid-cols-5 gap-2 items-end h-14 pt-2">
+                    <div class="rounded-t-md h-full" style="background: var(--chart-1);"></div>
+                    <div class="rounded-t-md h-4/5" style="background: var(--chart-2);"></div>
+                    <div class="rounded-t-md h-3/5" style="background: var(--chart-3);"></div>
+                    <div class="rounded-t-md h-11/12" style="background: var(--chart-4);"></div>
+                    <div class="rounded-t-md h-2/3" style="background: var(--chart-5);"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 2: Menu Surface + Spotlight + BorderBeam + LucentThemeScope -->
+              <div class="xl:col-span-5 space-y-4">
+                <!-- Live Menu Preview (Shows Menu Surface + Menu Accent + menu-backdrop-blur!) -->
+                <div class="lucent-menu p-2 space-y-0.5 text-xs">
+                  <div class="px-2.5 py-1 text-[10px] font-mono uppercase opacity-60">Menu · backdrop-blur</div>
+                  <div class="rounded-lg px-2.5 py-1.5 flex items-center justify-between font-medium" style="background: var(--menu-item-focus); color: var(--menu-item-focus-foreground);">
+                    <span data-en="Export Unified theme.json" data-zh="导出统一 theme.json">导出统一 theme.json</span>
+                    <span class="font-mono text-[10px] opacity-80">⌘E</span>
+                  </div>
+                  <div class="rounded-lg px-2.5 py-1.5 flex items-center justify-between opacity-85">
+                    <span data-en="Copy Base62 Look Code" data-zh="复制 Base62 主题短码">复制 Base62 主题短码</span>
+                    <span class="font-mono text-[10px] opacity-60">⌘L</span>
+                  </div>
+                  <div class="rounded-lg px-2.5 py-1.5 flex items-center justify-between opacity-85">
+                    <span data-en="Toggle Liquid Variant" data-zh="切换 Liquid 变体">切换 Liquid 变体</span>
+                    <span class="font-mono text-[10px] opacity-60">⌘G</span>
+                  </div>
+                </div>
+
+                <!-- SpotlightCard + BorderBeam -->
+                <div class="lucent-glass-card lucent-spotlight p-4 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold">SpotlightCard</span>
+                    <span class="text-[10px] font-mono opacity-65">pointer glare</span>
+                  </div>
+                  <p class="text-[11px]" style="color: var(--muted-foreground);" data-en="Tracks cursor glare using your theme's primary hue." data-zh="实时读取当前主题主色相与光斑强度。">
+                    实时读取当前主题主色相与光斑强度。
+                  </p>
+                </div>
+
+                <div class="lucent-beam-shell">
+                  <div class="lucent-beam-inner p-3.5 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-semibold">BorderBeam</div>
+                      <div class="text-[11px]" style="color: var(--muted-foreground);">Synced to lucent.effects</div>
+                    </div>
+                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-mono font-semibold" style="background: var(--primary); color: var(--primary-foreground);">LIVE</span>
+                  </div>
+                </div>
+
+                <!-- Isolated LucentThemeScope Demo (Parallels ui.nsh.dev's ThemeScope preview!) -->
+                <div
+                  class="rounded-2xl p-4 space-y-2 border"
+                  style="background: linear-gradient(160deg, rgba(28, 22, 14, 0.84), rgba(18, 14, 10, 0.90)); color: #f8f5ef; border-color: rgba(251, 191, 36, 0.35); backdrop-filter: blur(28px) saturate(1.4);"
+                >
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-semibold">LucentThemeScope (hue 34°)</span>
+                    <span class="font-mono opacity-75">Isolated</span>
+                  </div>
+                  <p class="text-[11px] opacity-75" data-en="Independent subtree theme unaffected by outer look changes." data-zh="局部主题隔离域，不受外层全局主题切换影响。">
+                    局部主题隔离域，不受外层全局主题切换影响。
+                  </p>
+                  <span class="inline-flex rounded-full px-3 py-1 text-[11px] font-semibold" style="background: #f59e0b; color: #101014;">
+                    Scoped Amber Action
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live WCAG Contrast Breakdown Strip -->
+            <div class="lucent-glass-card p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-semibold" data-en="Live WCAG Contrast & Glass Legibility Audit (Dark & Light)" data-zh="实时 WCAG 对比度与毛玻璃叠加可读性审计（明暗双模式）">
+                  实时 WCAG 对比度与毛玻璃叠加可读性审计（明暗双模式）
+                </span>
+                <span class="text-[10px] font-mono opacity-70">compositeOver()</span>
+              </div>
+              <div id="studio-contrast-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 5-MODE EXPORT PANEL ==================== -->
+        <div class="rounded-2xl border overflow-hidden" style="border-color: var(--border); background: var(--lucent-solid-surface);">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b" style="border-color: var(--border);">
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-exp-tab="unified" class="rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer" data-en="Unified theme.json" data-zh="完整 theme.json（含毛玻璃）">完整 theme.json（含毛玻璃）</button>
+              <button type="button" data-exp-tab="pure" class="rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer" data-en="Pure nsh-ui" data-zh="纯 nsh-ui cssVars">纯 nsh-ui cssVars</button>
+              <button type="button" data-exp-tab="jsx" class="rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer">LucentProvider JSX</button>
+              <button type="button" data-exp-tab="mcp" class="rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer">Agent MCP</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="exp-download-btn"
+                type="button"
+                class="rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer"
+                style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+                data-en="Download .json"
+                data-zh="下载 theme.json"
+              >下载 theme.json</button>
+              <button
+                id="exp-copy-btn"
+                type="button"
+                class="lucent-btn lucent-btn-primary text-xs px-3.5"
+                style="height: 30px;"
+                data-en="Copy Output"
+                data-zh="复制内容"
+              >复制内容</button>
+            </div>
+          </div>
+          <pre id="studio-export-pre" class="m-0 p-4 text-[12px] leading-5 font-mono overflow-auto max-h-[340px]" style="color: var(--foreground);"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    applyLookCode,
+    applyPreset,
+    copyText,
+    getSnapshot,
+    resetActiveChoices,
+    setWallpaperPreset,
+    shuffleActiveChoices,
+    subscribeLucent,
+    toPureNshUiTheme,
+    updateChoices,
+    updateFineTune,
+    type WallpaperPresetId,
+  } from "../lib/theme-runtime.ts";
+  import type { LockableStudioAxis } from "../../../packages/theme/index.ts";
+
+  const lockedAxes = new Set<LockableStudioAxis>();
+  let exportTab: "unified" | "pure" | "jsx" | "mcp" = "unified";
+  let viewportMode: "desktop" | "mobile" = "desktop";
+
+  // Helper to wire selects cleanly
+  function bindSelect<K extends keyof ReturnType<typeof getSnapshot>["choices"]>(id: string, key: K) {
+    const el = document.getElementById(id) as HTMLSelectElement | null;
+    el?.addEventListener("change", () => {
+      updateChoices({ [key]: el.value } as Record<string, unknown>, { syncUrl: true });
+    });
+    return el;
+  }
+
+  const ctlSurface = bindSelect("ctl-surface", "surface");
+  const ctlGlassDensity = bindSelect("ctl-glass-density", "glassDensity");
+  const ctlLiquid = bindSelect("ctl-liquid", "liquidVariant");
+  const ctlNested = bindSelect("ctl-nested", "nestedPolicy");
+  const ctlEffects = bindSelect("ctl-effects", "effectsPack");
+  const ctlPreset = bindSelect("ctl-preset", "preset");
+  const ctlBase = bindSelect("ctl-base", "baseTone");
+  const ctlAccent = bindSelect("ctl-accent", "accentPreset");
+  const ctlChart = bindSelect("ctl-chart", "chart");
+  const ctlFont = bindSelect("ctl-font", "bodyFont");
+  const ctlHeading = bindSelect("ctl-heading", "headingFont");
+  const ctlIcon = bindSelect("ctl-icon", "iconLibrary");
+  const ctlRadius = bindSelect("ctl-radius", "radius");
+  const ctlMenu = bindSelect("ctl-menu", "menuSurface");
+  const ctlMenuAccent = bindSelect("ctl-menu-accent", "menuAccent");
+  const ctlDensity = bindSelect("ctl-density", "density");
+
+  const ctlBlur = document.getElementById("ctl-blur") as HTMLInputElement | null;
+  const ctlSat = document.getElementById("ctl-saturate") as HTMLInputElement | null;
+  const ctlRim = document.getElementById("ctl-rim") as HTMLInputElement | null;
+  const ctlHue = document.getElementById("ctl-hue") as HTMLInputElement | null;
+  const lookInput = document.getElementById("studio-look-input") as HTMLInputElement | null;
+
+  ctlBlur?.addEventListener("input", () => {
+    const blurPx = Number(ctlBlur.value);
+    updateChoices({ blurPx, surface: blurPx === 0 ? "solid" : "glass" }, { syncUrl: true });
+  });
+  ctlSat?.addEventListener("input", () => {
+    updateChoices({ saturate: Number(ctlSat.value) }, { syncUrl: true });
+  });
+  ctlRim?.addEventListener("change", () => {
+    updateChoices({ specularRim: ctlRim.checked }, { syncUrl: true });
+  });
+  ctlHue?.addEventListener("input", () => {
+    updateChoices({ accentPreset: "hue", hue: Number(ctlHue.value) }, { syncUrl: true });
+  });
+
+  // Fine-tune bindings
+  const ftName = document.getElementById("ft-name") as HTMLInputElement | null;
+  const ftHeight = document.getElementById("ft-height") as HTMLInputElement | null;
+  const ftText = document.getElementById("ft-text") as HTMLInputElement | null;
+  const ftRim = document.getElementById("ft-rim") as HTMLInputElement | null;
+  const ftBeam = document.getElementById("ft-beam") as HTMLInputElement | null;
+
+  ftName?.addEventListener("input", () => updateFineTune({ name: ftName.value || undefined }));
+  ftHeight?.addEventListener("input", () => {
+    const v = Number(ftHeight.value);
+    const el = document.getElementById("ft-height-val");
+    if (el) el.textContent = `${v}px`;
+    updateFineTune({ controlHeightPx: v });
+  });
+  ftText?.addEventListener("input", () => {
+    const v = Number(ftText.value);
+    const el = document.getElementById("ft-text-val");
+    if (el) el.textContent = `${v}px`;
+    updateFineTune({ textControlPx: v });
+  });
+  ftRim?.addEventListener("input", () => {
+    const v = Number(ftRim.value);
+    const el = document.getElementById("ft-rim-val");
+    if (el) el.textContent = `${v.toFixed(1)}x`;
+    updateFineTune({ rimOpacity: v });
+  });
+  ftBeam?.addEventListener("input", () => {
+    const v = Number(ftBeam.value);
+    const el = document.getElementById("ft-beam-val");
+    if (el) el.textContent = `${v}ms`;
+    updateFineTune({ beamDurationMs: v });
+  });
+
+  // Presets
+  document.querySelectorAll<HTMLButtonElement>("[data-studio-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.studioPreset;
+      if (id) applyPreset(id, true);
+    });
+  });
+
+  // Axis Lock Pins
+  document.querySelectorAll<HTMLButtonElement>("[data-lock-axis]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const axis = btn.dataset.lockAxis as LockableStudioAxis;
+      if (lockedAxes.has(axis)) {
+        lockedAxes.delete(axis);
+        btn.textContent = "🔓";
+        btn.style.opacity = "0.6";
+      } else {
+        lockedAxes.add(axis);
+        btn.textContent = "🔒";
+        btn.style.opacity = "1";
+      }
+    });
+  });
+
+  // Shuffle / Share / Reset / Load Look
+  document.getElementById("studio-shuffle")?.addEventListener("click", () => {
+    shuffleActiveChoices([...lockedAxes]);
+  });
+  document.getElementById("studio-reset")?.addEventListener("click", () => {
+    resetActiveChoices();
+  });
+  document.getElementById("studio-apply-look")?.addEventListener("click", () => {
+    if (!lookInput) return;
+    const ok = applyLookCode(lookInput.value);
+    if (!ok) {
+      lookInput.style.borderColor = "var(--destructive)";
+      setTimeout(() => (lookInput.style.borderColor = ""), 1400);
+    }
+  });
+  document.getElementById("studio-share")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const url = new URL(window.location.href);
+    url.searchParams.set("look", getSnapshot().look);
+    if (await copyText(url.toString())) {
+      const prev = btn.textContent;
+      btn.textContent = getSnapshot().lang === "zh" ? "已复制链接 ✓" : "Link Copied ✓";
+      setTimeout(() => (btn.textContent = prev), 1600);
+    }
+  });
+
+  // Wallpaper & Viewport
+  document.querySelectorAll<HTMLButtonElement>("[data-studio-wall]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setWallpaperPreset(btn.dataset.studioWall as WallpaperPresetId);
+    });
+  });
+
+  function syncViewport() {
+    const vp = document.getElementById("studio-viewport");
+    const grid = document.getElementById("studio-preview-grid");
+    if (vp) {
+      vp.style.maxWidth = viewportMode === "mobile" ? "390px" : "100%";
+    }
+    if (grid) {
+      grid.classList.toggle("xl:grid-cols-12", viewportMode === "desktop");
+    }
+    document.querySelectorAll<HTMLButtonElement>("[data-vp]").forEach((btn) => {
+      const act = btn.dataset.vp === viewportMode;
+      btn.style.background = act ? "var(--primary)" : "transparent";
+      btn.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-vp]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      viewportMode = (btn.dataset.vp as "desktop" | "mobile") || "desktop";
+      syncViewport();
+    });
+  });
+
+  // Export generation
+  function buildExportText(snap: ReturnType<typeof getSnapshot>): string {
+    if (exportTab === "unified") {
+      return JSON.stringify(snap.theme, null, 2);
+    }
+    if (exportTab === "pure") {
+      return JSON.stringify(toPureNshUiTheme(snap.theme), null, 2);
+    }
+    if (exportTab === "jsx") {
+      return `import { LucentProvider, AuroraBackdrop, GlassSurface, useGlassStyle } from "./packages/index.ts";
+import { Button, Card } from "nsh-ui";
+
+// Option 1: Load directly via Base62 look short code (auto-syncs nsh-ui + glass + effects)
+export function App() {
+  return (
+    <LucentProvider look="${snap.look}" mode="${snap.appearance}">
+      <AuroraBackdrop class="flex-1 p-6">
+        <GlassSurface radius="panel" padding={24}>
+          <Button>Synced with Lucent & nsh-ui</Button>
+        </GlassSurface>
+      </AuroraBackdrop>
+    </LucentProvider>
+  );
+}`;
+    }
+    return `// Run via Lucent MCP server (mcp/server.mjs)
+create_lucent_theme {
+  "look": "${snap.look}",
+  "name": "${snap.theme.name}"
+}`;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-exp-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      exportTab = (btn.dataset.expTab as typeof exportTab) || "unified";
+      renderStudio(getSnapshot());
+    });
+  });
+
+  document.getElementById("exp-copy-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    if (await copyText(buildExportText(getSnapshot()))) {
+      const prev = btn.textContent;
+      btn.textContent = getSnapshot().lang === "zh" ? "已复制 ✓" : "Copied ✓";
+      setTimeout(() => (btn.textContent = prev), 1500);
+    }
+  });
+
+  document.getElementById("exp-download-btn")?.addEventListener("click", () => {
+    const snap = getSnapshot();
+    const content = JSON.stringify(
+      exportTab === "pure" ? toPureNshUiTheme(snap.theme) : snap.theme,
+      null,
+      2,
+    );
+    const blob = new Blob([content + "\n"], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `lucent-theme-${snap.look}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  function renderStudio(snap: ReturnType<typeof getSnapshot>) {
+    const c = snap.choices;
+    const mat = snap.theme.lucent.material;
+    if (ctlSurface) ctlSurface.value = c.surface;
+    if (ctlGlassDensity) ctlGlassDensity.value = c.glassDensity;
+    if (ctlLiquid) ctlLiquid.value = c.liquidVariant;
+    if (ctlNested) ctlNested.value = c.nestedPolicy;
+    if (ctlEffects) ctlEffects.value = c.effectsPack;
+    if (ctlPreset) ctlPreset.value = c.preset;
+    if (ctlBase) ctlBase.value = c.baseTone;
+    if (ctlAccent) ctlAccent.value = c.accentPreset;
+    if (ctlChart) ctlChart.value = c.chart;
+    if (ctlFont) ctlFont.value = c.bodyFont;
+    if (ctlHeading) ctlHeading.value = c.headingFont;
+    if (ctlIcon) ctlIcon.value = c.iconLibrary;
+    if (ctlRadius) ctlRadius.value = c.radius;
+    if (ctlMenu) ctlMenu.value = c.menuSurface;
+    if (ctlMenuAccent) ctlMenuAccent.value = c.menuAccent;
+    if (ctlDensity) ctlDensity.value = c.density;
+    if (ctlBlur) ctlBlur.value = String(c.blurPx);
+    if (ctlSat) ctlSat.value = String(c.saturate);
+    if (ctlRim) ctlRim.checked = c.specularRim;
+    if (ctlHue) ctlHue.value = String(snap.theme.lucent.seed.hue);
+    if (lookInput && document.activeElement !== lookInput) lookInput.value = snap.look;
+
+    const setText = (id: string, txt: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+    setText("read-blur", `${mat.blurPx}px`);
+    setText("read-saturate", `${mat.saturate}x`);
+    setText("read-hue", `${snap.theme.lucent.seed.hue}°`);
+    setText("studio-preview-title", snap.theme.name);
+    setText(
+      "studio-material-tag",
+      `${mat.surfaceStyle} · blur ${mat.blurPx}px · sat ${mat.saturate}x · ${mat.liquidVariant}`,
+    );
+
+    // Nested demo card reflects `nestedPolicy`
+    const nestedCard = document.getElementById("studio-nested-demo");
+    const nestedLbl = document.getElementById("studio-nested-label");
+    if (nestedCard && nestedLbl) {
+      if (mat.nestedPolicy === "allow" && mat.surfaceStyle === "glass") {
+        nestedCard.className = "lucent-glass-card p-3.5 space-y-3";
+        nestedLbl.textContent = "tier: within-blur (nested allowed)";
+      } else {
+        nestedCard.className = "lucent-nested p-3.5 space-y-3";
+        nestedLbl.textContent = "tier: nested (auto-downgraded)";
+      }
+    }
+
+    // Wallpaper pills
+    document.querySelectorAll<HTMLButtonElement>("[data-studio-wall]").forEach((btn) => {
+      const act = btn.dataset.studioWall === snap.wallpaper;
+      btn.style.background = act ? "var(--primary)" : "var(--secondary)";
+      btn.style.color = act ? "var(--primary-foreground)" : "var(--foreground)";
+      btn.style.borderColor = act ? "transparent" : "var(--border)";
+    });
+
+    // Export tabs
+    document.querySelectorAll<HTMLButtonElement>("[data-exp-tab]").forEach((btn) => {
+      const act = btn.dataset.expTab === exportTab;
+      btn.style.background = act ? "var(--primary)" : "transparent";
+      btn.style.color = act ? "var(--primary-foreground)" : "var(--muted-foreground)";
+    });
+
+    const expPre = document.getElementById("studio-export-pre");
+    if (expPre) expPre.textContent = buildExportText(snap);
+
+    // WCAG audit display
+    const wcagTxt = document.getElementById("studio-wcag-text");
+    if (wcagTxt) {
+      wcagTxt.textContent = snap.audit.passesAA
+        ? `WCAG AA ✓ · min ${snap.audit.minRatio}:1`
+        : `WCAG WARN · ${snap.audit.minRatio}:1`;
+    }
+
+    const contrastGrid = document.getElementById("studio-contrast-grid");
+    if (contrastGrid) {
+      const items = snap.resolvedMode === "dark" ? snap.audit.dark : snap.audit.light;
+      contrastGrid.innerHTML = items
+        .map(
+          (item) => `
+        <div class="lucent-nested p-2.5 flex flex-col gap-1">
+          <div class="text-[10px] opacity-70 truncate">${item.label}</div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold">${item.ratio}:1</span>
+            <span class="rounded px-1.5 py-0.5 text-[10px]" style="background:${
+              item.level === "Fail" ? "var(--destructive)" : "var(--accent)"
+            };color:${item.level === "Fail" ? "var(--destructive-foreground)" : "var(--foreground)"}">${item.level}</span>
+          </div>
+        </div>`,
+        )
+        .join("");
+    }
+  }
+
+  syncViewport();
+  subscribeLucent(renderStudio);
+  renderStudio(getSnapshot());
+</script>

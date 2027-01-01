@@ -1,0 +1,153 @@
+import { describe, expect, test } from "bun:test";
+import { buildGlassSurfaceSpecPure } from "../packages/glass/material-resolver.ts";
+import {
+  composeLucentTheme,
+  decodeLucentLook,
+  DEFAULT_STUDIO_CHOICES,
+  deriveLucentPalette,
+  encodeLucentLook,
+  evaluateThemeContrast,
+  LUCENT_PRESETS,
+  shuffleLucentLook,
+  themeFromLucentLook,
+  toPureNshUiTheme,
+  type LucentStudioChoices,
+} from "../packages/theme/index.ts";
+
+describe("Lucent Unified Theme & Frosted-Glass Studio Engine", () => {
+  test("BigInt Base62 look codec round-trips every curated preset and URL", () => {
+    for (const preset of LUCENT_PRESETS) {
+      const code = encodeLucentLook(preset.choices);
+      expect(code.startsWith("l")).toBe(true);
+      expect(code.length).toBeLessThanOrEqual(14);
+
+      const decoded = decodeLucentLook(code);
+      expect(decoded).not.toBeNull();
+      expect(decoded).toEqual(preset.choices);
+
+      const fromUrl = decodeLucentLook(`https://naza3.github.io/lucent-nsh/customize?look=${code}&mode=dark`);
+      expect(fromUrl).toEqual(preset.choices);
+    }
+  });
+
+  test("BigInt Base62 codec round-trips extreme boundary choices including 359° hue, 64px blur, 2.2 saturate", () => {
+    const extreme: LucentStudioChoices = {
+      preset: "contrast",
+      surface: "glass",
+      baseTone: "silver",
+      hue: 359,
+      accentPreset: "mono",
+      chart: "sunset",
+      headingFont: "mono",
+      bodyFont: "serif",
+      iconLibrary: "remix",
+      radius: "pill",
+      menuSurface: "inverted-glass",
+      menuAccent: "bold",
+      glassDensity: "dense",
+      blurPx: 64,
+      saturate: 2.2,
+      liquidVariant: "clear",
+      specularRim: false,
+      effectsPack: "none",
+      density: "compact",
+      nestedPolicy: "allow",
+    };
+
+    const code = encodeLucentLook(extreme);
+    const decoded = decodeLucentLook(code);
+    expect(decoded).toEqual(extreme);
+
+    const invalidCodes = ["", "b123", "l", "l!!!", "lZZZZZZZZZZZZZZZ"];
+    for (const bad of invalidCodes) {
+      expect(decodeLucentLook(bad)).toBeNull();
+    }
+  });
+
+  test("every curated preset passes WCAG AA contrast audit and emits valid unified + pure nsh-ui theme JSON", () => {
+    for (const preset of LUCENT_PRESETS) {
+      const theme = composeLucentTheme(preset.choices, { name: preset.label });
+      expect(theme.name).toBe(preset.label);
+      expect(theme.look).toBe(encodeLucentLook(preset.choices));
+      expect(theme.lucent.version).toBe(1);
+      expect(Object.keys(theme.cssVars.light).length).toBeGreaterThan(50);
+      expect(Object.keys(theme.cssVars.dark).length).toBeGreaterThan(50);
+
+      const pure = toPureNshUiTheme(theme);
+      expect("lucent" in pure).toBe(false);
+      expect(pure.cssVars).toEqual(theme.cssVars);
+
+      const audit = evaluateThemeContrast(theme);
+      expect(audit.passesAA).toBe(true);
+    }
+  });
+
+  test("shuffleLucentLook strictly preserves locked axes while varying unlocked axes", () => {
+    let seed = 42;
+    const prng = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    const base: LucentStudioChoices = {
+      ...DEFAULT_STUDIO_CHOICES,
+      hue: 185,
+      blurPx: 44,
+      liquidVariant: "clear",
+    };
+    const shuffled = shuffleLucentLook(base, ["hue", "blurPx", "liquidVariant"], prng);
+    expect(shuffled.hue).toBe(185);
+    expect(shuffled.blurPx).toBe(44);
+    expect(shuffled.liquidVariant).toBe("clear");
+    expect(encodeLucentLook(shuffled)).not.toBe(encodeLucentLook(base));
+  });
+
+  test("custom LucentGlassConfig controls material-resolver blur, saturate, Liquid Glass clear variant, and nested policy", () => {
+    const appleTheme = themeFromLucentLook(encodeLucentLook(LUCENT_PRESETS[1].choices));
+    expect(appleTheme).not.toBeNull();
+    const gc = appleTheme!.lucent.material;
+    const palette = deriveLucentPalette({
+      seedHue: appleTheme!.lucent.seed.hue,
+      mode: "dark",
+      surfaceStyle: gc.surfaceStyle,
+      baseTone: appleTheme!.lucent.seed.baseTone,
+      tintDensity: gc.tintDensity,
+      specularRim: gc.specularRim,
+    });
+
+    // macOS 26 Liquid Glass honors `clear` variant
+    const liquidSpec = buildGlassSurfaceSpecPure({
+      palette,
+      role: "floating",
+      radius: 24,
+      interactive: true,
+      env: { os: "macos", version: "26.0", desktop: true },
+      glassConfig: gc,
+    });
+    expect(liquidSpec.tier).toBe("liquid");
+    expect(liquidSpec.style.glassEffect).toBe("clear interactive");
+    expect(liquidSpec.style.backgroundColor).toBe("transparent");
+
+    // Web/GPUI within-blur honors custom blurPx (44px) and saturate (1.8)
+    const webSpec = buildGlassSurfaceSpecPure({
+      palette,
+      role: "floating",
+      radius: 24,
+      env: { os: "web", version: "", desktop: true },
+      glassConfig: gc,
+    });
+    expect(webSpec.tier).toBe("within-blur");
+    expect(webSpec.style.backdropFilter).toBe("blur(44px) saturate(1.8)");
+
+    // Nested policy "allow" overrides nested downgrade when explicitly opted in
+    const nestedAllowSpec = buildGlassSurfaceSpecPure({
+      palette,
+      role: "floating",
+      radius: 14,
+      nested: true,
+      env: { os: "web", version: "", desktop: true },
+      glassConfig: { ...gc, nestedPolicy: "allow" },
+    });
+    expect(nestedAllowSpec.tier).toBe("within-blur");
+  });
+});

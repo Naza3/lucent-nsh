@@ -1,8 +1,8 @@
 {
   "name": "lucent-nsh",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
-  "description": "Lucent — frosted-glass material engine, 360° dynamic WCAG wallpaper-tint themes, visual effects, and desktop shell companion for nsh-ui & Native Shell (NSH).",
+  "description": "Lucent — frosted-glass material engine, customizable 360° WCAG glass theme studio, visual effects, and desktop shell companion for nsh-ui & Native Shell (NSH).",
   "repository": {
     "type": "git",
     "url": "https://github.com/Naza3/lucent-nsh.git"
@@ -19,8 +19,10 @@
     "liquid-glass",
     "fluent",
     "effects",
+    "theme-studio",
     "desktop-shell",
     "design-system",
+    "mcp",
     "tsx"
   ],
   "scripts": {
@@ -28,6 +30,10 @@
     "test:unit": "bun test ./tests",
     "test:nsh": "nsh test apps/gallery",
     "test": "bun run check && bun run test:unit && bun run test:nsh",
-    "build:gallery": "nsh build apps/gallery"
+    "build:gallery": "nsh build apps/gallery",
+    "generate:assets": "bun scripts/generate-assets.ts",
+    "dev:website": "bun run --cwd website dev",
+    "build:website": "bun run --cwd website build",
+    "mcp": "node mcp/server.mjs"
   }
 }

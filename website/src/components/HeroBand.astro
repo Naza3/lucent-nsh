@@ -1,0 +1,331 @@
+---
+import { COMPONENT_CATALOG } from "../../../scripts/catalog.ts";
+import { withBase } from "../lib/paths.ts";
+
+const componentCount = COMPONENT_CATALOG.length;
+---
+
+<section class="relative overflow-hidden border-b" style="border-color: var(--border);">
+  <!-- Subtle atmospheric wash synced with active Lucent seed hue -->
+  <div
+    class="lucent-stage pointer-events-none absolute inset-0 opacity-75"
+    data-lucent-stage
+    data-wallpaper="aurora"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-0"
+    style="background: linear-gradient(180deg, color-mix(in srgb, var(--background) 28%, transparent) 0%, color-mix(in srgb, var(--background) 78%, transparent) 72%, var(--background) 100%);"
+  ></div>
+
+  <div class="relative mx-auto max-w-[1380px] px-4 sm:px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left Editorial Column -->
+      <div class="lg:col-span-6 space-y-6">
+        <h1
+          class="text-4xl sm:text-5xl lg:text-[56px] font-semibold leading-[1.06] tracking-[-0.035em]"
+          style="color: var(--foreground);"
+        >
+          <span
+            data-en="Native frosted glass, dynamic themes & effects for NSH."
+            data-zh="面向 NSH 的原生毛玻璃、动态主题与视觉特效引擎。"
+          >
+            面向 NSH 的原生毛玻璃、动态主题与视觉特效引擎。
+          </span>
+        </h1>
+
+        <p
+          class="max-w-xl text-base sm:text-[17px] leading-relaxed"
+          style="color: var(--muted-foreground);"
+          data-en="Lucent pairs directly with official native-shell/nsh-ui: cross-platform Liquid Glass & backdrop materials, 360° WCAG-verified themes, UI-thread spotlight & border-beam effects, and desktop shell primitives — all customizable down to blur radius and specular rim."
+          data-zh="与官方 native-shell/nsh-ui 无缝互补：提供跨平台 Liquid Glass 与毛玻璃材质、360° 动态 WCAG 对比度主题、零卡顿 UI 线程追光/流光特效与桌面壳原语——从圆角、色相到模糊半径与高光棱线均可自由定制并导出为一份 theme.json。"
+        >
+          与官方 native-shell/nsh-ui 无缝互补：提供跨平台 Liquid Glass 与毛玻璃材质、360° 动态 WCAG 对比度主题、零卡顿 UI 线程追光/流光特效与桌面壳原语——从圆角、色相到模糊半径与高光棱线均可自由定制并导出为一份 theme.json。
+        </p>
+
+        <!-- Primary CTAs -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={withBase("/customize")}
+            data-keep-look
+            class="lucent-btn lucent-btn-primary px-5"
+            style="height: 40px;"
+            data-en="Open Theme & Glass Studio"
+            data-zh="打开毛玻璃主题工作室"
+          >
+            打开毛玻璃主题工作室
+          </a>
+          <a
+            href={withBase("/components")}
+            data-keep-look
+            class="lucent-btn lucent-btn-secondary px-5"
+            style="height: 40px;"
+            data-en={`Explore ${componentCount} Components`}
+            data-zh={`浏览 ${componentCount} 个组件与配方`}
+          >
+            浏览 {componentCount} 个组件与配方
+          </a>
+        </div>
+
+        <!-- Copyable Install Command Bar -->
+        <div class="pt-2 max-w-xl">
+          <div
+            class="lucent-glass-card flex items-center justify-between gap-2 px-3.5 py-2.5"
+            style="border-radius: var(--lucent-radius-card);"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="inline-flex rounded-md p-0.5 text-[11px] font-medium shrink-0" style="background: var(--secondary);">
+                <button type="button" data-install-tab="skill" class="rounded px-2 py-0.5 cursor-pointer font-mono">Skill</button>
+                <button type="button" data-install-tab="clone" class="rounded px-2 py-0.5 cursor-pointer font-mono">Git</button>
+              </div>
+              <code
+                id="hero-install-cmd"
+                class="truncate text-xs sm:text-[13px] font-mono"
+                style="color: var(--foreground);"
+              >npx skills add Naza3/lucent-nsh</code>
+            </div>
+            <button
+              id="hero-copy-cmd"
+              type="button"
+              class="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors"
+              style="background: var(--secondary); color: var(--foreground);"
+              data-en="Copy"
+              data-zh="复制"
+            >
+              复制
+            </button>
+          </div>
+        </div>
+
+        <!-- Concise Metrics Strip (No dashboard cards, clean architectural metadata) -->
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-mono" style="color: var(--muted-foreground);">
+          <span>6 OS Material Tiers</span>
+          <span>·</span>
+          <span>360° WCAG AA/AAA</span>
+          <span>·</span>
+          <span>55 nsh-ui Components Synced</span>
+          <span>·</span>
+          <span id="hero-live-look-readout">look: l86MFOaIJU</span>
+        </div>
+      </div>
+
+      <!-- Right Live Interactive Glass Workspace Demo -->
+      <div class="lg:col-span-6">
+        <div
+          class="lucent-stage relative overflow-hidden p-4 sm:p-6 border"
+          data-lucent-stage
+          data-wallpaper="aurora"
+          style="border-radius: 26px; border-color: var(--lucent-rim-border); box-shadow: var(--lucent-shadow-panel);"
+        >
+          <!-- Top Floating IslandBar -->
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="lucent-glass-island px-3 py-1.5 flex items-center gap-2 text-xs font-medium">
+              <span class="h-2 w-2 rounded-full" style="background: var(--primary);"></span>
+              <span>Lucent Shell</span>
+            </div>
+            <div class="lucent-glass-island px-3.5 py-1.5 text-xs font-mono font-semibold">
+              14:28
+            </div>
+            <div class="lucent-glass-island px-3 py-1.5 flex items-center gap-2 text-[11px] font-mono">
+              <span id="hero-blur-pill">blur 36px</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold" style="background: var(--primary); color: var(--primary-foreground);">AA</span>
+            </div>
+          </div>
+
+          <!-- Main Frosted Panel -->
+          <div class="lucent-glass p-4 sm:p-5 space-y-4">
+            <!-- QuickTile Grid (Nested inside GlassSurface -> crisp translucent cards, zero double blur) -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                data-hero-tile="liquid"
+                data-active="true"
+                class="lucent-nested p-3 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
+                style="background: var(--primary); color: var(--primary-foreground); border-color: transparent;"
+              >
+                <div>
+                  <div class="text-xs font-semibold" data-en="Liquid Glass" data-zh="液态毛玻璃">液态毛玻璃</div>
+                  <div class="text-[11px] opacity-80 font-mono" id="hero-tile-material">Regular · 36px</div>
+                </div>
+                <span class="text-sm font-mono">◈</span>
+              </button>
+
+              <button
+                type="button"
+                data-hero-tile="effects"
+                data-active="true"
+                class="lucent-nested p-3 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
+              >
+                <div>
+                  <div class="text-xs font-semibold" data-en="Spotlight + Beam" data-zh="追光与流光">追光与流光</div>
+                  <div class="text-[11px] opacity-70 font-mono" id="hero-tile-fx">UI-thread · 30Hz</div>
+                </div>
+                <span class="text-sm font-mono">✦</span>
+              </button>
+            </div>
+
+            <!-- Interactive PillSlider: adjusts live Frosted Blur right from Hero! -->
+            <div class="lucent-nested px-3.5 py-2.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium" data-en="Live Frosted Blur" data-zh="实时毛玻璃模糊半径">实时毛玻璃模糊半径</span>
+                <span id="hero-slider-val" class="font-mono text-[11px] opacity-75">36px</span>
+              </div>
+              <input
+                id="hero-blur-slider"
+                type="range"
+                min="0"
+                max="64"
+                step="2"
+                value="36"
+                class="lucent-range"
+                aria-label="Live Frosted Blur"
+              />
+            </div>
+
+            <!-- SpotlightCard + BorderBeam side-by-side -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="lucent-nested lucent-spotlight p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold">SpotlightCard</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--accent); color: var(--foreground);">Hover</span>
+                </div>
+                <p class="text-[11px] leading-relaxed" style="color: var(--muted-foreground);" data-en="Move cursor here for hue-matched specular glare." data-zh="移动鼠标体验随色相联动的径向高光反射。">
+                  移动鼠标体验随色相联动的径向高光反射。
+                </p>
+              </div>
+
+              <div class="lucent-beam-shell">
+                <div class="lucent-beam-inner p-3.5 space-y-2 h-full">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold">BorderBeam</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--secondary); color: var(--muted-foreground);">nsh-ui</span>
+                  </div>
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <button type="button" class="lucent-btn lucent-btn-primary text-xs px-3" style="height: 28px;" data-en="Apply" data-zh="应用">应用</button>
+                    <button type="button" class="lucent-btn lucent-btn-secondary text-xs px-3" style="height: 28px;" data-en="Inspect" data-zh="检视">检视</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Mini FloatingToolbar -->
+          <div class="mt-4 flex justify-center">
+            <div class="lucent-glass-island inline-flex items-center gap-1 p-1 text-[11px]">
+              <button type="button" data-hero-wall="aurora" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Aurora" data-zh="极光">极光</button>
+              <button type="button" data-hero-wall="sunrise" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Sunrise" data-zh="晨曦">晨曦</button>
+              <button type="button" data-hero-wall="ocean" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Ocean" data-zh="深海">深海</button>
+              <button type="button" data-hero-wall="high-detail" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Stress" data-zh="压测">压测</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    copyText,
+    getSnapshot,
+    setWallpaperPreset,
+    subscribeLucent,
+    updateChoices,
+    type WallpaperPresetId,
+  } from "../lib/theme-runtime.ts";
+
+  const CMDS = {
+    skill: "npx skills add Naza3/lucent-nsh",
+    clone: "git clone https://github.com/Naza3/lucent-nsh.git",
+  };
+  let activeInstallTab: keyof typeof CMDS = "skill";
+
+  const cmdEl = document.getElementById("hero-install-cmd");
+  const copyBtn = document.getElementById("hero-copy-cmd");
+  const blurSlider = document.getElementById("hero-blur-slider") as HTMLInputElement | null;
+  const blurVal = document.getElementById("hero-slider-val");
+  const blurPill = document.getElementById("hero-blur-pill");
+  const tileMat = document.getElementById("hero-tile-material");
+  const tileFx = document.getElementById("hero-tile-fx");
+  const lookReadout = document.getElementById("hero-live-look-readout");
+
+  function syncInstallTabs() {
+    if (cmdEl) cmdEl.textContent = CMDS[activeInstallTab];
+    document.querySelectorAll<HTMLButtonElement>("[data-install-tab]").forEach((btn) => {
+      const active = btn.dataset.installTab === activeInstallTab;
+      btn.style.background = active ? "var(--primary)" : "transparent";
+      btn.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-install-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeInstallTab = (btn.dataset.installTab as keyof typeof CMDS) || "skill";
+      syncInstallTabs();
+    });
+  });
+
+  copyBtn?.addEventListener("click", async () => {
+    const ok = await copyText(CMDS[activeInstallTab]);
+    if (!ok || !copyBtn) return;
+    const prev = copyBtn.textContent;
+    copyBtn.textContent = getSnapshot().lang === "zh" ? "已复制 ✓" : "Copied ✓";
+    setTimeout(() => {
+      if (copyBtn) copyBtn.textContent = prev;
+    }, 1500);
+  });
+
+  blurSlider?.addEventListener("input", () => {
+    const val = Number(blurSlider.value);
+    updateChoices({ surface: val === 0 ? "solid" : "glass", blurPx: val });
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-hero-tile="liquid"]')?.addEventListener("click", () => {
+    const cur = getSnapshot().choices;
+    updateChoices({
+      surface: cur.surface === "glass" ? "contrast" : "glass",
+      liquidVariant: cur.liquidVariant === "regular" ? "clear" : "regular",
+    });
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-hero-tile="effects"]')?.addEventListener("click", () => {
+    const cur = getSnapshot().choices;
+    updateChoices({
+      effectsPack: cur.effectsPack === "full" ? "none" : "full",
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-hero-wall]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const w = btn.dataset.heroWall as WallpaperPresetId;
+      if (w) setWallpaperPreset(w);
+    });
+  });
+
+  function syncHero(snap: ReturnType<typeof getSnapshot>) {
+    const mat = snap.theme.lucent.material;
+    if (blurSlider) blurSlider.value = String(mat.blurPx);
+    if (blurVal) blurVal.textContent = `${mat.blurPx}px · sat ${mat.saturate}x`;
+    if (blurPill) blurPill.textContent = mat.surfaceStyle === "contrast" ? "AAA · 0px" : `blur ${mat.blurPx}px`;
+    if (tileMat) {
+      tileMat.textContent =
+        mat.surfaceStyle === "glass"
+          ? `${mat.liquidVariant} · ${mat.blurPx}px`
+          : mat.surfaceStyle;
+    }
+    if (tileFx) {
+      tileFx.textContent =
+        snap.choices.effectsPack === "none" ? "FX disabled" : `${snap.choices.effectsPack} · 30Hz`;
+    }
+    if (lookReadout) lookReadout.textContent = `look: ${snap.look}`;
+
+    document.querySelectorAll<HTMLButtonElement>("[data-hero-wall]").forEach((btn) => {
+      const active = btn.dataset.heroWall === snap.wallpaper;
+      btn.style.background = active ? "var(--primary)" : "transparent";
+      btn.style.color = active ? "var(--primary-foreground)" : "var(--foreground)";
+    });
+  }
+
+  syncInstallTabs();
+  subscribeLucent(syncHero);
+  syncHero(getSnapshot());
+</script>

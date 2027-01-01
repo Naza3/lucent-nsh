@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Node.js (MCP smoke test)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests (WCAG, Studio codec, nsh-ui bridge, material matrix)
+        run: bun test ./tests
+
+      - name: Generate Style Registry, llms.txt & MCP bundle
+        run: bun scripts/generate-assets.ts
+
+      - name: Verify MCP server on Node.js
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+            '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"create_lucent_theme","arguments":{"preset":"lucent-aurora"}}}' \
+            | node mcp/server.mjs | grep -q '"create_lucent_theme"'
+
+      - name: Install website dependencies
+        working-directory: website
+        run: bun install --frozen-lockfile
+
+      - name: Build Astro website (GitHub Pages subpath mode)
+        working-directory: website
+        env:
+          PUBLIC_SITE_URL: https://naza3.github.io
+          PUBLIC_SITE_BASE: /lucent-nsh
+        run: bun run build

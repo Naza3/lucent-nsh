@@ -66,9 +66,13 @@ export function useGlassStyle(options: UseGlassStyleOptions = {}): Accessor<Reso
 
   return computed<ResolvedGlassSpec>(() => {
     const role = options.role ?? "floating";
+    const gc = lucent.glassConfig();
     // Independent popovers live in their own overlay layer, so parent depth should not downgrade them.
     const nested =
-      role !== "popover" && !options.allowNestedBlur && depth >= 1;
+      role !== "popover" &&
+      !options.allowNestedBlur &&
+      gc.nestedPolicy !== "allow" &&
+      depth >= 1;
     return buildGlassSurfaceSpec({
       palette: lucent.palette(),
       role,
@@ -76,6 +80,7 @@ export function useGlassStyle(options: UseGlassStyleOptions = {}): Accessor<Reso
       interactive: options.interactive,
       nested,
       materialOverride: options.materialOverride ?? lucent.materialOverride(),
+      glassConfig: gc,
     });
   });
 }
@@ -121,7 +126,12 @@ export function GlassSurface(props: GlassSurfaceProps): JSX.Element {
 
   const spec = computed<ResolvedGlassSpec>(() => {
     const role = local.surfaceRole ?? "floating";
-    const nested = role !== "popover" && !local.allowNestedBlur && depth >= 1;
+    const gc = lucent.glassConfig();
+    const nested =
+      role !== "popover" &&
+      !local.allowNestedBlur &&
+      gc.nestedPolicy !== "allow" &&
+      depth >= 1;
     return buildGlassSurfaceSpec({
       palette: lucent.palette(),
       role,
@@ -129,6 +139,7 @@ export function GlassSurface(props: GlassSurfaceProps): JSX.Element {
       interactive: local.interactive,
       nested,
       materialOverride: local.materialOverride ?? lucent.materialOverride(),
+      glassConfig: gc,
     });
   });
 

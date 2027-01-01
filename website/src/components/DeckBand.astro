@@ -1,0 +1,280 @@
+---
+import { LUCENT_PRESETS, deriveLucentPalette, encodeLucentLook } from "../../../packages/theme/index.ts";
+import { withBase } from "../lib/paths.ts";
+
+const deckCards = LUCENT_PRESETS.map((p, index) => {
+  const dark = deriveLucentPalette({
+    seedHue: p.choices.hue,
+    mode: "dark",
+    surfaceStyle: p.choices.surface,
+    baseTone: p.choices.baseTone,
+    tintDensity: p.choices.glassDensity,
+  });
+  return {
+    id: p.id,
+    index,
+    label: p.label,
+    labelZh: p.labelZh,
+    tagline: p.tagline,
+    taglineZh: p.taglineZh,
+    look: encodeLucentLook(p.choices),
+    blurPx: p.choices.blurPx,
+    hue: p.choices.hue,
+    surface: p.choices.surface,
+    liquid: p.choices.liquidVariant,
+    bg: dark.background,
+    glassTop: dark.glassTop,
+    glassBot: dark.glassBot,
+    primary: dark.primary,
+    primaryFg: dark.primaryForeground,
+    fg: dark.foreground,
+    rim: dark.rimTop,
+  };
+});
+---
+
+<section class="mx-auto max-w-[1380px] px-4 sm:px-6 py-16 lg:py-20 border-b" style="border-color: var(--border);">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <!-- Left: Live Token + Frosted Glass Sliders (Directly edits whole-page theme.json) -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="space-y-2.5">
+        <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);" data-en="Real-time Theme & Glass Tokens" data-zh="实时主题与毛玻璃参数">
+          实时主题与毛玻璃参数
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-en="One theme.json drives both nsh-ui and frosted glass." data-zh="一份 theme.json，同时驱动 nsh-ui 与毛玻璃特效。">
+          一份 theme.json，同时驱动 nsh-ui 与毛玻璃特效。
+        </h2>
+        <p class="text-sm leading-relaxed" style="color: var(--muted-foreground);" data-en="Drag any slider or click a preset card in the deck to rewrite the live site's CSS variables, blur radius, corner geometry, and WCAG-verified accent palette." data-zh="拖动下方滑块或点击右侧扇形预设卡组，即可实时改写全站 CSS 变量、毛玻璃模糊半径、圆角尺寸与 WCAG 自动求解色板。">
+          拖动下方滑块或点击右侧扇形预设卡组，即可实时改写全站 CSS 变量、毛玻璃模糊半径、圆角尺寸与 WCAG 自动求解色板。
+        </p>
+      </div>
+
+      <div class="lucent-glass-card p-5 space-y-4">
+        <!-- Hue Slider -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium" data-en="Wallpaper Seed Hue" data-zh="壁纸主色相 (360°)">壁纸主色相 (360°)</span>
+            <span id="deck-hue-val" class="font-mono" style="color: var(--muted-foreground);">250°</span>
+          </div>
+          <input id="deck-hue-slider" type="range" min="0" max="359" value="250" class="lucent-hue-range" aria-label="Wallpaper Seed Hue" />
+        </div>
+
+        <!-- Blur Slider -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium" data-en="Backdrop Blur (lucent.material.blurPx)" data-zh="毛玻璃模糊半径 (blurPx)">毛玻璃模糊半径 (blurPx)</span>
+            <span id="deck-blur-val" class="font-mono" style="color: var(--muted-foreground);">36px</span>
+          </div>
+          <input id="deck-blur-slider" type="range" min="0" max="64" step="2" value="36" class="lucent-range" aria-label="Backdrop Blur" />
+        </div>
+
+        <!-- Radius Slider -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium" data-en="Corner Radius (--radius)" data-zh="控件圆角 (--radius)">控件圆角 (--radius)</span>
+            <span id="deck-radius-val" class="font-mono" style="color: var(--muted-foreground);">11px</span>
+          </div>
+          <input id="deck-radius-slider" type="range" min="0" max="22" step="1" value="11" class="lucent-range" aria-label="Corner Radius" />
+        </div>
+
+        <!-- Control Height Slider -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium" data-en="Control Height (--control-height)" data-zh="控件高度 (--control-height)">控件高度 (--control-height)</span>
+            <span id="deck-height-val" class="font-mono" style="color: var(--muted-foreground);">32px</span>
+          </div>
+          <input id="deck-height-slider" type="range" min="26" max="42" step="2" value="32" class="lucent-range" aria-label="Control Height" />
+        </div>
+
+        <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border);">
+          <code id="deck-look-code" class="text-xs font-mono px-2 py-1 rounded" style="background: var(--secondary); color: var(--foreground);">?look=l86MFOaIJU</code>
+          <a
+            href={withBase("/customize")}
+            data-keep-look
+            class="lucent-btn lucent-btn-primary text-xs"
+            data-en="Customize All 13 Axes →"
+            data-zh="定制全部 13 项参数 →"
+          >
+            定制全部 13 项参数 →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Clickable Fanned Preset Card Deck (ui.nsh.dev signature interaction) -->
+    <div class="lg:col-span-7">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between text-xs" style="color: var(--muted-foreground);">
+          <span data-en="Click any glass preset card to apply live" data-zh="点击任意毛玻璃预设卡实时切换整站风格">
+            点击任意毛玻璃预设卡实时切换整站风格
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button id="deck-prev" type="button" class="rounded-md border px-2.5 py-1 cursor-pointer hover:opacity-100" style="border-color: var(--border); background: var(--secondary); color: var(--foreground);" aria-label="Previous preset">←</button>
+            <button id="deck-next" type="button" class="rounded-md border px-2.5 py-1 cursor-pointer hover:opacity-100" style="border-color: var(--border); background: var(--secondary); color: var(--foreground);" aria-label="Next preset">→</button>
+          </div>
+        </div>
+
+        <!-- Fanned Interactive Deck Stage -->
+        <div
+          id="preset-deck-stage"
+          class="relative h-[340px] sm:h-[360px] w-full flex items-center justify-center select-none overflow-hidden rounded-3xl border lucent-stage"
+          data-lucent-stage
+          data-wallpaper="aurora"
+          style="border-color: var(--lucent-rim-border);"
+        >
+          {deckCards.map((card) => (
+            <button
+              type="button"
+              data-deck-card={card.id}
+              data-deck-index={card.index}
+              class="deck-card absolute w-[240px] sm:w-[272px] p-5 text-left rounded-[22px] cursor-pointer transition-all duration-300 ease-out"
+              style={`background: linear-gradient(160deg, ${card.glassTop} 0%, ${card.glassBot} 100%); color: ${card.fg}; backdrop-filter: blur(${Math.min(card.blurPx, 32)}px) saturate(1.5); -webkit-backdrop-filter: blur(${Math.min(card.blurPx, 32)}px) saturate(1.5); border: 1px solid ${card.rim}; box-shadow: 0 22px 48px rgba(0,0,0,0.42), inset 0 1px 0 ${card.rim};`}
+            >
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="h-3.5 w-3.5 rounded-full border border-white/30" style={`background: ${card.primary};`}></span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full" style="background: rgba(255,255,255,0.12);">
+                  {card.surface === "contrast" ? "AAA · 0px" : `${card.liquid} · ${card.blurPx}px`}
+                </span>
+              </div>
+              <div class="text-base font-semibold tracking-tight" data-en={card.label} data-zh={card.labelZh}>{card.labelZh}</div>
+              <p class="mt-1.5 text-xs leading-relaxed opacity-75 line-clamp-2" data-en={card.tagline} data-zh={card.taglineZh}>{card.taglineZh}</p>
+
+              <!-- Mini Glass UI Preview inside Deck Card -->
+              <div class="mt-5 rounded-xl p-3 space-y-2.5" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="opacity-80 font-mono">hue {card.hue}°</span>
+                  <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style={`background: ${card.primary}; color: ${card.primaryFg};`}>
+                    Active
+                  </span>
+                </div>
+                <div class="h-1.5 rounded-full overflow-hidden" style="background: rgba(255,255,255,0.14);">
+                  <div class="h-full rounded-full w-3/4" style={`background: ${card.primary};`}></div>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between text-[10px] font-mono opacity-65">
+                <span>{card.id}</span>
+                <span>{card.look}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <!-- Compact Pill Strip of All 8 Presets -->
+        <div class="flex flex-wrap gap-1.5">
+          {deckCards.map((card) => (
+            <button
+              type="button"
+              data-deck-pill={card.id}
+              class="rounded-full border px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
+              style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+              data-en={card.label}
+              data-zh={card.labelZh}
+            >
+              {card.labelZh}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    applyPreset,
+    getSnapshot,
+    LUCENT_PRESETS,
+    subscribeLucent,
+    updateChoices,
+    updateFineTune,
+  } from "../lib/theme-runtime.ts";
+
+  let activeIdx = 0;
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-deck-card]"));
+  const pills = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-deck-pill]"));
+
+  function layoutDeck() {
+    const total = cards.length;
+    cards.forEach((card, i) => {
+      let delta = i - activeIdx;
+      if (delta > total / 2) delta -= total;
+      if (delta < -total / 2) delta += total;
+      const abs = Math.abs(delta);
+      const tx = delta * 54;
+      const ty = abs * 10;
+      const rot = delta * 6.5;
+      const scale = Math.max(0.76, 1 - abs * 0.08);
+      const opacity = abs > 3 ? 0 : Math.max(0.35, 1 - abs * 0.22);
+      card.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${scale})`;
+      card.style.zIndex = String(20 - abs);
+      card.style.opacity = String(opacity);
+      card.style.pointerEvents = abs > 3 ? "none" : "auto";
+    });
+
+    pills.forEach((pill, i) => {
+      const isAct = i === activeIdx;
+      pill.style.background = isAct ? "var(--primary)" : "var(--secondary)";
+      pill.style.color = isAct ? "var(--primary-foreground)" : "var(--foreground)";
+      pill.style.borderColor = isAct ? "transparent" : "var(--border)";
+    });
+  }
+
+  function selectCard(idx: number) {
+    activeIdx = ((idx % cards.length) + cards.length) % cards.length;
+    layoutDeck();
+    const preset = LUCENT_PRESETS[activeIdx];
+    if (preset) applyPreset(preset.id);
+  }
+
+  cards.forEach((card, i) => card.addEventListener("click", () => selectCard(i)));
+  pills.forEach((pill, i) => pill.addEventListener("click", () => selectCard(i)));
+  document.getElementById("deck-prev")?.addEventListener("click", () => selectCard(activeIdx - 1));
+  document.getElementById("deck-next")?.addEventListener("click", () => selectCard(activeIdx + 1));
+
+  // Sliders
+  const hueEl = document.getElementById("deck-hue-slider") as HTMLInputElement | null;
+  const blurEl = document.getElementById("deck-blur-slider") as HTMLInputElement | null;
+  const radEl = document.getElementById("deck-radius-slider") as HTMLInputElement | null;
+  const heightEl = document.getElementById("deck-height-slider") as HTMLInputElement | null;
+
+  hueEl?.addEventListener("input", () => {
+    updateChoices({ accentPreset: "hue", hue: Number(hueEl.value) });
+  });
+  blurEl?.addEventListener("input", () => {
+    const v = Number(blurEl.value);
+    updateChoices({ surface: v === 0 ? "solid" : "glass", blurPx: v });
+  });
+  radEl?.addEventListener("input", () => {
+    updateFineTune({ radiusPx: Number(radEl.value) });
+  });
+  heightEl?.addEventListener("input", () => {
+    updateFineTune({ controlHeightPx: Number(heightEl.value) });
+  });
+
+  function syncDeckReadout(snap: ReturnType<typeof getSnapshot>) {
+    const hue = snap.theme.lucent.seed.hue;
+    const blur = snap.theme.lucent.material.blurPx;
+    const rad = parseInt(snap.theme.cssVars.theme.radius ?? "11", 10);
+    const ch = parseInt(snap.theme.cssVars.theme["control-height"] ?? "32", 10);
+
+    if (hueEl) hueEl.value = String(hue);
+    if (blurEl) blurEl.value = String(blur);
+    if (radEl) radEl.value = String(rad);
+    if (heightEl) heightEl.value = String(ch);
+
+    const set = (id: string, text: string) => {
+      const n = document.getElementById(id);
+      if (n) n.textContent = text;
+    };
+    set("deck-hue-val", `${hue}°`);
+    set("deck-blur-val", `${blur}px`);
+    set("deck-radius-val", `${rad}px`);
+    set("deck-height-val", `${ch}px`);
+    set("deck-look-code", `?look=${snap.look}`);
+  }
+
+  layoutDeck();
+  subscribeLucent(syncDeckReadout);
+  syncDeckReadout(getSnapshot());
+</script>

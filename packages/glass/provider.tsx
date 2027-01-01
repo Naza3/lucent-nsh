@@ -12,14 +12,20 @@ import {
 } from "nsh";
 import {
   buildNshUiThemeJson,
+  DEFAULT_EFFECTS_CONFIG,
+  DEFAULT_GLASS_CONFIG,
   deriveLucentPalette,
   extractHueFromCssColor,
   LUCENT_MOTION,
   LUCENT_RADII,
   LUCENT_SPACING,
   normalizeHue,
+  themeFromLucentLook,
+  type LucentBaseTone,
   type LucentButtonShape,
   type LucentColorMode,
+  type LucentEffectsConfig,
+  type LucentGlassConfig,
   type LucentMotionPreset,
   type LucentMotionTokens,
   type LucentPalette,
@@ -27,6 +33,7 @@ import {
   type LucentRadiusTokens,
   type LucentSpacingTokens,
   type LucentSurfaceStyle,
+  type LucentThemeFile,
   type NshThemeJson,
 } from "../theme/index.ts";
 import type { ResolvedMaterialTier } from "./material.ts";
@@ -44,6 +51,10 @@ export interface LucentContextValue {
   readonly motion: Accessor<LucentMotionTokens>;
   readonly spacing: LucentSpacingTokens;
   readonly materialOverride: Accessor<ResolvedMaterialTier | undefined>;
+  /** Active frosted-glass material parameters (blurPx, saturate, liquidVariant, tintDensity, specularRim, nestedPolicy). */
+  readonly glassConfig: Accessor<LucentGlassConfig>;
+  /** Active global defaults for Lucent visual effects (`SpotlightCard`, `BorderBeam`, `AuroraBackdrop`, `Tactile`). */
+  readonly effectsConfig: Accessor<LucentEffectsConfig>;
   /** Full `nsh-ui` + Tailwind compatible theme JSON reactively synced to current Lucent state. */
   readonly nshUiTheme: Accessor<NshThemeJson>;
   /** Set hue (0..360°) or `"system"` to track the OS accent color live. */
@@ -58,6 +69,14 @@ export interface LucentContextValue {
   setRadiusScale: (scale: LucentRadiusScale) => void;
   setButtonShape: (shape: LucentButtonShape) => void;
   setMaterialOverride: (tier: ResolvedMaterialTier | undefined) => void;
+  /** Patch frosted-glass material parameters live (blurPx, saturate, liquidVariant, tintDensity, specularRim, nestedPolicy). */
+  updateGlassConfig: (patch: Partial<LucentGlassConfig>) => void;
+  /** Patch global visual-effects defaults live. */
+  updateEffectsConfig: (patch: Partial<LucentEffectsConfig>) => void;
+  /** Apply a complete exported `LucentThemeFile` (including `cssVars`, `lucent.material`, and `lucent.effects`). */
+  applyTheme: (theme: LucentThemeFile) => void;
+  /** Apply a Theme Studio Base62 look short code or URL (`l...` or `...?look=l...`). Returns `false` if invalid. */
+  setLook: (codeOrUrl: string) => boolean;
 }
 
 const DEFAULT_PALETTE = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "glass" });
@@ -76,6 +95,8 @@ const fallbackContext: LucentContextValue = {
   motion: () => LUCENT_MOTION.expressive,
   spacing: LUCENT_SPACING,
   materialOverride: () => undefined,
+  glassConfig: () => DEFAULT_GLASS_CONFIG,
+  effectsConfig: () => DEFAULT_EFFECTS_CONFIG,
   nshUiTheme: () => DEFAULT_NSH_UI_THEME,
   setSeedHue: () => {},
   setWallpaperTint: () => false,
@@ -87,6 +108,10 @@ const fallbackContext: LucentContextValue = {
   setRadiusScale: () => {},
   setButtonShape: () => {},
   setMaterialOverride: () => {},
+  updateGlassConfig: () => {},
+  updateEffectsConfig: () => {},
+  applyTheme: () => {},
+  setLook: () => false,
 };
 
 export const LucentContext = context<LucentContextValue>(fallbackContext);
@@ -96,6 +121,14 @@ export function useLucent(): LucentContextValue {
 }
 
 export interface LucentProviderProps {
+  /** Optional exported `LucentThemeFile` (including `cssVars`, `lucent.material`, and `lucent.effects`). */
+  theme?: LucentThemeFile;
+  /** Optional Theme Studio Base62 short code or shared URL (`l...` or `...?look=l...`). */
+  look?: string;
+  /** Optional partial frosted-glass material override. */
+  glass?: Partial<LucentGlassConfig>;
+  /** Optional partial visual-effects default override. */
+  effects?: Partial<LucentEffectsConfig>;
   /** Initial wallpaper seed hue (0..360) or `"system"` to track OS `accentColor()` live. Default: `250`. */
   seedHue?: number | "system";
   /** Initial color mode (`"system"` follows NSH `colorScheme()`). Default: `"dark"`. */
@@ -110,7 +143,7 @@ export interface LucentProviderProps {
   buttonShape?: LucentButtonShape;
   /**
    * Automatically synchronize the derived `nsh-ui` + Tailwind theme tokens to the NSH runtime
-   * via `setTheme(...)` whenever hue, surface style, motion, or radii change. Default: `true`.
+   * via `setTheme(...)` whenever hue, surface style, glass material, motion, or radii change. Default: `true`.
    */
   syncHostTheme?: boolean;
   /** Optional explicit material tier override (useful in visual gallery & headless tests). */
@@ -119,22 +152,56 @@ export interface LucentProviderProps {
 }
 
 /**
- * Root theme, material, motion, and `nsh-ui` live-sync provider for Lucent NSH apps.
- * Dynamically recomputes WCAG-safe tokens and calls NSH `setTheme()` whenever `seedHue`, `mode`,
- * `surfaceStyle`, `motionPreset`, or `radiusScale` changes so all 55 `nsh-ui` components and
- * Tailwind utility classes stay 100% synchronized with Lucent glass surfaces.
+ * Root theme, frosted-glass material, visual effects, and `nsh-ui` live-sync provider for Lucent NSH apps.
+ * Accepts either granular props (`seedHue`, `surfaceStyle`, `glass`, `effects`), a full exported
+ * `theme` (`LucentThemeFile`), or a compact Theme Studio `look` short code (`l...`), and synchronizes
+ * all 55 `nsh-ui` components + Lucent glass surfaces + effects in lockstep.
  */
 export function LucentProvider(props: LucentProviderProps): JSX.Element {
+  const initialTheme: LucentThemeFile | null =
+    props.theme ?? (props.look ? themeFromLucentLook(props.look) : null);
+
   const hueSettingSig = signal<number | "system">(
-    props.seedHue === "system" ? "system" : normalizeHue(props.seedHue ?? 250),
+    props.seedHue !== undefined
+      ? props.seedHue === "system"
+        ? "system"
+        : normalizeHue(props.seedHue)
+      : initialTheme
+        ? normalizeHue(initialTheme.lucent.seed.hue)
+        : 250,
   );
+  const satSig = signal<number>(initialTheme?.lucent.seed.saturation ?? 0.78);
+  const baseToneSig = signal<LucentBaseTone>(initialTheme?.lucent.seed.baseTone ?? "tinted");
   const modeSettingSig = signal<"system" | LucentColorMode>(props.mode ?? "dark");
-  const surfaceSig = signal<LucentSurfaceStyle>(props.surfaceStyle ?? "glass");
-  const motionSig = signal<LucentMotionPreset>(props.motionPreset ?? "expressive");
-  const calmForceSig = signal<boolean>(props.motionPreset === "calm");
-  const radiusScaleSig = signal<LucentRadiusScale>(props.radiusScale ?? "lucent");
+  const surfaceSig = signal<LucentSurfaceStyle>(
+    props.surfaceStyle ?? props.glass?.surfaceStyle ?? initialTheme?.lucent.material.surfaceStyle ?? "glass",
+  );
+  const motionSig = signal<LucentMotionPreset>(
+    props.motionPreset ?? props.effects?.motionPreset ?? initialTheme?.lucent.effects.motionPreset ?? "expressive",
+  );
+  const calmForceSig = signal<boolean>(motionSig() === "calm");
+  const radiusScaleSig = signal<LucentRadiusScale>(
+    props.radiusScale ?? (initialTheme?.lucent.seed.density === "compact" ? "compact" : "lucent"),
+  );
   const buttonShapeSig = signal<LucentButtonShape>(props.buttonShape ?? "pill");
   const materialOverrideSig = signal<ResolvedMaterialTier | undefined>(props.materialOverride);
+
+  const glassConfigSig = signal<LucentGlassConfig>({
+    ...DEFAULT_GLASS_CONFIG,
+    ...initialTheme?.lucent.material,
+    ...props.glass,
+    surfaceStyle: surfaceSig(),
+  });
+
+  const effectsConfigSig = signal<LucentEffectsConfig>({
+    ...DEFAULT_EFFECTS_CONFIG,
+    ...initialTheme?.lucent.effects,
+    ...props.effects,
+    motionPreset: motionSig(),
+  });
+
+  // Preserve custom exported cssVars (fonts, icon-library, chart ramp, menus, control-height) when loaded via `theme`/`look`
+  const customThemeBaseSig = signal<LucentThemeFile | null>(initialTheme);
 
   const resolvedHue = computed<number>(() => {
     const setting = hueSettingSig();
@@ -153,29 +220,63 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     return reduceMotion() || calmForceSig() || motionSig() === "calm";
   });
 
-  const palette = computed<LucentPalette>(() =>
-    deriveLucentPalette({
+  const resolvedGlassConfig = computed<LucentGlassConfig>(() => ({
+    ...glassConfigSig(),
+    surfaceStyle: surfaceSig(),
+  }));
+
+  const resolvedEffectsConfig = computed<LucentEffectsConfig>(() => ({
+    ...effectsConfigSig(),
+    motionPreset: isReducedMotion() ? "calm" : motionSig(),
+  }));
+
+  const palette = computed<LucentPalette>(() => {
+    const gc = resolvedGlassConfig();
+    return deriveLucentPalette({
       seedHue: resolvedHue(),
+      seedSaturation: satSig(),
       mode: resolvedMode(),
-      surfaceStyle: surfaceSig(),
-    }),
-  );
+      surfaceStyle: gc.surfaceStyle,
+      baseTone: baseToneSig(),
+      tintDensity: gc.tintDensity,
+      specularRim: gc.specularRim,
+      rimOpacity: gc.rimOpacity,
+    });
+  });
 
   const radii = computed<LucentRadiusTokens>(() => LUCENT_RADII[radiusScaleSig()]);
   const motion = computed<LucentMotionTokens>(() =>
     isReducedMotion() ? LUCENT_MOTION.calm : LUCENT_MOTION[motionSig()],
   );
 
-  const nshUiTheme = computed<NshThemeJson>(() =>
-    buildNshUiThemeJson({
+  const nshUiTheme = computed<NshThemeJson>(() => {
+    const custom = customThemeBaseSig();
+    const gc = resolvedGlassConfig();
+    const derived = buildNshUiThemeJson({
+      name: custom?.name ?? "Lucent",
       seedHue: resolvedHue(),
-      surfaceStyle: surfaceSig(),
+      seedSaturation: satSig(),
+      surfaceStyle: gc.surfaceStyle,
+      baseTone: baseToneSig(),
+      tintDensity: gc.tintDensity,
+      specularRim: gc.specularRim,
+      rimOpacity: gc.rimOpacity,
+      blurPx: gc.blurPx,
       motionPreset: motionSig(),
       radiusScale: radiusScaleSig(),
       buttonShape: buttonShapeSig(),
       reducedMotion: isReducedMotion(),
-    }),
-  );
+    });
+    if (!custom) return derived;
+    return {
+      name: custom.name,
+      cssVars: {
+        theme: { ...custom.cssVars.theme, ...derived.cssVars.theme },
+        light: { ...custom.cssVars.light, ...derived.cssVars.light },
+        dark: { ...custom.cssVars.dark, ...derived.cssVars.dark },
+      },
+    };
+  });
 
   // Push live theme changes to NSH's host theme registry so nsh-ui components & Tailwind classes stay in sync.
   effect(() => {
@@ -187,6 +288,19 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
       // Ignore in headless/test environments without host theme binding.
     }
   });
+
+  const applyTheme = (theme: LucentThemeFile) => {
+    customThemeBaseSig.set(theme);
+    hueSettingSig.set(normalizeHue(theme.lucent.seed.hue));
+    satSig.set(theme.lucent.seed.saturation);
+    baseToneSig.set(theme.lucent.seed.baseTone);
+    surfaceSig.set(theme.lucent.material.surfaceStyle);
+    motionSig.set(theme.lucent.effects.motionPreset);
+    calmForceSig.set(theme.lucent.effects.motionPreset === "calm");
+    radiusScaleSig.set(theme.lucent.seed.density === "compact" ? "compact" : "lucent");
+    glassConfigSig.set({ ...DEFAULT_GLASS_CONFIG, ...theme.lucent.material });
+    effectsConfigSig.set({ ...DEFAULT_EFFECTS_CONFIG, ...theme.lucent.effects });
+  };
 
   const value: LucentContextValue = {
     seedHue: resolvedHue,
@@ -201,6 +315,8 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     motion,
     spacing: LUCENT_SPACING,
     materialOverride: materialOverrideSig,
+    glassConfig: resolvedGlassConfig,
+    effectsConfig: resolvedEffectsConfig,
     nshUiTheme,
     setSeedHue: (h) => {
       hueSettingSig.set(h === "system" ? "system" : normalizeHue(h));
@@ -228,10 +344,14 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
         // Ignore in headless environments.
       }
     },
-    setSurfaceStyle: (s) => surfaceSig.set(s),
+    setSurfaceStyle: (s) => {
+      surfaceSig.set(s);
+      glassConfigSig.set({ ...glassConfigSig(), surfaceStyle: s });
+    },
     setMotionPreset: (p) => {
       motionSig.set(p);
       calmForceSig.set(p === "calm");
+      effectsConfigSig.set({ ...effectsConfigSig(), motionPreset: p });
     },
     setCalmMode: (calm) => {
       calmForceSig.set(calm);
@@ -241,6 +361,26 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     setRadiusScale: (scale) => radiusScaleSig.set(scale),
     setButtonShape: (shape) => buttonShapeSig.set(shape),
     setMaterialOverride: (tier) => materialOverrideSig.set(tier),
+    updateGlassConfig: (patch) => {
+      const next = { ...glassConfigSig(), ...patch };
+      glassConfigSig.set(next);
+      if (patch.surfaceStyle) surfaceSig.set(patch.surfaceStyle);
+    },
+    updateEffectsConfig: (patch) => {
+      const next = { ...effectsConfigSig(), ...patch };
+      effectsConfigSig.set(next);
+      if (patch.motionPreset) {
+        motionSig.set(patch.motionPreset);
+        calmForceSig.set(patch.motionPreset === "calm");
+      }
+    },
+    applyTheme,
+    setLook: (codeOrUrl) => {
+      const decoded = themeFromLucentLook(codeOrUrl);
+      if (!decoded) return false;
+      applyTheme(decoded);
+      return true;
+    },
   };
 
   return <LucentContext.Provider value={value}>{props.children}</LucentContext.Provider>;

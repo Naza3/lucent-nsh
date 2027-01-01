@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ComponentWall from "../../components/ComponentWall.astro";
+import { withBase } from "../../lib/paths.ts";
+---
+
+<BaseLayout
+  title="Components — Lucent NSH"
+  description="Browse all 22 Lucent NSH frosted-glass primitives, visual effects, desktop shell widgets, recipes, and nsh-ui interop helpers."
+  activeNav="components"
+>
+  <div class="border-b" style="border-color: var(--border);">
+    <div class="mx-auto max-w-[1380px] px-4 sm:px-6 pt-10 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="space-y-2 max-w-2xl">
+        <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);" data-en="Component Directory" data-zh="组件与配方目录">
+          组件与配方目录
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight" data-en="Components & Desktop Shell Recipes" data-zh="组件与桌面场景配方">
+          组件与桌面场景配方
+        </h1>
+        <p class="text-sm leading-relaxed" style="color: var(--muted-foreground);" data-en="Every Lucent primitive complements official nsh-ui controls. Click any entry to inspect Desktop/Mobile previews, simulate all 6 OS material tiers, and copy TSX." data-zh="全部原语均面向官方 nsh-ui 深度互补。点击任意卡片进入独立组件页，支持桌面/移动视口切换、6 档跨平台材质模拟与代码一键复制。">
+          全部原语均面向官方 nsh-ui 深度互补。点击任意卡片进入独立组件页，支持桌面/移动视口切换、6 档跨平台材质模拟与代码一键复制。
+        </p>
+      </div>
+      <a href={withBase("/customize")} data-keep-look class="lucent-btn lucent-btn-primary text-xs shrink-0" data-en="Customize Theme & Glass →" data-zh="打开主题与毛玻璃工作室 →">
+        打开主题与毛玻璃工作室 →
+      </a>
+    </div>
+  </div>
+
+  <ComponentWall compactHeading={true} />
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import { withBase } from "../lib/paths.ts";
+---
+
+<footer class="border-t py-10 mt-16" style="border-color: var(--border);">
+  <div class="mx-auto max-w-[1380px] px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs" style="color: var(--muted-foreground);">
+    <div class="space-y-1.5">
+      <div class="font-semibold text-sm" style="color: var(--foreground);">Lucent NSH</div>
+      <p
+        data-en="Frosted-glass material engine, 360° dynamic WCAG themes, visual effects, and desktop shell companion for Native Shell (NSH) & nsh-ui."
+        data-zh="面向 Native Shell (NSH) 与 nsh-ui 的原生毛玻璃材质引擎、360° 动态 WCAG 主题系统、视觉特效层与桌面壳组件库。"
+      >
+        面向 Native Shell (NSH) 与 nsh-ui 的原生毛玻璃材质引擎、360° 动态 WCAG 主题系统、视觉特效层与桌面壳组件库。
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <a href={withBase("/components")} data-keep-look class="hover:underline" data-en="Components" data-zh="组件总览">组件总览</a>
+      <a href={withBase("/customize")} data-keep-look class="hover:underline" data-en="Theme Studio" data-zh="主题工作室">主题工作室</a>
+      <a href={withBase("/colors")} data-keep-look class="hover:underline" data-en="Colors" data-zh="色彩实验室">色彩实验室</a>
+      <a href={withBase("/skill")} data-keep-look class="hover:underline" data-en="Skill & MCP" data-zh="Skill 与 MCP">Skill 与 MCP</a>
+      <a href={withBase("/r/registry.json")} class="font-mono hover:underline">/r/registry.json</a>
+      <a href={withBase("/llms.txt")} class="font-mono hover:underline">/llms.txt</a>
+      <a href={withBase("/llms-full.txt")} class="font-mono hover:underline">/llms-full.txt</a>
+      <a href="https://github.com/native-shell/nsh-ui" target="_blank" rel="noopener noreferrer" class="hover:underline">nsh-ui</a>
+      <a href="https://github.com/Naza3/lucent-nsh" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub</a>
+    </div>
+  </div>
+</footer>

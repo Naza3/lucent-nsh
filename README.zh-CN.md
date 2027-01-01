@@ -11,19 +11,20 @@
 [![Zero Dependencies](https://img.shields.io/badge/%E6%A0%B8%E5%BF%83%E5%B1%82%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-0-0EA5E9?style=flat-square)](#安装)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
-[**在线交互游乐场 ↗**](https://naza3.github.io/lucent-nsh/) · [English](./README.md) · **简体中文**
+[**官方网站 ↗**](https://naza3.github.io/lucent-nsh/) · [**毛玻璃主题工作室 ↗**](https://naza3.github.io/lucent-nsh/customize) · [**组件目录 ↗**](https://naza3.github.io/lucent-nsh/components) · [English](./README.md) · **简体中文**
 
 </div>
 
 ---
 
-**Lucent**（意为“透光微芒”）v0.2 定位为 [Native Shell (NSH)](https://github.com/longbridge/nsh) 与官方组件库 [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui) 的 **专属原生玻璃材质、动态取色、视觉特效与桌面外壳增强层**。
+**Lucent**（意为“透光微芒”）v0.3 定位为 [Native Shell (NSH)](https://github.com/longbridge/nsh) 与官方组件库 [`native-shell/nsh-ui`](https://github.com/native-shell/nsh-ui) 的 **专属原生毛玻璃材质引擎、可定制 360° 动态主题工作室、视觉特效层与桌面外壳增强套件**。
 
-在 v0.2 中，我们主动移除了与 `nsh-ui` 重叠的通用表单/表格/基础弹层，将精力 100% 聚焦在官方中性组件库不会覆盖的四大差异化能力：
+我们主动与官方 `nsh-ui` 形成 100% 互补，聚焦中性基础组件库不会覆盖的五大差异化能力：
+- **含毛玻璃与特效的自定义主题系统（Unified `theme.json` + `?look=l...` 短码）**：在[主题与毛玻璃工作室](https://naza3.github.io/lucent-nsh/customize)中同时定制色彩、字体、圆角、图标库以及 **模糊半径（`blurPx`）、饱和度、Apple Liquid Glass `regular`/`clear`、透光浓度、1px 顶部高光棱线、嵌套策略与特效组合**；导出的一份 `theme.json` 同时驱动 `nsh-ui` 全部 55 个组件与 Lucent 玻璃特效，或直接 `<LucentProvider look="l..." />` 一行加载。
 - **核心四层零外部依赖**：`lucent-nsh/theme`、`lucent-nsh/glass`、`lucent-nsh/effects`、`lucent-nsh/shell` 均为纯 TSX，零 Rust 编译成本、支持即时热更新与 OTA。
-- **一键实时驱动 `nsh-ui` 全量 55 个组件**：`LucentProvider` 依据单一 `seedHue`（`0–360°`）实时生成 170+ 条通过 WCAG 校验的 `nsh-ui` Token，并通过 NSH 原生 `setTheme()` 自动同步到全部 `nsh-ui` 组件与 Tailwind 工具类。
+- **一键实时驱动 `nsh-ui` 全量 55 个组件**：`LucentProvider` 依据 `seedHue`（`0–360°`）或 Studio `look` 实时生成 170+ 条通过 WCAG 校验的 `nsh-ui` Token，并通过 NSH 原生 `setTheme()` 自动同步到全部 `nsh-ui` 组件与 Tailwind 工具类。
 - **跨平台原生玻璃材质 + 自动防嵌套双模糊**：自动切换 Apple Liquid Glass（macOS/iOS 26+）、macOS `NSVisualEffectView`、Win11 `HostBackdropBrush`（弹出层自动规避 Win32 残影）、Android 13+ 折射玻璃与 Web `backdropFilter`；内置 `GlassDepthContext` 自动避免嵌套双模糊；通过 `useGlassStyle()` 直接把玻璃材质注入 `nsh-ui` 的 `DialogContent` / `Popover` / `Card`。
-- **高辨识度视觉特效与桌面外壳 HUD**：提供 `SpotlightCard`（指针聚光灯卡片）、`BorderBeam`（UI 线程 30Hz 流光边框）、`AuroraBackdrop`（动态极光背景）、`Tactile`、`IslandBar`、`DynamicPill`（`sharedBounds` 灵动岛）、`DockBar`、`FloatingToolbar`（悬浮工具条）、`GlassSidebar`（毛玻璃侧边栏）、`QuickTile`、`PillSlider`、2D Canvas 遥测与 `MediaCard`。
+- **完整 AI Agent 生态**：支持 `npx skills add Naza3/lucent-nsh` 安装 Skill、零依赖 `node mcp/server.mjs` 本地 MCP（`list_components` / `get_component` / `create_lucent_theme` / `check_usage`）、shadcn 兼容 `/r/registry.json` 与 `/llms.txt`。
 
 ## 效果预览
 

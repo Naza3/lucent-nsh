@@ -40,9 +40,10 @@ export function AuroraBackdrop(props: AuroraBackdropProps): JSX.Element {
 
   const effectiveMode = () => local.mode ?? lucent.mode();
   const effectiveHue = () => local.seedHue ?? lucent.seedHue();
+  const auroraFx = () => lucent.effectsConfig().aurora;
 
   const mesh = computed(() =>
-    deriveBackdropMesh(effectiveHue(), effectiveMode(), local.intensity ?? "balanced"),
+    deriveBackdropMesh(effectiveHue(), effectiveMode(), local.intensity ?? auroraFx().intensity),
   );
 
   const sheenGradient = computed(() => {
@@ -53,10 +54,13 @@ export function AuroraBackdrop(props: AuroraBackdropProps): JSX.Element {
     return `radial-gradient(64% 52% at 74% 18%, ${rgbToCss(rgb, alpha)} 0%, transparent 72%)`;
   });
 
+  const isAuroraVisible = () =>
+    auroraFx().enabled && lucent.surfaceStyle() !== "contrast";
+
   const shouldAnimate = () =>
-    local.animated !== false &&
-    !lucent.isReducedMotion() &&
-    lucent.surfaceStyle() !== "contrast";
+    isAuroraVisible() &&
+    (local.animated ?? auroraFx().animated) &&
+    !lucent.isReducedMotion();
 
   return (
     <View
@@ -65,17 +69,15 @@ export function AuroraBackdrop(props: AuroraBackdropProps): JSX.Element {
         {
           position: "relative",
           flex: 1,
-          backgroundColor:
-            lucent.surfaceStyle() === "contrast"
-              ? lucent.palette().background
-              : mesh().backgroundColor,
-          backgroundImage:
-            lucent.surfaceStyle() === "contrast" ? undefined : mesh().backgroundImage,
+          backgroundColor: !isAuroraVisible()
+            ? lucent.palette().background
+            : mesh().backgroundColor,
+          backgroundImage: !isAuroraVisible() ? undefined : mesh().backgroundImage,
         },
         local.style,
       ]}
     >
-      {lucent.surfaceStyle() !== "contrast" ? (
+      {isAuroraVisible() ? (
         <View
           accessibilityElementsHidden
           style={{

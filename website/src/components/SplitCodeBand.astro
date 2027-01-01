@@ -1,0 +1,324 @@
+---
+---
+
+<section class="mx-auto max-w-[1380px] px-4 sm:px-6 py-16 lg:py-20 border-b" style="border-color: var(--border);">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div class="space-y-2">
+      <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);" data-en="Composable by Design" data-zh="原生组合范式">
+        原生组合范式
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-en="Write standard nsh-ui. Wrap with Lucent Glass." data-zh="标准 nsh-ui 语法，一行注入原生毛玻璃与特效。">
+        标准 nsh-ui 语法，一行注入原生毛玻璃与特效。
+      </h2>
+    </div>
+
+    <div class="inline-flex flex-wrap rounded-xl p-1 border gap-1" style="border-color: var(--border); background: var(--secondary);">
+      <button type="button" data-code-tab="provider" class="rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer">LucentProvider</button>
+      <button type="button" data-code-tab="hook" class="rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer">useGlassStyle</button>
+      <button type="button" data-code-tab="effects" class="rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer">Effects FX</button>
+      <button type="button" data-code-tab="json" class="rounded-lg px-3 py-1.5 text-xs font-mono cursor-pointer">theme.json</button>
+    </div>
+  </div>
+
+  <!-- Split Code <-> Live Preview Frame -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 rounded-3xl border overflow-hidden" style="border-color: var(--border); background: var(--lucent-solid-surface);">
+    <!-- Left: Numbered Source Code Panel -->
+    <div class="lg:col-span-6 flex flex-col border-b lg:border-b-0 lg:border-r" style="border-color: var(--border);">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b text-xs font-mono" style="border-color: var(--border); color: var(--muted-foreground);">
+        <span id="split-filename">App.tsx</span>
+        <button
+          id="split-copy-btn"
+          type="button"
+          class="rounded-md px-2.5 py-1 text-[11px] font-sans font-medium cursor-pointer"
+          style="background: var(--secondary); color: var(--foreground);"
+          data-en="Copy Code"
+          data-zh="复制代码"
+        >
+          复制代码
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-4 text-[12.5px] leading-6 font-mono max-h-[420px]">
+        <pre id="split-code-pre" class="m-0 whitespace-pre" style="color: var(--foreground);"></pre>
+      </div>
+    </div>
+
+    <!-- Right: Synchronized Live Running Preview -->
+    <div
+      class="lg:col-span-6 lucent-stage p-6 sm:p-8 flex items-center justify-center min-h-[360px]"
+      data-lucent-stage
+      data-wallpaper="aurora"
+    >
+      <!-- Preview 1: LucentProvider + nsh-ui -->
+      <div data-code-preview="provider" class="w-full max-w-md lucent-glass p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-semibold">Release Workspace</div>
+            <div class="text-xs" style="color: var(--muted-foreground);">Synced live via setTheme()</div>
+          </div>
+          <span class="rounded-full px-2.5 py-0.5 text-[11px] font-mono font-medium" style="background: var(--accent); color: var(--foreground);" id="split-live-badge">
+            glass
+          </span>
+        </div>
+
+        <div class="space-y-2.5">
+          <input class="lucent-input w-full" value="Lucent Aurora v0.3" aria-label="Theme Name" />
+          <div class="flex items-center justify-between lucent-nested px-3.5 py-2.5">
+            <span class="text-xs font-medium" data-en="Auto Nested-Blur Guard" data-zh="嵌套防双重模糊保护">嵌套防双重模糊保护</span>
+            <button
+              type="button"
+              id="split-switch-demo"
+              role="switch"
+              aria-checked="true"
+              class="relative h-5 w-9 rounded-full transition-colors cursor-pointer"
+              style="background: var(--primary);"
+            >
+              <span class="block h-4 w-4 rounded-full translate-x-4.5 transition-transform" style="background: var(--primary-foreground);"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" class="lucent-btn lucent-btn-ghost text-xs" data-en="Cancel" data-zh="取消">取消</button>
+          <button type="button" class="lucent-btn lucent-btn-primary text-xs" data-en="Deploy Theme" data-zh="部署主题">部署主题</button>
+        </div>
+      </div>
+
+      <!-- Preview 2: useGlassStyle on nsh-ui Dialog / Card -->
+      <div data-code-preview="hook" class="hidden w-full max-w-md space-y-3">
+        <div class="lucent-glass-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold">nsh-ui &lt;Card style=&#123;glass().style&#125; /&gt;</span>
+            <span class="text-[11px] font-mono opacity-75">tier: within-blur</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);">
+            Zero wrapper views — passes native Liquid Glass / HostBackdrop / backdropFilter straight into official nsh-ui components.
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" class="lucent-btn lucent-btn-primary text-xs">Confirm</button>
+            <button type="button" class="lucent-btn lucent-btn-destructive text-xs">Revoke</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview 3: Effects FX -->
+      <div data-code-preview="effects" class="hidden w-full max-w-md space-y-3">
+        <div class="lucent-glass-card lucent-spotlight p-5 space-y-2">
+          <div class="text-sm font-semibold">SpotlightCard</div>
+          <p class="text-xs" style="color: var(--muted-foreground);">Hover across the glass panel to see dynamic specular tracking.</p>
+        </div>
+        <div class="lucent-beam-shell">
+          <div class="lucent-beam-inner p-4 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold">BorderBeam</div>
+              <div class="text-xs" style="color: var(--muted-foreground);">30Hz UI-thread specular loop</div>
+            </div>
+            <button type="button" class="lucent-btn lucent-btn-primary text-xs">Run</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview 4: Live theme.json summary -->
+      <div data-code-preview="json" class="hidden w-full max-w-md lucent-glass p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold" data-en="Unified Theme Inspector" data-zh="统一主题结构检视">统一主题结构检视</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded-full" style="background: var(--primary); color: var(--primary-foreground);">nsh-ui ✓</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+          <div class="lucent-nested p-2.5">
+            <div class="opacity-65 text-[10px]">cssVars.theme</div>
+            <div id="split-json-theme-count" class="text-sm font-semibold mt-0.5">24 tokens</div>
+          </div>
+          <div class="lucent-nested p-2.5">
+            <div class="opacity-65 text-[10px]">cssVars.light/dark</div>
+            <div id="split-json-color-count" class="text-sm font-semibold mt-0.5">77 × 2</div>
+          </div>
+          <div class="lucent-nested p-2.5">
+            <div class="opacity-65 text-[10px]">lucent.material</div>
+            <div id="split-json-blur" class="text-sm font-semibold mt-0.5">36px · 1.6x</div>
+          </div>
+          <div class="lucent-nested p-2.5">
+            <div class="opacity-65 text-[10px]">WCAG AA Audit</div>
+            <div id="split-json-wcag" class="text-sm font-semibold mt-0.5" style="color: var(--success);">PASS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { copyText, getSnapshot, subscribeLucent } from "../lib/theme-runtime.ts";
+
+  type TabId = "provider" | "hook" | "effects" | "json";
+  let activeTab: TabId = "provider";
+
+  const pre = document.getElementById("split-code-pre");
+  const filenameEl = document.getElementById("split-filename");
+  const copyBtn = document.getElementById("split-copy-btn");
+
+  function rawCodeFor(tab: TabId, snap: ReturnType<typeof getSnapshot>): { file: string; code: string } {
+    const mat = snap.theme.lucent.material;
+    if (tab === "provider") {
+      return {
+        file: "App.tsx",
+        code: `import { LucentProvider, AuroraBackdrop, GlassSurface } from "./packages/index.ts";
+import { Button, Input, Switch } from "nsh-ui";
+
+export function App() {
+  return (
+    <LucentProvider look="${snap.look}" mode="${snap.appearance}">
+      <AuroraBackdrop class="flex-1 p-6 items-center justify-center">
+        <GlassSurface radius="panel" padding={20} class="gap-4 max-w-md">
+          <Input defaultValue="${snap.theme.name}" />
+          <Switch defaultChecked />
+          <Button>Deploy Theme</Button>
+        </GlassSurface>
+      </AuroraBackdrop>
+    </LucentProvider>
+  );
+}`,
+      };
+    }
+    if (tab === "hook") {
+      return {
+        file: "GlassCard.tsx",
+        code: `import { useGlassStyle } from "./packages/glass/index.ts";
+import { Card, CardHeader, CardTitle, CardContent, Button } from "nsh-ui";
+
+export function GlassCard() {
+  const glass = useGlassStyle({ role: "floating", radius: "card" });
+
+  return (
+    <Card style={glass().style}>
+      <CardHeader>
+        <CardTitle>Native Glass × nsh-ui</CardTitle>
+      </CardHeader>
+      <CardContent class="flex-row gap-2">
+        <Button>Confirm</Button>
+        <Button variant="destructive">Revoke</Button>
+      </CardContent>
+    </Card>
+  );
+}`,
+      };
+    }
+    if (tab === "effects") {
+      return {
+        file: "EffectsPanel.tsx",
+        code: `import { SpotlightCard, BorderBeam } from "./packages/effects/index.ts";
+import { Button } from "nsh-ui";
+
+export function EffectsPanel() {
+  return (
+    <View class="gap-3">
+      <SpotlightCard radius="card" padding={20}>
+        <Text class="font-semibold">SpotlightCard</Text>
+      </SpotlightCard>
+      <BorderBeam radius="card" durationMs={${snap.theme.lucent.effects.borderBeam.durationMs || 4600}}>
+        <View class="p-4 flex-row items-center justify-between">
+          <Text class="font-semibold">BorderBeam</Text>
+          <Button>Run</Button>
+        </View>
+      </BorderBeam>
+    </View>
+  );
+}`,
+      };
+    }
+
+    const previewJson = {
+      name: snap.theme.name,
+      look: snap.look,
+      cssVars: {
+        theme: {
+          radius: snap.theme.cssVars.theme.radius,
+          "menu-backdrop-blur": snap.theme.cssVars.theme["menu-backdrop-blur"],
+          "control-height": snap.theme.cssVars.theme["control-height"] ?? "32px",
+          duration: snap.theme.cssVars.theme.duration,
+          "scale-active": snap.theme.cssVars.theme["scale-active"],
+        },
+        dark: {
+          background: snap.theme.cssVars.dark.background,
+          card: snap.theme.cssVars.dark.card,
+          primary: snap.theme.cssVars.dark.primary,
+          "primary-foreground": snap.theme.cssVars.dark["primary-foreground"],
+        },
+      },
+      lucent: {
+        version: 1,
+        material: mat,
+        effects: {
+          motionPreset: snap.theme.lucent.effects.motionPreset,
+          spotlight: snap.theme.lucent.effects.spotlight.enabled,
+          borderBeam: snap.theme.lucent.effects.borderBeam.enabled,
+          aurora: snap.theme.lucent.effects.aurora.enabled,
+        },
+      },
+    };
+    return {
+      file: "theme.json",
+      code: JSON.stringify(previewJson, null, 2),
+    };
+  }
+
+  function renderSplit(snap: ReturnType<typeof getSnapshot>) {
+    const { file, code } = rawCodeFor(activeTab, snap);
+    if (filenameEl) filenameEl.textContent = file;
+    if (pre) {
+      pre.textContent = code
+        .split("\n")
+        .map((line, i) => `${String(i + 1).padStart(2, " ")}  ${line}`)
+        .join("\n");
+    }
+
+    document.querySelectorAll<HTMLButtonElement>("[data-code-tab]").forEach((btn) => {
+      const act = btn.dataset.codeTab === activeTab;
+      btn.style.background = act ? "var(--primary)" : "transparent";
+      btn.style.color = act ? "var(--primary-foreground)" : "var(--muted-foreground)";
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-code-preview]").forEach((el) => {
+      el.classList.toggle("hidden", el.dataset.codePreview !== activeTab);
+    });
+
+    const set = (id: string, text: string) => {
+      const n = document.getElementById(id);
+      if (n) n.textContent = text;
+    };
+    set("split-live-badge", `${snap.theme.lucent.material.surfaceStyle} · ${snap.theme.lucent.material.blurPx}px`);
+    set("split-json-theme-count", `${Object.keys(snap.theme.cssVars.theme).length} tokens`);
+    set("split-json-color-count", `${Object.keys(snap.theme.cssVars.light).length} × 2`);
+    set("split-json-blur", `${snap.theme.lucent.material.blurPx}px · ${snap.theme.lucent.material.saturate}x`);
+    set("split-json-wcag", snap.audit.passesAA ? `PASS (${snap.audit.minRatio}:1)` : `WARN (${snap.audit.minRatio}:1)`);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-code-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTab = (btn.dataset.codeTab as TabId) || "provider";
+      renderSplit(getSnapshot());
+    });
+  });
+
+  copyBtn?.addEventListener("click", async () => {
+    const { code } = rawCodeFor(activeTab, getSnapshot());
+    const ok = await copyText(code);
+    if (!ok || !copyBtn) return;
+    const prev = copyBtn.textContent;
+    copyBtn.textContent = getSnapshot().lang === "zh" ? "已复制 ✓" : "Copied ✓";
+    setTimeout(() => {
+      if (copyBtn) copyBtn.textContent = prev;
+    }, 1500);
+  });
+
+  const sw = document.getElementById("split-switch-demo");
+  sw?.addEventListener("click", () => {
+    const on = sw.getAttribute("aria-checked") === "true";
+    sw.setAttribute("aria-checked", String(!on));
+    sw.style.background = !on ? "var(--primary)" : "var(--lucent-track)";
+    const thumb = sw.querySelector("span");
+    if (thumb) thumb.style.transform = !on ? "translateX(18px)" : "translateX(2px)";
+  });
+
+  subscribeLucent(renderSplit);
+  renderSplit(getSnapshot());
+</script>

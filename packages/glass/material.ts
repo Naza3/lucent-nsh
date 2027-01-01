@@ -1,5 +1,6 @@
 import { platform } from "nsh";
 import type { LucentPalette } from "../theme/derive.ts";
+import type { LucentGlassConfig } from "../theme/studio.ts";
 import {
   buildGlassSurfaceSpecPure,
   resolveMaterialTier,
@@ -39,6 +40,7 @@ export function buildGlassSurfaceSpec(params: {
   nested?: boolean;
   env?: PlatformProbe;
   materialOverride?: ResolvedMaterialTier;
+  glassConfig?: Partial<LucentGlassConfig>;
 }): ResolvedGlassSpec {
   return buildGlassSurfaceSpecPure({
     ...params,

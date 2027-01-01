@@ -1,0 +1,189 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const huePresets = [
+  { hue: 0, label: "Crimson 0°" },
+  { hue: 34, label: "Amber 34°" },
+  { hue: 68, label: "Citrine 68°" },
+  { hue: 145, label: "Emerald 145°" },
+  { hue: 192, label: "Arctic 192°" },
+  { hue: 215, label: "Apple Sky 215°" },
+  { hue: 250, label: "Lavender 250°" },
+  { hue: 286, label: "Nebula 286°" },
+  { hue: 338, label: "Sakura 338°" },
+];
+---
+
+<BaseLayout
+  title="360° Dynamic Color & WCAG Contrast Lab — Lucent NSH"
+  description="Interactive 360° continuous hue palette derivation and frosted-glass WCAG AA/AAA compositeOver legibility lab."
+  activeNav="colors"
+>
+  <div class="mx-auto max-w-[1380px] px-4 sm:px-6 py-10 space-y-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="space-y-2 max-w-2xl">
+        <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);" data-en="360° WCAG Palette Engine" data-zh="360° 动态色彩与对比度实验室">
+          360° 动态色彩与对比度实验室
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight" data-en="Every hue on the wheel, contrast-clamped for frosted glass." data-zh="色轮上的任意一度，自动通过毛玻璃 WCAG 对比度约束。">
+          色轮上的任意一度，自动通过毛玻璃 WCAG 对比度约束。
+        </h1>
+        <p class="text-sm leading-relaxed" style="color: var(--muted-foreground);" data-en="Drag across all 360 degrees or click any swatch to copy its exact derived color token. Every primary, foreground, destructive, and glass alpha stop is solved mathematically in real time." data-zh="拖动 360° 色相条，即时预览亮/暗双模式与毛玻璃半透明叠加态下的全部推导色板，点击任意色块直接复制色值。">
+          拖动 360° 色相条，即时预览亮/暗双模式与毛玻璃半透明叠加态下的全部推导色板，点击任意色块直接复制色值。
+        </p>
+      </div>
+
+      <button id="colors-apply-site" type="button" class="lucent-btn lucent-btn-primary text-xs shrink-0" data-en="Apply This Hue to Whole Site" data-zh="将当前色相应用到整站">
+        将当前色相应用到整站
+      </button>
+    </div>
+
+    <!-- Hue Controls -->
+    <div class="lucent-glass-card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="colors-hue-chip" class="h-7 w-7 rounded-full border border-white/25" style="background: var(--primary);"></span>
+          <div>
+            <div class="text-sm font-semibold font-mono" id="colors-hue-title">seedHue: 250°</div>
+            <div class="text-xs" style="color: var(--muted-foreground);" id="colors-wcag-summary">Dark & Light WCAG AA Verified</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          {huePresets.map((hp) => (
+            <button
+              type="button"
+              data-color-hue={hp.hue}
+              class="rounded-full border px-2.5 py-1 text-[11px] font-mono cursor-pointer"
+              style="border-color: var(--border); background: var(--secondary); color: var(--foreground);"
+            >
+              {hp.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <input id="colors-hue-slider" type="range" min="0" max="359" value="250" class="lucent-hue-range" aria-label="Color Lab Hue" />
+    </div>
+
+    <!-- Side-by-Side Dark & Light Token Swatch Boards -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="rounded-3xl border p-5 space-y-4" style="border-color: var(--border); background: #0e0e14; color: #f6f6f8;">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold">Dark Glass Palette</h2>
+          <span id="colors-dark-score" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white/10">AA ✓</span>
+        </div>
+        <div id="colors-dark-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="rounded-3xl border p-5 space-y-4" style="border-color: var(--border); background: #f4f4f8; color: #16161a;">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold">Light Glass Palette</h2>
+          <span id="colors-light-score" class="text-xs font-mono px-2 py-0.5 rounded-full bg-black/10">AA ✓</span>
+        </div>
+        <div id="colors-light-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    composeLucentTheme,
+    DEFAULT_STUDIO_CHOICES,
+    deriveLucentPalette,
+    evaluateThemeContrast,
+  } from "../../../packages/theme/index.ts";
+  import { copyText, getSnapshot, updateChoices } from "../lib/theme-runtime.ts";
+
+  let activeHue = getSnapshot().theme.lucent.seed.hue;
+  const slider = document.getElementById("colors-hue-slider") as HTMLInputElement | null;
+
+  function renderPaletteSide(containerId: string, mode: "dark" | "light", hue: number) {
+    const p = deriveLucentPalette({ seedHue: hue, mode, surfaceStyle: "glass" });
+    const swatches: [string, string][] = [
+      ["primary", p.primary],
+      ["primaryBright", p.primaryBright],
+      ["primaryForeground", p.primaryForeground],
+      ["primarySoft", p.primarySoft],
+      ["background", p.background],
+      ["glassTop", p.glassTop],
+      ["glassBot", p.glassBot],
+      ["solidSurface", p.solidSurface],
+      ["popoverSurface", p.popoverSurface],
+      ["good", p.good],
+      ["warn", p.warn],
+      ["bad", p.bad],
+    ];
+    const grid = document.getElementById(containerId);
+    if (!grid) return;
+    grid.innerHTML = swatches
+      .map(
+        ([name, val]) => `
+        <button type="button" data-swatch-copy="${val}" class="rounded-xl p-2.5 text-left border transition-transform active:scale-95 cursor-pointer" style="border-color:${
+          mode === "dark" ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)"
+        };background:${mode === "dark" ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.75)"}">
+          <div class="h-10 rounded-lg mb-2 border" style="background:${val};border-color:${
+            mode === "dark" ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.08)"
+          }"></div>
+          <div class="text-[11px] font-semibold truncate">${name}</div>
+          <div class="text-[10px] font-mono opacity-70 truncate">${val}</div>
+        </button>`,
+      )
+      .join("");
+
+    grid.querySelectorAll<HTMLButtonElement>("[data-swatch-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const val = btn.dataset.swatchCopy ?? "";
+        if (await copyText(val)) {
+          const valEl = btn.querySelectorAll("div")[2];
+          if (valEl) {
+            const orig = valEl.textContent;
+            valEl.textContent = "Copied ✓";
+            setTimeout(() => (valEl.textContent = orig), 1100);
+          }
+        }
+      });
+    });
+  }
+
+  function renderColors() {
+    if (slider) slider.value = String(activeHue);
+    const title = document.getElementById("colors-hue-title");
+    if (title) title.textContent = `seedHue: ${activeHue}°`;
+
+    const theme = composeLucentTheme({ ...DEFAULT_STUDIO_CHOICES, accentPreset: "hue", hue: activeHue });
+    const audit = evaluateThemeContrast(theme);
+    const chip = document.getElementById("colors-hue-chip");
+    if (chip) chip.style.background = theme.cssVars.dark.primary;
+
+    const sum = document.getElementById("colors-wcag-summary");
+    if (sum) sum.textContent = `WCAG ${audit.passesAA ? "AA PASS" : "WARN"} · min ratio ${audit.minRatio}:1`;
+
+    const darkScore = document.getElementById("colors-dark-score");
+    if (darkScore) darkScore.textContent = `glass text ${audit.dark[0].ratio}:1 (${audit.dark[0].level})`;
+    const lightScore = document.getElementById("colors-light-score");
+    if (lightScore) lightScore.textContent = `glass text ${audit.light[0].ratio}:1 (${audit.light[0].level})`;
+
+    renderPaletteSide("colors-dark-grid", "dark", activeHue);
+    renderPaletteSide("colors-light-grid", "light", activeHue);
+  }
+
+  slider?.addEventListener("input", () => {
+    activeHue = Number(slider.value);
+    renderColors();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-color-hue]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeHue = Number(btn.dataset.colorHue);
+      renderColors();
+    });
+  });
+
+  document.getElementById("colors-apply-site")?.addEventListener("click", () => {
+    updateChoices({ accentPreset: "hue", hue: activeHue });
+  });
+
+  renderColors();
+</script>

@@ -45,8 +45,13 @@ export function BorderBeam(props: BorderBeamProps): JSX.Element {
   const bw = () => Math.max(1, local.borderWidth ?? 1.5);
   const innerRadius = () => Math.max(0, outerRadius() - bw());
 
+  const beamFx = () => lucent.effectsConfig().borderBeam;
+
   const animate = () =>
-    !local.disabled && !lucent.isReducedMotion() && lucent.surfaceStyle() !== "contrast";
+    !local.disabled &&
+    beamFx().enabled &&
+    !lucent.isReducedMotion() &&
+    lucent.surfaceStyle() !== "contrast";
 
   const beamGradient = () => {
     const mode = lucent.mode();
@@ -86,9 +91,10 @@ export function BorderBeam(props: BorderBeamProps): JSX.Element {
             bottom: "-60%",
             left: "-60%",
             pointerEvents: "none",
+            opacity: beamFx().opacity,
             backgroundImage: beamGradient(),
             animationName: "spin",
-            animationDuration: local.durationMs ?? 4600,
+            animationDuration: local.durationMs ?? (beamFx().durationMs || 4600),
             animationTimingFunction: "linear",
             animationIterationCount: "infinite",
             animationFrameRate: lucent.motion().telemetryFrameRate,

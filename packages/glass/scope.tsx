@@ -6,15 +6,19 @@ import {
   LUCENT_MOTION,
   LUCENT_RADII,
   normalizeHue,
+  themeFromLucentLook,
   toNshUiScopeTokens,
   type LucentButtonShape,
   type LucentColorMode,
+  type LucentEffectsConfig,
+  type LucentGlassConfig,
   type LucentMotionPreset,
   type LucentMotionTokens,
   type LucentPalette,
   type LucentRadiusScale,
   type LucentRadiusTokens,
   type LucentSurfaceStyle,
+  type LucentThemeFile,
   type NshThemeJson,
   type NshUiScopeTokens,
 } from "../theme/index.ts";
@@ -22,6 +26,14 @@ import type { ResolvedMaterialTier } from "./material.ts";
 import { LucentContext, useLucent, type LucentContextValue } from "./provider.tsx";
 
 export interface LucentThemeScopeProps {
+  /** Optional exported `LucentThemeFile` scoped strictly to this subtree. */
+  theme?: LucentThemeFile;
+  /** Optional Theme Studio Base62 short code (`l...`) scoped strictly to this subtree. */
+  look?: string;
+  /** Optional partial frosted-glass material override for this subtree. */
+  glass?: Partial<LucentGlassConfig>;
+  /** Optional partial visual-effects override for this subtree. */
+  effects?: Partial<LucentEffectsConfig>;
   /** Override seed hue (0..360°) for this subtree. Inherits parent when omitted. */
   seedHue?: number;
   /** Override color mode for this subtree. Inherits parent when omitted. */
@@ -40,30 +52,41 @@ export interface LucentThemeScopeProps {
 }
 
 /**
- * Local subtree theme override for Lucent components (parallels `nsh-ui`'s `<ThemeScope>`).
- * Any unset prop reactively inherits from the enclosing `LucentProvider` or outer `LucentThemeScope`.
- *
- * Pair with `useLucentScopeTokens()` to apply the exact same scoped palette to nested `nsh-ui` components:
- * ```tsx
- * <LucentThemeScope seedHue={36} mode="dark">
- *   <ThemeScope tokens={scopeTokens()} appearance="dark">...</ThemeScope>
- * </LucentThemeScope>
- * ```
+ * Local subtree theme, frosted-glass material, and visual-effects override for Lucent components
+ * (parallels `nsh-ui`'s `<ThemeScope>`). Any unset prop reactively inherits from the enclosing
+ * `LucentProvider` or outer `LucentThemeScope`.
  */
 export function LucentThemeScope(props: LucentThemeScopeProps): JSX.Element {
   const parent = useLucent();
 
-  const scopedHue = computed<number>(() =>
-    props.seedHue !== undefined ? normalizeHue(props.seedHue) : parent.seedHue(),
+  const resolvedScopedTheme = computed<LucentThemeFile | null>(
+    () => props.theme ?? (props.look ? themeFromLucentLook(props.look) : null),
   );
+
+  const scopedHue = computed<number>(() => {
+    if (props.seedHue !== undefined) return normalizeHue(props.seedHue);
+    const t = resolvedScopedTheme();
+    return t ? normalizeHue(t.lucent.seed.hue) : parent.seedHue();
+  });
   const scopedMode = computed<LucentColorMode>(() => props.mode ?? parent.mode());
-  const scopedSurface = computed<LucentSurfaceStyle>(() => props.surfaceStyle ?? parent.surfaceStyle());
-  const scopedMotionPreset = computed<LucentMotionPreset>(
-    () => props.motionPreset ?? parent.motionPreset(),
-  );
-  const scopedRadiusScale = computed<LucentRadiusScale>(
-    () => props.radiusScale ?? parent.radiusScale(),
-  );
+  const scopedSurface = computed<LucentSurfaceStyle>(() => {
+    if (props.surfaceStyle) return props.surfaceStyle;
+    if (props.glass?.surfaceStyle) return props.glass.surfaceStyle;
+    const t = resolvedScopedTheme();
+    return t ? t.lucent.material.surfaceStyle : parent.surfaceStyle();
+  });
+  const scopedMotionPreset = computed<LucentMotionPreset>(() => {
+    if (props.motionPreset) return props.motionPreset;
+    if (props.effects?.motionPreset) return props.effects.motionPreset;
+    const t = resolvedScopedTheme();
+    return t ? t.lucent.effects.motionPreset : parent.motionPreset();
+  });
+  const scopedRadiusScale = computed<LucentRadiusScale>(() => {
+    if (props.radiusScale) return props.radiusScale;
+    const t = resolvedScopedTheme();
+    if (t) return t.lucent.seed.density === "compact" ? "compact" : "lucent";
+    return parent.radiusScale();
+  });
   const scopedButtonShape = computed<LucentButtonShape>(
     () => props.buttonShape ?? parent.buttonShape(),
   );
@@ -74,28 +97,58 @@ export function LucentThemeScope(props: LucentThemeScopeProps): JSX.Element {
     () => props.materialOverride ?? parent.materialOverride(),
   );
 
-  const scopedPalette = computed<LucentPalette>(() =>
-    deriveLucentPalette({
+  const scopedGlassConfig = computed<LucentGlassConfig>(() => ({
+    ...parent.glassConfig(),
+    ...resolvedScopedTheme()?.lucent.material,
+    ...props.glass,
+    surfaceStyle: scopedSurface(),
+  }));
+
+  const scopedEffectsConfig = computed<LucentEffectsConfig>(() => ({
+    ...parent.effectsConfig(),
+    ...resolvedScopedTheme()?.lucent.effects,
+    ...props.effects,
+    motionPreset: scopedReducedMotion() ? "calm" : scopedMotionPreset(),
+  }));
+
+  const scopedPalette = computed<LucentPalette>(() => {
+    const gc = scopedGlassConfig();
+    const t = resolvedScopedTheme();
+    return deriveLucentPalette({
       seedHue: scopedHue(),
+      seedSaturation: t?.lucent.seed.saturation,
       mode: scopedMode(),
-      surfaceStyle: scopedSurface(),
-    }),
-  );
+      surfaceStyle: gc.surfaceStyle,
+      baseTone: t?.lucent.seed.baseTone,
+      tintDensity: gc.tintDensity,
+      specularRim: gc.specularRim,
+      rimOpacity: gc.rimOpacity,
+    });
+  });
 
   const scopedRadii = computed<LucentRadiusTokens>(() => LUCENT_RADII[scopedRadiusScale()]);
   const scopedMotion = computed<LucentMotionTokens>(() =>
     scopedReducedMotion() ? LUCENT_MOTION.calm : LUCENT_MOTION[scopedMotionPreset()],
   );
-  const scopedNshUiTheme = computed<NshThemeJson>(() =>
-    buildNshUiThemeJson({
+  const scopedNshUiTheme = computed<NshThemeJson>(() => {
+    const gc = scopedGlassConfig();
+    const t = resolvedScopedTheme();
+    return buildNshUiThemeJson({
+      name: t?.name ?? "Lucent Scope",
       seedHue: scopedHue(),
-      surfaceStyle: scopedSurface(),
+      seedSaturation: t?.lucent.seed.saturation,
+      surfaceStyle: gc.surfaceStyle,
+      baseTone: t?.lucent.seed.baseTone,
+      tintDensity: gc.tintDensity,
+      specularRim: gc.specularRim,
+      rimOpacity: gc.rimOpacity,
+      blurPx: gc.blurPx,
       motionPreset: scopedMotionPreset(),
       radiusScale: scopedRadiusScale(),
       buttonShape: scopedButtonShape(),
       reducedMotion: scopedReducedMotion(),
-    }),
-  );
+    });
+  });
 
   const value: LucentContextValue = {
     ...parent,
@@ -110,6 +163,8 @@ export function LucentThemeScope(props: LucentThemeScopeProps): JSX.Element {
     radii: scopedRadii,
     motion: scopedMotion,
     materialOverride: scopedMaterialOverride,
+    glassConfig: scopedGlassConfig,
+    effectsConfig: scopedEffectsConfig,
     nshUiTheme: scopedNshUiTheme,
   };
 
@@ -125,15 +180,20 @@ export function useLucentScopeTokens(options?: {
   lockMode?: boolean;
 }): Accessor<NshUiScopeTokens> {
   const lucent = useLucent();
-  return computed<NshUiScopeTokens>(() =>
-    toNshUiScopeTokens({
+  return computed<NshUiScopeTokens>(() => {
+    const gc = lucent.glassConfig();
+    return toNshUiScopeTokens({
       seedHue: lucent.seedHue(),
-      surfaceStyle: lucent.surfaceStyle(),
+      surfaceStyle: gc.surfaceStyle,
+      tintDensity: gc.tintDensity,
+      specularRim: gc.specularRim,
+      rimOpacity: gc.rimOpacity,
+      blurPx: gc.blurPx,
       motionPreset: lucent.motionPreset(),
       radiusScale: lucent.radiusScale(),
       buttonShape: lucent.buttonShape(),
       reducedMotion: lucent.isReducedMotion(),
       mode: options?.lockMode ? lucent.mode() : undefined,
-    }),
-  );
+    });
+  });
 }

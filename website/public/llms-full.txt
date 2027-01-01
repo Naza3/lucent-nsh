@@ -1,0 +1,692 @@
+# Lucent NSH
+
+> Frosted-glass material engine, 360° dynamic WCAG wallpaper-tint themes, visual effects, and desktop shell companion for `native-shell/nsh-ui`.
+
+- Website & Theme Studio: https://naza3.github.io/lucent-nsh/
+- Customize Frosted-Glass Themes: https://naza3.github.io/lucent-nsh/customize
+- Component Explorer: https://naza3.github.io/lucent-nsh/components
+- 360° WCAG Color Lab: https://naza3.github.io/lucent-nsh/colors
+- Agent Skill & MCP Setup: https://naza3.github.io/lucent-nsh/skill
+- Style Registry Index: https://naza3.github.io/lucent-nsh/r/registry.json
+- Unified Theme Schema: https://naza3.github.io/lucent-nsh/r/schema.json
+- Full Documentation (single file): https://naza3.github.io/lucent-nsh/llms-full.txt
+
+## Install Agent Skill
+
+```bash
+npx skills add Naza3/lucent-nsh
+```
+
+## Quick Start (Unified Theme + Frosted Glass + nsh-ui)
+
+```tsx
+import { LucentProvider, GlassSurface, AuroraBackdrop } from "./packages/index.ts";
+import { Button } from "nsh-ui";
+
+// Pass either a full exported theme.json (`theme={myTheme}`) or a Studio Base62 look code (`look="l..."`)
+<LucentProvider look="l86MFOaIJU" mode="system">
+  <AuroraBackdrop>
+    <GlassSurface radius="panel" padding={24}>
+      <Button>Synced with nsh-ui</Button>
+    </GlassSurface>
+  </AuroraBackdrop>
+</LucentProvider>
+```
+
+## Curated Glass Presets (`/r/<id>.json`)
+
+- **Lucent Aurora** (`lucent-aurora`, look `l86MFOaIJU`): Signature 36px frosted lavender glass with specular rim and aurora sheen — https://naza3.github.io/lucent-nsh/r/lucent-aurora.json
+- **Apple Liquid** (`apple-liquid`, look `l1pt8r0Acnx`): Airy macOS 26 clear liquid refraction with 44px blur and sky-blue pills — https://naza3.github.io/lucent-nsh/r/apple-liquid.json
+- **Frost Minimal** (`frost-minimal`, look `l2jAp4X2anK`): Crisp zinc neutral frost, refined 28px blur, bold menus, Geist typography — https://naza3.github.io/lucent-nsh/r/frost-minimal.json
+- **Obsidian HUD** (`obsidian-glass`, look `l9RhC2wRvv`): Dense smoked slate glass with vivid nebula-violet beams and spotlight glare — https://naza3.github.io/lucent-nsh/r/obsidian-glass.json
+- **Sakura Mist** (`sakura-mist`, look `l9LUlXx6Iu`): Plush rose-tinted mist glass, 16px soft corners, Figtree display face — https://naza3.github.io/lucent-nsh/r/sakura-mist.json
+- **Emerald Telemetry** (`emerald-hud`, look `lDPl43mtxoL`): Compact 28px desktop shell telemetry density with jade-emerald frosted accents — https://naza3.github.io/lucent-nsh/r/emerald-hud.json
+- **Amber Editorial** (`amber-studio`, look `l44wj6f8zsk`): Warm stone glass paired with editorial serif headings and calm atmospheric light — https://naza3.github.io/lucent-nsh/r/amber-studio.json
+- **High Contrast AAA** (`high-contrast`, look `l5zILv8LD0x`): Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion — https://naza3.github.io/lucent-nsh/r/high-contrast.json
+
+## Component Catalog (23 entries)
+
+- **LucentProvider** (`glass`, `packages/glass/provider.tsx`): Root theme, frosted-glass material, effects, and live nsh-ui setTheme() sync provider. — https://naza3.github.io/lucent-nsh/components/lucent-provider
+- **GlassSurface** (`glass`, `packages/glass/glass-surface.tsx`): Cross-platform native frosted glass container with automatic nested-blur prevention. — https://naza3.github.io/lucent-nsh/components/glass-surface
+- **useGlassStyle** (`interop`, `packages/glass/glass-surface.tsx`): Reactive hook that injects Lucent native glass directly into any nsh-ui component. — https://naza3.github.io/lucent-nsh/components/use-glass-style
+- **LucentThemeScope** (`glass`, `packages/glass/scope.tsx`): Isolated subtree theme & glass material override, paired with useLucentScopeTokens(). — https://naza3.github.io/lucent-nsh/components/lucent-theme-scope
+- **ContextTintCard** (`glass`, `packages/glass/glass-surface.tsx`): Nested sub-card with optional contextual hue wash (e.g. album art or status highlight). — https://naza3.github.io/lucent-nsh/components/context-tint-card
+- **LucentWindow** (`glass`, `packages/glass/lucent-window.tsx`): Frameless desktop window helper preconfigured for native behind-window translucency. — https://naza3.github.io/lucent-nsh/components/lucent-window
+- **BackdropWallpaper** (`glass`, `packages/glass/wallpaper.tsx`): Hue-reactive multi-orb diffuse mesh backdrop synchronized with LucentProvider. — https://naza3.github.io/lucent-nsh/components/backdrop-wallpaper
+- **SpotlightCard** (`effects`, `packages/effects/spotlight-card.tsx`): Pointer-tracking specular radial light wash layered over a nested-safe GlassSurface. — https://naza3.github.io/lucent-nsh/components/spotlight-card
+- **BorderBeam** (`effects`, `packages/effects/border-beam.tsx`): UI-thread animated rotating specular border beam with zero JS frame timers. — https://naza3.github.io/lucent-nsh/components/border-beam
+- **AuroraBackdrop** (`effects`, `packages/effects/aurora-backdrop.tsx`): Hue-synchronized ambient aurora canvas with 15Hz UI-thread breathing sheen. — https://naza3.github.io/lucent-nsh/components/aurora-backdrop
+- **Tactile** (`effects`, `packages/effects/tactile.tsx`): Native spring press-scale (`0.94`), hover lift, and pointer bloom interactive wrapper. — https://naza3.github.io/lucent-nsh/components/tactile
+- **IslandBar & GlassIsland** (`shell`, `packages/shell/island-bar.tsx`): Floating desktop taskbar / HUD status bar composed of behind-window glass islands. — https://naza3.github.io/lucent-nsh/components/island-bar
+- **DynamicPill** (`shell`, `packages/shell/dynamic-pill.tsx`): Expandable live-activity capsule that morphs smoothly into a floating glass drawer. — https://naza3.github.io/lucent-nsh/components/dynamic-pill
+- **DockBar** (`shell`, `packages/shell/dock-bar.tsx`): Translucent floating application dock with running indicators and active spring magnification. — https://naza3.github.io/lucent-nsh/components/dock-bar
+- **FloatingToolbar** (`shell`, `packages/shell/floating-toolbar.tsx`): macOS 26 / VisionOS-style floating pill glass toolbar for canvas & editor actions. — https://naza3.github.io/lucent-nsh/components/floating-toolbar
+- **GlassSidebar** (`shell`, `packages/shell/glass-sidebar.tsx`): Translucent desktop navigation rail with grouped sections, badges, and footer slot. — https://naza3.github.io/lucent-nsh/components/glass-sidebar
+- **QuickTile** (`shell`, `packages/shell/quick-tile.tsx`): Control Center tactile toggle tile with active accent fill and status subtitle. — https://naza3.github.io/lucent-nsh/components/quick-tile
+- **PillSlider** (`shell`, `packages/shell/pill-slider.tsx`): Thick macOS Control Center capsule slider for volume, brightness, and blur tuning. — https://naza3.github.io/lucent-nsh/components/pill-slider
+- **TelemetryRing & Sparkline** (`shell`, `packages/shell/telemetry.tsx`): Vector gauge rings, live sparklines, and activity heatmaps synchronized to chart tokens. — https://naza3.github.io/lucent-nsh/components/telemetry
+- **MediaCard** (`shell`, `packages/shell/media-card.tsx`): Album-hue contextual-tinted now-playing glass card with transport controls. — https://naza3.github.io/lucent-nsh/components/media-card
+- **QuickSettingsPanel** (`recipes`, `packages/recipes/quick-settings.tsx`): Complete Control Center recipe combining QuickTile, PillSlider, MediaCard, and nsh-ui Switch. — https://naza3.github.io/lucent-nsh/components/quick-settings-panel
+- **LauncherPalette** (`recipes`, `packages/recipes/launcher-palette.tsx`): Raycast / Spotlight-style frosted command launcher with built-in safe arithmetic evaluator. — https://naza3.github.io/lucent-nsh/components/launcher-palette
+- **HomeHub** (`recipes`, `packages/recipes/home-hub.tsx`): Multi-widget desktop dashboard combining clock, WeekCalendar, Agenda, Telemetry, and Todos. — https://naza3.github.io/lucent-nsh/components/home-hub
+
+
+---
+
+# Full Component API & Usage Reference
+
+## LucentProvider (`lucent-provider`)
+
+- Category: Glass Engine
+- Source: `packages/glass/provider.tsx`
+- Tokens: `background`, `foreground`, `primary`, `card`, `menu-backdrop-blur`, `radius`, `duration`, `scale-active`
+
+Accepts either granular props (`seedHue`, `surfaceStyle`, `glass`, `effects`), a full exported unified `theme` JSON (`LucentThemeFile`), or a compact Base62 `look` short code (`l...`). Whenever hue, blur, density, or motion changes, it dynamically recomputes WCAG-verified palettes and pushes `cssVars` to NSH via `setTheme()` so all 55 `nsh-ui` components stay synchronized.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `theme` | `LucentThemeFile` | — | Unified theme.json including cssVars + lucent material & effects. |
+| `look` | `string` | — | Base62 short code (`l...`) or shared Studio URL. |
+| `seedHue` | `number \| "system"` | `250` | 0..360° hue seed or live OS accentColor() tracking. |
+| `surfaceStyle` | `"glass" \| "solid" \| "contrast"` | `"glass"` | Global surface material tier. |
+| `glass` | `Partial<LucentGlassConfig>` | — | Override blurPx, saturate, liquidVariant, tintDensity, specularRim. |
+| `syncHostTheme` | `boolean` | `true` | Auto-push cssVars to NSH setTheme() for nsh-ui parity. |
+
+```tsx
+import { LucentProvider, GlassSurface, AuroraBackdrop } from "./packages/index.ts";
+import { Button, Switch } from "nsh-ui";
+
+export function App() {
+  return (
+    <LucentProvider look="l86MFOaIJU" mode="system">
+      <AuroraBackdrop class="p-8 items-center justify-center">
+        <GlassSurface radius="panel" padding={24} class="gap-4 max-w-md">
+          <Text class="text-lg font-semibold text-foreground">Lucent × nsh-ui</Text>
+          <View class="flex-row items-center gap-3">
+            <Button>Launch Action</Button>
+            <Switch defaultChecked />
+          </View>
+        </GlassSurface>
+      </AuroraBackdrop>
+    </LucentProvider>
+  );
+}
+```
+
+---
+
+## GlassSurface (`glass-surface`)
+
+- Category: Glass Engine
+- Source: `packages/glass/glass-surface.tsx`
+- Tokens: `card`, `card-border`, `radius-xl`, `card-shadow`
+
+Automatically selects Apple Liquid Glass (`glassEffect: "regular" | "clear"`) on macOS/iOS 26+, `NSVisualEffectView` on macOS 14–25, Win11 `HostBackdropBrush`, CSS `backdropFilter` on Web/GPUI, and crisp high-contrast or opaque fallbacks on Linux/Win10. Tracks `GlassDepthContext` so nested glass surfaces automatically downgrade to a crisp translucent inner card.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `surfaceRole` | `"floating" \| "behind-window" \| "popover" \| "island"` | `"floating"` | Controls platform backdrop routing (e.g. Win11 HostBackdrop vs popover). |
+| `radius` | `"panel" \| "card" \| "control" \| "pill" \| number` | `"panel"` | Continuous squircle corner radius. |
+| `interactive` | `boolean` | `false` | Enables Apple Liquid Glass interactive swell & specular response. |
+| `allowNestedBlur` | `boolean` | `false` | Opt out of automatic nested-blur downgrade. |
+| `materialOverride` | `ResolvedMaterialTier` | — | Force a specific tier for testing or showcases. |
+
+```tsx
+import { GlassSurface } from "./packages/glass/index.ts";
+
+<GlassSurface surfaceRole="floating" radius="panel" padding={20} interactive>
+  <Text class="text-base font-semibold text-foreground">Outer Frosted Panel</Text>
+  {/* Inner GlassSurface auto-downgrades to crisp translucent card (no double blur!) */}
+  <GlassSurface radius="card" padding={14} class="mt-3">
+    <Text class="text-sm text-muted-foreground">Auto-downgraded nested layer</Text>
+  </GlassSurface>
+</GlassSurface>
+```
+
+---
+
+## useGlassStyle (`use-glass-style`)
+
+- Category: nsh-ui × Glass
+- Source: `packages/glass/glass-surface.tsx`
+- Tokens: `dialog`, `popover`, `card`, `menu-backdrop-blur`
+
+Computes a memoized `ResolvedGlassSpec` (`style`, `tier`, `windowsBackdrop`, `macosBackdrop`) synchronized to `LucentProvider` and `GlassDepthContext`. Pass `glass().style` straight into `nsh-ui`'s `<DialogContent>`, `<Card>`, `<PopoverContent>`, or `<SheetContent>` without wrapper bloat.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `role` | `GlassRole` | `"floating"` | Target glass surface role. |
+| `radius` | `GlassRadiusPreset` | `"panel"` | Corner radius preset or numeric px. |
+| `interactive` | `boolean` | `false` | Interactive Liquid Glass swell mode. |
+
+```tsx
+import { useGlassStyle } from "./packages/glass/index.ts";
+import { Card, CardHeader, CardTitle, CardContent, Button } from "nsh-ui";
+
+export function GlassCardDemo() {
+  const glass = useGlassStyle({ role: "floating", radius: "card" });
+  return (
+    <Card style={glass().style}>
+      <CardHeader>
+        <CardTitle>Native Glass × nsh-ui Card</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Button>Synced Primary Action</Button>
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+---
+
+## LucentThemeScope (`lucent-theme-scope`)
+
+- Category: Glass Engine
+- Source: `packages/glass/scope.tsx`
+- Tokens: `primary`, `card`, `border`, `radius`
+
+Allows any card, inspector panel, or preview frame to override `look`, `theme`, `seedHue`, `mode`, `surfaceStyle`, or `glass` without mutating the root app theme. Pair with `useLucentScopeTokens()` to forward identical `{ light, dark }` tokens to `nsh-ui`'s `<ThemeScope>`.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `look` | `string` | — | Scoped Base62 Theme Studio look code. |
+| `theme` | `LucentThemeFile` | — | Scoped unified theme object. |
+| `seedHue` | `number` | — | Override hue (0..360°) for this subtree. |
+| `surfaceStyle` | `LucentSurfaceStyle` | — | Override glass / solid / contrast locally. |
+| `glass` | `Partial<LucentGlassConfig>` | — | Scoped blurPx / saturate / liquidVariant patch. |
+
+```tsx
+import { LucentThemeScope, useLucentScopeTokens, GlassSurface } from "./packages/glass/index.ts";
+import { ThemeScope, Button } from "nsh-ui";
+
+function ScopedPanel() {
+  const tokens = useLucentScopeTokens({ lockMode: true });
+  return (
+    <ThemeScope tokens={tokens()}>
+      <GlassSurface radius="card" padding={18}>
+        <Button>Amber Scoped Action</Button>
+      </GlassSurface>
+    </ThemeScope>
+  );
+}
+
+<LucentThemeScope seedHue={34} glass={{ blurPx: 44, liquidVariant: "clear" }}>
+  <ScopedPanel />
+</LucentThemeScope>
+```
+
+---
+
+## ContextTintCard (`context-tint-card`)
+
+- Category: Glass Engine
+- Source: `packages/glass/glass-surface.tsx`
+- Tokens: `card`, `border`, `radius-lg`
+
+Designed to sit cleanly inside a `<GlassSurface>` with zero double-blur penalty. Pass an optional `hue` prop (e.g. `36°` warm amber from album cover art) to render a diagonal ambient tint wash.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `hue` | `number` | — | Optional local hue (0..360°) for diagonal contextual tint. |
+| `padding` | `number` | `12` | Inner padding in points. |
+| `radius` | `number` | `radii.card` | Continuous corner radius. |
+
+```tsx
+<GlassSurface radius="panel" padding={16}>
+  <ContextTintCard hue={36} padding={14}>
+    <Text class="font-medium text-foreground">Now Playing · Warm Amber Wash</Text>
+  </ContextTintCard>
+</GlassSurface>
+```
+
+---
+
+## LucentWindow (`lucent-window`)
+
+- Category: Glass Engine
+- Source: `packages/glass/lucent-window.tsx`
+- Tokens: `background`, `radius-xl`
+
+Configures transparent window backgrounds, native macOS titlebar integration, and Windows 11 backdrop hooks so floating launchers, HUDs, and companion utilities render without opaque rectangular frames.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `title` | `string` | — | Window title metadata. |
+| `transparent` | `boolean` | `true` | Enable transparent compositor surface. |
+
+```tsx
+import { LucentWindow, GlassSurface } from "./packages/glass/index.ts";
+
+<LucentWindow title="Lucent Command HUD">
+  <GlassSurface surfaceRole="behind-window" radius="panel" padding={20}>
+    <Text>Transparent Native Window</Text>
+  </GlassSurface>
+</LucentWindow>
+```
+
+---
+
+## BackdropWallpaper (`backdrop-wallpaper`)
+
+- Category: Glass Engine
+- Source: `packages/glass/wallpaper.tsx`
+- Tokens: `background`, `primary`
+
+Uses `deriveBackdropMesh()` to synthesize harmonious dark-mode deep aurora orbs or light-mode pastel atmospheric washes directly from `seedHue`. Automatically collapses to solid high-contrast background in `contrast` mode.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `seedHue` | `number` | — | Optional hue override (defaults to LucentProvider). |
+| `intensity` | `"subtle" \| "balanced" \| "vivid"` | `"balanced"` | Orb saturation and alpha strength. |
+
+```tsx
+<BackdropWallpaper intensity="vivid" class="flex-1 p-6">
+  <GlassSurface radius="panel" padding={20}>
+    <Text>Frosted Glass Over Dynamic Mesh</Text>
+  </GlassSurface>
+</BackdropWallpaper>
+```
+
+---
+
+## SpotlightCard (`spotlight-card`)
+
+- Category: Visual Effects
+- Source: `packages/effects/spotlight-card.tsx`
+- Tokens: `primary`, `card`, `radius-lg`
+
+Tracks desktop pointer coordinates to project a hue-matched radial specular sheen across a `<GlassSurface>`. Respects `LucentProvider`'s `effectsConfig().spotlight`, disables itself on touch devices, and automatically turns off under `reduceMotion()` or `contrast` mode.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `spotlightHue` | `number` | — | Custom glare hue (defaults to active seedHue). |
+| `spotlightRadius` | `number` | `220` | Radial glare diameter in points. |
+| `spotlightOpacity` | `number` | `0.24` | Peak sheen opacity (0.05..0.6). |
+| `disableSpotlight` | `boolean` | `false` | Disable glare while keeping glass surface. |
+
+```tsx
+import { SpotlightCard } from "./packages/effects/index.ts";
+
+<SpotlightCard radius="card" padding={20} spotlightRadius={240}>
+  <Text class="text-base font-semibold text-foreground">Interactive Specular Glare</Text>
+  <Text class="text-sm text-muted-foreground mt-1">
+    Move your pointer across this frosted card.
+  </Text>
+</SpotlightCard>
+```
+
+---
+
+## BorderBeam (`border-beam`)
+
+- Category: Visual Effects
+- Source: `packages/effects/border-beam.tsx`
+- Tokens: `primary`, `border`, `radius-lg`
+
+Drives a sweeping linear+radial specular light along a continuous squircle perimeter using NSH's native `spin` animation capped at `telemetryFrameRate`. Automatically collapses to a crisp static border under `reduceMotion()`, `calm`, or `contrast` mode.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `radius` | `GlassRadiusPreset` | `"card"` | Outer squircle corner radius. |
+| `borderWidth` | `number` | `1.5` | Beam perimeter thickness in points. |
+| `durationMs` | `number` | `4600` | Full orbit period in milliseconds. |
+| `beamHue` | `number` | — | Custom beam hue (0..360°). |
+| `disabled` | `boolean` | `false` | Freeze animation to a static rim. |
+
+```tsx
+import { BorderBeam } from "./packages/effects/index.ts";
+
+<BorderBeam radius="card" durationMs={4200} borderWidth={1.5}>
+  <View class="p-5 gap-2">
+    <Text class="text-sm font-semibold text-foreground">AI Command Ready</Text>
+    <Text class="text-xs text-muted-foreground">Zero-JS-timer UI-thread border beam</Text>
+  </View>
+</BorderBeam>
+```
+
+---
+
+## AuroraBackdrop (`aurora-backdrop`)
+
+- Category: Visual Effects
+- Source: `packages/effects/aurora-backdrop.tsx`
+- Tokens: `background`, `primary`
+
+Combines a dynamically derived multi-orb diffuse mesh with a slow, low-frequency breathing radial sheen (`animationFrameRate: 15`). Respects `effectsConfig().aurora` and automatically disables animation under reduced motion.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `seedHue` | `number` | — | Override aurora hue seed. |
+| `intensity` | `"subtle" \| "balanced" \| "vivid"` | `"balanced"` | Visual vibrancy tier. |
+| `animated` | `boolean` | `true` | Enable 15Hz breathing sheen. |
+
+```tsx
+import { AuroraBackdrop } from "./packages/effects/index.ts";
+
+<AuroraBackdrop intensity="balanced" animated>
+  <GlassSurface radius="panel" padding={24}>
+    <Text>Hero Canvas Over Live Aurora</Text>
+  </GlassSurface>
+</AuroraBackdrop>
+```
+
+---
+
+## Tactile (`tactile`)
+
+- Category: Visual Effects
+- Source: `packages/effects/tactile.tsx`
+- Tokens: `scale-active`, `duration`, `ring`
+
+Provides Lucent's signature tactile feedback across desktop and mobile without JS round-trips: spring compression on press, Android native ripple + desktop radial bloom, automatic touch `hitSlop`, and keyboard `focusVisibleStyle`.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `pressScale` | `number` | `0.94` | Scale factor while pressed. |
+| `ripple` | `boolean` | `true` | Enable radial bloom / Android ripple. |
+| `hoverLift` | `number` | `0` | Desktop hover vertical translate in pt (e.g. -2). |
+
+```tsx
+import { Tactile } from "./packages/effects/index.ts";
+
+<Tactile pressScale={0.94} hoverLift={-2} onPress={() => console.log("pressed")}>
+  <GlassSurface radius="pill" padding={12}>
+    <Text class="text-sm font-medium">Tactile Glass Pill</Text>
+  </GlassSurface>
+</Tactile>
+```
+
+---
+
+## IslandBar & GlassIsland (`island-bar`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/island-bar.tsx`
+- Tokens: `card`, `border`, `radius-xl`
+
+Renders left, center, and right glass islands using `surfaceRole="island"` (Win11 HostBackdropBrush / macOS behindWindow / Liquid Glass) with generous hit targets and spring hover lift.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `left` | `JSX.Element` | — | Left island slot (app switcher / workspace). |
+| `center` | `JSX.Element` | — | Center island slot (clock / dynamic pill). |
+| `right` | `JSX.Element` | — | Right island slot (system tray / telemetry). |
+
+```tsx
+import { IslandBar, GlassIsland } from "./packages/shell/index.ts";
+
+<IslandBar
+  left={<GlassIsland><Text>Workspace 1</Text></GlassIsland>}
+  center={<GlassIsland><Text class="font-semibold">14:28</Text></GlassIsland>}
+  right={<GlassIsland><Text>Wi-Fi · 94%</Text></GlassIsland>}
+/>
+```
+
+---
+
+## DynamicPill (`dynamic-pill`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/dynamic-pill.tsx`
+- Tokens: `primary`, `card`, `radius-xl`
+
+Inspired by Dynamic Island and modern desktop status pills. Displays a compact live badge (timer, music, build status) and expands into a rich glass panel on click.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `expanded` | `boolean` | — | Controlled open state. |
+| `onToggle` | `(next: boolean) => void` | — | Called when toggled. |
+
+```tsx
+import { DynamicPill, DynamicPillTrigger, DynamicPillPanel } from "./packages/shell/index.ts";
+
+<DynamicPill>
+  <DynamicPillTrigger>
+    <Text class="text-xs font-medium">● Building release · 84%</Text>
+  </DynamicPillTrigger>
+  <DynamicPillPanel>
+    <Text class="text-xs text-muted-foreground">32 targets compiled in 4.2s</Text>
+  </DynamicPillPanel>
+</DynamicPill>
+```
+
+---
+
+## DockBar (`dock-bar`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/dock-bar.tsx`
+- Tokens: `primary`, `card`, `radius-xl`
+
+Renders a horizontal frosted capsule of app launchers with running dots, tooltip hints, badge counters, and smooth hover lift.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `items` | `DockAppItem[]` | — | Array of dock app entries. |
+| `activeId` | `string` | — | Currently focused app ID. |
+
+```tsx
+import { DockBar } from "./packages/shell/index.ts";
+
+<DockBar
+  activeId="studio"
+  items={[
+    { id: "home", label: "Hub", icon: "home", running: true },
+    { id: "studio", label: "Studio", icon: "palette", running: true },
+    { id: "terminal", label: "Terminal", icon: "terminal" },
+  ]}
+/>
+```
+
+---
+
+## FloatingToolbar (`floating-toolbar`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/floating-toolbar.tsx`
+- Tokens: `primary`, `accent`, `border`
+
+Pairs `GlassSurface` (`radius="pill"`) with tactile icon/text tool buttons, active pill highlights, and hairline separators.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Toolbar layout axis. |
+
+```tsx
+import { FloatingToolbar, FloatingToolbarItem, FloatingToolbarSeparator } from "./packages/shell/index.ts";
+
+<FloatingToolbar>
+  <FloatingToolbarItem active label="Select" />
+  <FloatingToolbarItem label="Glass" />
+  <FloatingToolbarSeparator />
+  <FloatingToolbarItem label="Export" />
+</FloatingToolbar>
+```
+
+---
+
+## GlassSidebar (`glass-sidebar`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/glass-sidebar.tsx`
+- Tokens: `sidebar`, `sidebar-accent`, `sidebar-border`
+
+Built on `GlassSurface` (`surfaceRole="behind-window"`), designed to frame master-detail desktop apps, settings windows, and inspector workspaces.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `sections` | `GlassSidebarSection[]` | — | Grouped navigation sections. |
+| `activeId` | `string` | — | Active navigation item ID. |
+| `width` | `number` | `236` | Sidebar width in points. |
+
+```tsx
+import { GlassSidebar } from "./packages/shell/index.ts";
+
+<GlassSidebar
+  activeId="glass"
+  sections={[
+    {
+      title: "Engine",
+      items: [
+        { id: "glass", label: "Glass Surface", badge: "6 tiers" },
+        { id: "effects", label: "Effects FX", badge: "4" },
+      ],
+    },
+  ]}
+/>
+```
+
+---
+
+## QuickTile (`quick-tile`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/quick-tile.tsx`
+- Tokens: `primary`, `primary-foreground`, `secondary`
+
+Two-state tactile tile used in Quick Settings panels (Wi-Fi, Bluetooth, Focus Mode, Dark Mode) with automatic WCAG-safe foreground switching on active fill.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | — | Primary tile title. |
+| `sublabel` | `string` | — | Secondary live status. |
+| `active` | `boolean` | — | Toggled on/off state. |
+
+```tsx
+import { QuickTile } from "./packages/shell/index.ts";
+
+<QuickTile label="Liquid Glass" sublabel="Regular · 36px" active onPress={() => {}} />
+```
+
+---
+
+## PillSlider (`pill-slider`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/pill-slider.tsx`
+- Tokens: `slider-track`, `slider-range`, `radius-xl`
+
+Interactive horizontal capsule progress bar with leading icon, live percentage readout, and tactile drag/click response.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `number` | — | Current normalized value (0..100). |
+| `label` | `string` | — | Accessible slider label. |
+| `onChange` | `(v: number) => void` | — | Value change callback. |
+
+```tsx
+import { PillSlider } from "./packages/shell/index.ts";
+
+<PillSlider label="Display Brightness" value={76} onChange={(v) => setBrightness(v)} />
+```
+
+---
+
+## TelemetryRing & Sparkline (`telemetry`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/telemetry.tsx`
+- Tokens: `chart-1`, `chart-2`, `chart-3`, `primary`
+
+Zero-dependency SVG/vector HUD widgets designed to sit crisply on translucent glass panels with balanced stroke contrast.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `number` | — | Gauge percentage (0..100). |
+| `label` | `string` | — | Metric title (e.g. CPU / GPU). |
+
+```tsx
+import { TelemetryRing, Sparkline } from "./packages/shell/index.ts";
+
+<View class="flex-row items-center gap-4">
+  <TelemetryRing value={68} label="GPU" />
+  <Sparkline points={[28, 42, 39, 64, 58, 76, 68]} />
+</View>
+```
+
+---
+
+## MediaCard (`media-card`)
+
+- Category: Desktop Shell
+- Source: `packages/shell/media-card.tsx`
+- Tokens: `card`, `primary`, `foreground`
+
+Combines `ContextTintCard` with WCAG-verified accent scrubber and playback buttons so artwork tints feel rich without breaking text contrast.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `track` | `MediaTrack` | — | Title, artist, artworkHue, and progress. |
+| `playing` | `boolean` | — | Playback state. |
+
+```tsx
+import { MediaCard } from "./packages/shell/index.ts";
+
+<MediaCard
+  playing
+  track={{ title: "Midnight Refractive", artist: "Lucent FM", artworkHue: 36, progress: 0.62 }}
+/>
+```
+
+---
+
+## QuickSettingsPanel (`quick-settings-panel`)
+
+- Category: Shell Recipes
+- Source: `packages/recipes/quick-settings.tsx`
+- Tokens: `card`, `primary`, `slider-range`, `switch-checked`
+
+Demonstrates how Lucent's desktop shell widgets and official `nsh-ui` form controls compose seamlessly inside a single frosted `<GlassSurface>`.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `onOpenStudio` | `() => void` | — | Optional callback for theme shortcut. |
+
+```tsx
+import { QuickSettingsPanel } from "./packages/recipes/index.ts";
+
+<QuickSettingsPanel />
+```
+
+---
+
+## LauncherPalette (`launcher-palette`)
+
+- Category: Shell Recipes
+- Source: `packages/recipes/launcher-palette.tsx`
+- Tokens: `dialog`, `input-background`, `kbd`, `primary`
+
+Built on `GlassSurface` + `BorderBeam` + `KeycapBar` + `nsh-ui` `Input` & `Badge`. Supports instant fuzzy app search and live math evaluation (e.g. `(128 * 3) / 4`) without `eval`.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `apps` | `LauncherApp[]` | — | Searchable command & app items. |
+| `placeholder` | `string` | — | Search input placeholder. |
+
+```tsx
+import { LauncherPalette } from "./packages/recipes/index.ts";
+
+<LauncherPalette placeholder="Search apps, commands, or type 1920 / 16..." />
+```
+
+---
+
+## HomeHub (`home-hub`)
+
+- Category: Shell Recipes
+- Source: `packages/recipes/home-hub.tsx`
+- Tokens: `card`, `primary`, `chart-1`, `muted-foreground`
+
+Full desktop HUD composition pairing Lucent `GlassSurface`, `SpotlightCard`, `WeekCalendar`, and `TelemetryRing` with `nsh-ui` `Checkbox`, `Tabs`, and `Badge`.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `greeting` | `string` | — | Header greeting text. |
+
+```tsx
+import { HomeHub } from "./packages/recipes/index.ts";
+
+<HomeHub greeting="Good evening, Designer" />
+```
+

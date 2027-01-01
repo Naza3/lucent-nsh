@@ -1,4 +1,5 @@
 import type { LucentPalette, LucentSurfaceStyle } from "../theme/derive.ts";
+import type { LucentGlassConfig } from "../theme/studio.ts";
 
 export type GlassRole = "floating" | "behind-window" | "popover" | "island";
 export type ResolvedMaterialTier =
@@ -117,14 +118,22 @@ export function buildGlassSurfaceSpecPure(params: {
   nested?: boolean;
   env: PlatformProbe;
   materialOverride?: ResolvedMaterialTier;
+  glassConfig?: Partial<LucentGlassConfig>;
 }): ResolvedGlassSpec {
-  const { palette, role, radius, interactive = false, nested = false, env } = params;
+  const { palette, role, radius, interactive = false, env, glassConfig } = params;
+  const effectiveNested =
+    glassConfig?.nestedPolicy === "allow" ? false : (params.nested ?? false);
   const tier =
-    params.materialOverride ?? resolveMaterialTier(role, palette.surfaceStyle, env, nested);
+    params.materialOverride ??
+    resolveMaterialTier(role, glassConfig?.surfaceStyle ?? palette.surfaceStyle, env, effectiveNested);
   const isIsland = role === "island";
   const shadow = isIsland ? palette.shadowIsland : palette.shadowPanel;
   const gradTop = isIsland ? palette.islandTop : palette.glassTop;
   const gradBot = isIsland ? palette.islandBot : palette.glassBot;
+
+  const blurPx = Math.max(0, Math.round(glassConfig?.blurPx ?? 36));
+  const saturate = +(glassConfig?.saturate ?? 1.6).toFixed(2);
+  const liquidVariant = glassConfig?.liquidVariant ?? "regular";
 
   const baseShape = {
     borderRadius: radius,
@@ -157,18 +166,27 @@ export function buildGlassSurfaceSpecPure(params: {
         },
       };
 
-    case "liquid":
+    case "liquid": {
       // CRITICAL NSH rule: never paint backgroundColor over Apple Liquid Glass; use glassTintColor + transparent bg.
+      const effectToken: GlassStylePatch["glassEffect"] =
+        liquidVariant === "clear"
+          ? interactive
+            ? "clear interactive"
+            : "clear"
+          : interactive
+            ? "regular interactive"
+            : "regular";
       return {
         tier,
         style: {
           ...baseShape,
           backgroundColor: "transparent",
           borderWidth: 0,
-          glassEffect: interactive ? "regular interactive" : "regular",
+          glassEffect: effectToken,
           glassTintColor: palette.glassTint,
         },
       };
+    }
 
     case "host-blur": {
       const os = env.os.toLowerCase();
@@ -204,7 +222,7 @@ export function buildGlassSurfaceSpecPure(params: {
         style: {
           ...baseShape,
           backgroundImage: `linear-gradient(180deg, ${gradTop} 0%, ${gradBot} 100%)`,
-          backdropFilter: "blur(36px) saturate(1.6)",
+          backdropFilter: blurPx > 0 ? `blur(${blurPx}px) saturate(${saturate})` : undefined,
           borderWidth: 0,
         },
       };

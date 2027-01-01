@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://naza3.github.io/lucent-nsh/r/schema.json",
+  "title": "Lucent NSH Unified Theme File",
+  "description": "Unified theme.json compatible with native-shell/nsh-ui cssVars plus Lucent frosted-glass material and visual-effects extension.",
+  "type": "object",
+  "required": [
+    "name",
+    "cssVars"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "look": {
+      "type": "string",
+      "pattern": "^l[0-9A-Za-z]{1,14}$",
+      "description": "Compact BigInt Base62 Theme Studio short code."
+    },
+    "cssVars": {
+      "type": "object",
+      "required": [
+        "theme",
+        "light",
+        "dark"
+      ],
+      "properties": {
+        "theme": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "light": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "dark": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lucent": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "seed": {
+          "type": "object",
+          "properties": {
+            "hue": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 359
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 0.95
+            },
+            "baseTone": {
+              "enum": [
+                "tinted",
+                "neutral",
+                "slate",
+                "zinc",
+                "stone",
+                "silver"
+              ]
+            },
+            "density": {
+              "enum": [
+                "default",
+                "compact"
+              ]
+            }
+          }
+        },
+        "material": {
+          "type": "object",
+          "properties": {
+            "surfaceStyle": {
+              "enum": [
+                "glass",
+                "solid",
+                "contrast"
+              ]
+            },
+            "liquidVariant": {
+              "enum": [
+                "regular",
+                "clear"
+              ]
+            },
+            "blurPx": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "saturate": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.2
+            },
+            "tintDensity": {
+              "enum": [
+                "airy",
+                "balanced",
+                "frosted",
+                "dense"
+              ]
+            },
+            "specularRim": {
+              "type": "boolean"
+            },
+            "rimOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
+            },
+            "nestedPolicy": {
+              "enum": [
+                "auto-downgrade",
+                "allow"
+              ]
+            }
+          }
+        },
+        "effects": {
+          "type": "object",
+          "properties": {
+            "motionPreset": {
+              "enum": [
+                "expressive",
+                "snappy",
+                "calm"
+              ]
+            },
+            "spotlight": {
+              "type": "object"
+            },
+            "borderBeam": {
+              "type": "object"
+            },
+            "aurora": {
+              "type": "object"
+            },
+            "tactile": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}
