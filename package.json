@@ -35,6 +35,7 @@
     "test": "bun run check && bun run test:unit && bun run test:nsh",
     "build:gallery": "nsh build apps/gallery",
     "generate:assets": "bun scripts/generate-assets.ts",
+    "build:wasm": "bash website/scripts/build-wasm.sh",
     "dev:website": "bun run --cwd website dev",
     "build:website": "bun run --cwd website build",
     "mcp": "node mcp/server.mjs"

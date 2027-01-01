@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import NshEmbedFrame from "../components/NshEmbedFrame.astro";
 import {
   ACCENT_PRESETS,
   BASE_TONE_OPTIONS,
@@ -469,7 +470,7 @@ const wallpaperOptions = [
                     </p>
                   </div>
                   <span class="rounded-full px-2.5 py-0.5 text-[11px] font-mono" style="background: var(--accent); color: var(--foreground);">
-                    nsh-ui 0.3
+                    nsh-ui 0.2.1+
                   </span>
                 </div>
 
@@ -579,6 +580,23 @@ const wallpaperOptions = [
               </div>
               <div id="studio-contrast-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- ==================== LIVE REAL NSH WASM STAGE ==================== -->
+        <div class="rounded-2xl border overflow-hidden" style="border-color: var(--border); background: var(--lucent-solid-surface);">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b" style="border-color: var(--border);">
+            <div>
+              <div class="text-xs font-semibold" data-en="Live NSH WebAssembly Stage (Real nsh-ui × Lucent Runtime)" data-zh="真实 NSH WebAssembly 渲染画布（实机 nsh-ui × Lucent 运行时）">
+                真实 NSH WebAssembly 渲染画布（实机 nsh-ui × Lucent 运行时）
+              </div>
+              <div class="text-[11px]" style="color: var(--muted-foreground);" data-en="Every slider on the left syncs live into the embedded NSH WASM app via BroadcastChannel." data-zh="左侧所有色相、模糊、圆角与明暗参数均会实时同步到下方嵌入的真实 NSH WASM 组件。">
+                左侧所有色相、模糊、圆角与明暗参数均会实时同步到下方嵌入的真实 NSH WASM 组件。
+              </div>
+            </div>
+          </div>
+          <div class="p-3 sm:p-4">
+            <NshEmbedFrame embed="studio" label="nsh-ui × Lucent Glass Studio" minHeight={520} />
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 ---
 import { COMPONENT_CATALOG } from "../../../scripts/catalog.ts";
 import { withBase } from "../lib/paths.ts";
+import NshEmbedFrame from "./NshEmbedFrame.astro";
 
 const componentCount = COMPONENT_CATALOG.length;
 ---
@@ -96,126 +97,47 @@ const componentCount = COMPONENT_CATALOG.length;
           </div>
         </div>
 
-        <!-- Concise Metrics Strip (No dashboard cards, clean architectural metadata) -->
+        <!-- Concise Metrics Strip -->
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-mono" style="color: var(--muted-foreground);">
+          <span>Real NSH WASM</span>
+          <span>·</span>
           <span>6 OS Material Tiers</span>
           <span>·</span>
           <span>360° WCAG AA/AAA</span>
-          <span>·</span>
-          <span>55 nsh-ui Components Synced</span>
           <span>·</span>
           <span id="hero-live-look-readout">look: l86MFOaIJU</span>
         </div>
       </div>
 
-      <!-- Right Live Interactive Glass Workspace Demo -->
-      <div class="lg:col-span-6">
+      <!-- Right Live Real NSH WebAssembly Stage + Instant Sync Controls -->
+      <div class="lg:col-span-6 space-y-3">
+        <div style="border-radius: 26px; box-shadow: var(--lucent-shadow-panel);">
+          <NshEmbedFrame embed="hero" label="Lucent NSH · Live WASM" minHeight={410} class="rounded-[24px]" />
+        </div>
+
         <div
-          class="lucent-stage relative overflow-hidden p-4 sm:p-6 border"
-          data-lucent-stage
-          data-wallpaper="aurora"
-          style="border-radius: 26px; border-color: var(--lucent-rim-border); box-shadow: var(--lucent-shadow-panel);"
+          class="lucent-glass-card px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          style="border-radius: var(--lucent-radius-card);"
         >
-          <!-- Top Floating IslandBar -->
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div class="lucent-glass-island px-3 py-1.5 flex items-center gap-2 text-xs font-medium">
-              <span class="h-2 w-2 rounded-full" style="background: var(--primary);"></span>
-              <span>Lucent Shell</span>
-            </div>
-            <div class="lucent-glass-island px-3.5 py-1.5 text-xs font-mono font-semibold">
-              14:28
-            </div>
-            <div class="lucent-glass-island px-3 py-1.5 flex items-center gap-2 text-[11px] font-mono">
-              <span id="hero-blur-pill">blur 36px</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold" style="background: var(--primary); color: var(--primary-foreground);">AA</span>
-            </div>
-          </div>
+          <label class="inline-flex items-center gap-2.5 text-xs flex-1 min-w-[190px]">
+            <span class="font-medium shrink-0" data-en="Live Blur" data-zh="实时模糊">实时模糊</span>
+            <input
+              id="hero-blur-slider"
+              type="range"
+              min="0"
+              max="64"
+              step="2"
+              value="36"
+              class="lucent-range flex-1"
+              aria-label="Live Frosted Blur"
+            />
+            <span id="hero-slider-val" class="font-mono text-[11px] opacity-75 w-9 text-right">36px</span>
+          </label>
 
-          <!-- Main Frosted Panel -->
-          <div class="lucent-glass p-4 sm:p-5 space-y-4">
-            <!-- QuickTile Grid (Nested inside GlassSurface -> crisp translucent cards, zero double blur) -->
-            <div class="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                data-hero-tile="liquid"
-                data-active="true"
-                class="lucent-nested p-3 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
-                style="background: var(--primary); color: var(--primary-foreground); border-color: transparent;"
-              >
-                <div>
-                  <div class="text-xs font-semibold" data-en="Liquid Glass" data-zh="液态毛玻璃">液态毛玻璃</div>
-                  <div class="text-[11px] opacity-80 font-mono" id="hero-tile-material">Regular · 36px</div>
-                </div>
-                <span class="text-sm font-mono">◈</span>
-              </button>
-
-              <button
-                type="button"
-                data-hero-tile="effects"
-                data-active="true"
-                class="lucent-nested p-3 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
-              >
-                <div>
-                  <div class="text-xs font-semibold" data-en="Spotlight + Beam" data-zh="追光与流光">追光与流光</div>
-                  <div class="text-[11px] opacity-70 font-mono" id="hero-tile-fx">UI-thread · 30Hz</div>
-                </div>
-                <span class="text-sm font-mono">✦</span>
-              </button>
-            </div>
-
-            <!-- Interactive PillSlider: adjusts live Frosted Blur right from Hero! -->
-            <div class="lucent-nested px-3.5 py-2.5 space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-medium" data-en="Live Frosted Blur" data-zh="实时毛玻璃模糊半径">实时毛玻璃模糊半径</span>
-                <span id="hero-slider-val" class="font-mono text-[11px] opacity-75">36px</span>
-              </div>
-              <input
-                id="hero-blur-slider"
-                type="range"
-                min="0"
-                max="64"
-                step="2"
-                value="36"
-                class="lucent-range"
-                aria-label="Live Frosted Blur"
-              />
-            </div>
-
-            <!-- SpotlightCard + BorderBeam side-by-side -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="lucent-nested lucent-spotlight p-3.5 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold">SpotlightCard</span>
-                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--accent); color: var(--foreground);">Hover</span>
-                </div>
-                <p class="text-[11px] leading-relaxed" style="color: var(--muted-foreground);" data-en="Move cursor here for hue-matched specular glare." data-zh="移动鼠标体验随色相联动的径向高光反射。">
-                  移动鼠标体验随色相联动的径向高光反射。
-                </p>
-              </div>
-
-              <div class="lucent-beam-shell">
-                <div class="lucent-beam-inner p-3.5 space-y-2 h-full">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold">BorderBeam</span>
-                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--secondary); color: var(--muted-foreground);">nsh-ui</span>
-                  </div>
-                  <div class="flex items-center gap-2 pt-0.5">
-                    <button type="button" class="lucent-btn lucent-btn-primary text-xs px-3" style="height: 28px;" data-en="Apply" data-zh="应用">应用</button>
-                    <button type="button" class="lucent-btn lucent-btn-secondary text-xs px-3" style="height: 28px;" data-en="Inspect" data-zh="检视">检视</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom Mini FloatingToolbar -->
-          <div class="mt-4 flex justify-center">
-            <div class="lucent-glass-island inline-flex items-center gap-1 p-1 text-[11px]">
-              <button type="button" data-hero-wall="aurora" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Aurora" data-zh="极光">极光</button>
-              <button type="button" data-hero-wall="sunrise" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Sunrise" data-zh="晨曦">晨曦</button>
-              <button type="button" data-hero-wall="ocean" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Ocean" data-zh="深海">深海</button>
-              <button type="button" data-hero-wall="high-detail" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Stress" data-zh="压测">压测</button>
-            </div>
+          <div class="inline-flex items-center gap-1 text-[11px]">
+            <button type="button" data-hero-wall="aurora" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Aurora" data-zh="极光">极光</button>
+            <button type="button" data-hero-wall="sunrise" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Sunrise" data-zh="晨曦">晨曦</button>
+            <button type="button" data-hero-wall="high-detail" class="rounded-full px-2.5 py-1 font-medium cursor-pointer" data-en="Stress" data-zh="压测">压测</button>
           </div>
         </div>
       </div>

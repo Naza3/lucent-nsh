@@ -26,6 +26,7 @@ import {
   type DockAppItem,
 } from "lucent-nsh/shell";
 import { EffectsShowcase } from "./EffectsShowcase.tsx";
+import { detectEmbedRoute, EmbedStage } from "./EmbedStage.tsx";
 import { NshUiGlassShowcase } from "./NshUiGlassShowcase.tsx";
 import { StudioDrawer } from "./StudioDrawer.tsx";
 import { createGalleryStudioStore } from "./studio-state.ts";
@@ -366,6 +367,21 @@ function LucentDesktopGallery() {
 }
 
 function App() {
+  const embedRoute = detectEmbedRoute();
+  if (embedRoute) {
+    return (
+      <LucentProvider
+        look={embedRoute.look ?? undefined}
+        seedHue={embedRoute.look ? undefined : 250}
+        mode={embedRoute.mode ?? "dark"}
+        surfaceStyle="glass"
+        motionPreset="expressive"
+        syncHostTheme
+      >
+        <EmbedStage route={embedRoute} />
+      </LucentProvider>
+    );
+  }
   return (
     <LucentProvider
       seedHue={250}

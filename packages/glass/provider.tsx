@@ -300,7 +300,17 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     return mergeNshThemeVars(derived, custom, tokenOverridesSig());
   });
 
-  // Push live theme changes to NSH's host theme registry so nsh-ui components & Tailwind classes stay in sync.
+  // Push live color scheme and theme changes to NSH's host registry so nsh-ui components & Tailwind classes stay in sync from frame 1.
+  effect(() => {
+    if (props.syncHostTheme === false) return;
+    const scheme = modeSettingSig();
+    try {
+      setColorScheme(scheme);
+    } catch {
+      // Ignore in headless/test environments without host appearance hook.
+    }
+  });
+
   effect(() => {
     if (props.syncHostTheme === false) return;
     const themeFile = nshUiTheme();

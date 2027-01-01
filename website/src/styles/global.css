@@ -338,6 +338,14 @@ code, pre, .font-mono {
     linear-gradient(150deg, #0b0d14 0%, #050609 100%);
 }
 .lucent-stage[data-wallpaper="sunrise"] {
+  background-color: #211329;
+  background-image:
+    radial-gradient(55% 60% at 18% 22%, rgba(234, 88, 12, 0.42) 0%, transparent 68%),
+    radial-gradient(54% 58% at 82% 20%, rgba(219, 39, 119, 0.38) 0%, transparent 68%),
+    radial-gradient(58% 60% at 50% 88%, rgba(79, 70, 229, 0.42) 0%, transparent 70%),
+    linear-gradient(135deg, #1c1026 0%, #2b1429 52%, #19132c 100%);
+}
+:root[data-appearance="light"] .lucent-stage[data-wallpaper="sunrise"] {
   background-color: #f6e7dc;
   background-image:
     radial-gradient(55% 60% at 18% 22%, rgba(251, 146, 60, 0.55) 0%, transparent 68%),

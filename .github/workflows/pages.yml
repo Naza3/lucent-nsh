@@ -24,6 +24,33 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
+      - name: Setup Rust (stable + wasm32-unknown-unknown)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install clang, llvm-ar, lld & libclang for wasm32
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang llvm lld libclang-dev
+
+      - name: Install NSH CLI v0.11.1
+        run: |
+          curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.11.1/install.sh | NSH_VERSION=v0.11.1 sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Cargo & NSH WASM runtime
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/gallery/.nsh
+          key: ${{ runner.os }}-nsh-wasm-v0.11.1-${{ hashFiles('apps/gallery/nsh.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nsh-wasm-v0.11.1-
+
+      - name: Build real NSH WebAssembly embed bundle
+        run: bash website/scripts/build-wasm.sh
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 

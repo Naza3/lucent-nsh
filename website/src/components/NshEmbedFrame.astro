@@ -1,0 +1,212 @@
+---
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { COMPONENT_DRAWINGS } from "../lib/component-drawings.ts";
+import { withBase } from "../lib/paths.ts";
+
+export interface Props {
+  embed: string;
+  label: string;
+  minHeight?: number;
+  class?: string;
+}
+
+const { embed, label, minHeight = 420, class: cls = "" } = Astro.props;
+const embedEntryUrl = withBase("/nsh-embed/index.html");
+const posterArt = COMPONENT_DRAWINGS[embed] ?? "";
+const wasmEntryDisk = fileURLToPath(new URL("../../public/nsh-embed/index.html", import.meta.url));
+const hasWasmBundle = existsSync(wasmEntryDisk);
+---
+
+<div
+  class={`relative w-full overflow-hidden rounded-2xl border ${cls}`}
+  style={`min-height: ${minHeight}px; border-color: var(--border); background: var(--background);`}
+  data-nsh-embed-wrap
+  data-embed-slug={embed}
+  data-embed-entry={embedEntryUrl}
+  data-has-wasm={hasWasmBundle ? "1" : "0"}
+>
+  <!-- Honest live runtime badge -->
+  <div
+    class="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-mono backdrop-blur-md transition-colors"
+    style="border-color: var(--border); background: color-mix(in srgb, var(--background) 82%, transparent); color: var(--foreground);"
+    data-embed-badge
+  >
+    <span class="h-2 w-2 rounded-full animate-pulse" style="background: #f59e0b;" data-embed-dot></span>
+    <span data-embed-status data-en="Booting NSH WASM…" data-zh="正在加载真实 NSH WASM…">正在加载真实 NSH WASM…</span>
+  </div>
+
+  <!-- 1:1 Poster shown while NSH WASM initializes (or when WASM bundle is absent in bare dev mode) -->
+  <div
+    class="lucent-stage absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6 transition-opacity duration-300"
+    data-lucent-stage
+    data-wallpaper="aurora"
+    data-embed-poster
+  >
+    {posterArt && (
+      <div class="scale-125 pointer-events-none" set:html={posterArt} />
+    )}
+    <div class="text-center space-y-1">
+      <div class="text-xs font-mono font-semibold">{label}</div>
+      <div
+        class="text-[11px]"
+        style="color: var(--muted-foreground);"
+        data-embed-hint
+        data-en="Loading interactive WebAssembly NSH runtime…"
+        data-zh="正在启动真实 NSH WebAssembly 组件运行时…"
+      >
+        正在启动真实 NSH WebAssembly 组件运行时…
+      </div>
+    </div>
+  </div>
+
+  <!-- Real NSH WebAssembly iframe mounted synchronously by client script -->
+  <iframe
+    title={`${label} — Live NSH WebAssembly Demo`}
+    class="relative z-0 block w-full border-0 transition-opacity duration-300 opacity-0"
+    style={`height: ${minHeight}px; background: transparent;`}
+    data-embed-iframe
+  ></iframe>
+</div>
+
+<script>
+  import { getSnapshot, subscribeLucent } from "../lib/theme-runtime.ts";
+
+  const wraps = Array.from(document.querySelectorAll<HTMLElement>("[data-nsh-embed-wrap]"));
+  const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("lucent-nsh-embed") : null;
+
+  interface FrameHandle {
+    wrap: HTMLElement;
+    iframe: HTMLIFrameElement;
+    poster: HTMLElement | null;
+    badgeDot: HTMLElement | null;
+    badgeText: HTMLElement | null;
+    hintEl: HTMLElement | null;
+    pageId: string;
+    slug: string;
+    ready: boolean;
+  }
+
+  const handles: FrameHandle[] = [];
+
+  function markReady(h: FrameHandle) {
+    if (h.ready) return;
+    h.ready = true;
+    h.wrap.dataset.embedReady = "1";
+    h.iframe.style.opacity = "1";
+    if (h.poster) {
+      h.poster.style.opacity = "0";
+      h.poster.style.pointerEvents = "none";
+    }
+    if (h.badgeDot) {
+      h.badgeDot.classList.remove("animate-pulse");
+      h.badgeDot.style.background = "#22c55e";
+    }
+    if (h.badgeText) {
+      h.badgeText.dataset.en = "Live NSH WASM";
+      h.badgeText.dataset.zh = "真实 NSH WASM 渲染";
+      h.badgeText.textContent = getSnapshot().lang === "zh" ? "真实 NSH WASM 渲染" : "Live NSH WASM";
+    }
+  }
+
+  function markFallback(h: FrameHandle) {
+    if (h.ready) return;
+    if (h.badgeDot) {
+      h.badgeDot.classList.remove("animate-pulse");
+      h.badgeDot.style.background = "var(--primary)";
+    }
+    if (h.badgeText) {
+      h.badgeText.dataset.en = "Static Preview (Build WASM)";
+      h.badgeText.dataset.zh = "静态预览（未构建 WASM 产物）";
+      h.badgeText.textContent =
+        getSnapshot().lang === "zh" ? "静态预览（未构建 WASM 产物）" : "Static Preview (Build WASM)";
+    }
+    if (h.hintEl) {
+      h.hintEl.textContent =
+        getSnapshot().lang === "zh"
+          ? "运行 bash website/scripts/build-wasm.sh 即可启用真实 NSH WASM 实时渲染"
+          : "Run bash website/scripts/build-wasm.sh to enable live NSH WASM rendering";
+    }
+  }
+
+  function syncHandle(h: FrameHandle, snap: ReturnType<typeof getSnapshot>) {
+    const payload = {
+      type: "lucent-embed-sync",
+      page: h.pageId,
+      look: snap.look,
+      mode: snap.resolvedMode,
+      wall: snap.wallpaper === "sunrise" || snap.wallpaper === "high-detail" ? snap.wallpaper : "aurora",
+    };
+    try {
+      h.iframe.contentWindow?.postMessage(payload, "*");
+    } catch {
+      // Ignore before iframe is ready.
+    }
+    try {
+      bc?.postMessage(payload);
+    } catch {
+      // Ignore unavailable BroadcastChannel.
+    }
+  }
+
+  function handleIncoming(raw: unknown) {
+    const msg = raw as { type?: string; page?: string; embed?: string };
+    if (!msg || msg.type !== "lucent-embed-ready") return;
+    const match = handles.find((h) => h.pageId === msg.page || (!msg.page && h.slug === msg.embed));
+    if (match) {
+      markReady(match);
+      syncHandle(match, getSnapshot());
+    }
+  }
+
+  window.addEventListener("message", (ev) => handleIncoming(ev.data));
+  bc?.addEventListener("message", (ev) => handleIncoming(ev.data));
+
+  const initialSnap = getSnapshot();
+
+  for (const wrap of wraps) {
+    const iframe = wrap.querySelector<HTMLIFrameElement>("[data-embed-iframe]");
+    const slug = wrap.dataset.embedSlug ?? "";
+    const entry = wrap.dataset.embedEntry ?? "";
+    const hasWasm = wrap.dataset.hasWasm === "1";
+    if (!iframe || !slug || !entry) continue;
+
+    const pageId = `p_${Math.random().toString(36).slice(2, 10)}`;
+    const h: FrameHandle = {
+      wrap,
+      iframe,
+      poster: wrap.querySelector<HTMLElement>("[data-embed-poster]"),
+      badgeDot: wrap.querySelector<HTMLElement>("[data-embed-dot]"),
+      badgeText: wrap.querySelector<HTMLElement>("[data-embed-status]"),
+      hintEl: wrap.querySelector<HTMLElement>("[data-embed-hint]"),
+      pageId,
+      slug,
+      ready: false,
+    };
+    handles.push(h);
+
+    if (!hasWasm) {
+      markFallback(h);
+      continue;
+    }
+
+    const url = new URL(entry, window.location.origin);
+    url.searchParams.set("embed", slug);
+    url.searchParams.set("look", initialSnap.look);
+    url.searchParams.set("mode", initialSnap.resolvedMode);
+    url.searchParams.set(
+      "wall",
+      initialSnap.wallpaper === "sunrise" || initialSnap.wallpaper === "high-detail"
+        ? initialSnap.wallpaper
+        : "aurora",
+    );
+    url.searchParams.set("page", pageId);
+    iframe.src = url.toString();
+  }
+
+  subscribeLucent((snap) => {
+    for (const h of handles) {
+      if (h.ready) syncHandle(h, snap);
+    }
+  });
+</script>

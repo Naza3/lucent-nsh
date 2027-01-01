@@ -1,5 +1,6 @@
 ---
 import { CATEGORY_META, COMPONENT_CATALOG, type ComponentCategory } from "../../../scripts/catalog.ts";
+import { COMPONENT_DRAWINGS } from "../lib/component-drawings.ts";
 import { withBase } from "../lib/paths.ts";
 
 export interface Props {
@@ -20,7 +21,7 @@ const categories: (ComponentCategory | "all")[] = ["all", "glass", "effects", "s
       )}
       <h2
         class="text-2xl sm:text-3xl font-semibold tracking-tight"
-        data-en="Glass primitives, visual effects, and desktop shell scenes."
+        data-en={`${COMPONENT_CATALOG.length} glass primitives, visual effects, and desktop shell scenes.`}
         data-zh={`${COMPONENT_CATALOG.length} 个原生毛玻璃原语、视觉特效与桌面场景配方。`}
       >
         {COMPONENT_CATALOG.length} 个原生毛玻璃原语、视觉特效与桌面场景配方。
@@ -72,71 +73,14 @@ const categories: (ComponentCategory | "all")[] = ["all", "glass", "effects", "s
         class="group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5"
         style="border-color: var(--border); background: var(--lucent-solid-surface);"
       >
-        <!-- Miniature Live Visual Artwork Stage -->
+        <!-- Miniature 1:1 Visual Artwork Stage -->
         <div
           class="lucent-stage relative h-32 p-4 flex items-center justify-center overflow-hidden border-b"
           data-lucent-stage
           data-wallpaper="aurora"
           style="border-color: var(--border);"
         >
-          {item.slug === "border-beam" ? (
-            <div class="lucent-beam-shell w-40">
-              <div class="lucent-beam-inner px-3.5 py-2.5 text-center text-[11px] font-mono">
-                BorderBeam · 30Hz
-              </div>
-            </div>
-          ) : item.slug === "spotlight-card" ? (
-            <div class="lucent-glass-card lucent-spotlight w-44 p-3 space-y-1.5">
-              <div class="h-2 w-16 rounded-full" style="background: var(--primary);"></div>
-              <div class="h-1.5 w-28 rounded-full opacity-40" style="background: var(--foreground);"></div>
-            </div>
-          ) : item.slug === "island-bar" || item.slug === "floating-toolbar" || item.slug === "dock-bar" ? (
-            <div class="lucent-glass-island px-3.5 py-2 flex items-center gap-2">
-              <span class="h-3.5 w-3.5 rounded-full" style="background: var(--primary);"></span>
-              <span class="h-2 w-10 rounded-full opacity-60" style="background: var(--foreground);"></span>
-              <span class="h-3.5 w-3.5 rounded-md opacity-40" style="background: var(--foreground);"></span>
-              <span class="h-3.5 w-3.5 rounded-md opacity-40" style="background: var(--foreground);"></span>
-            </div>
-          ) : item.slug === "telemetry" ? (
-            <div class="lucent-glass-card px-4 py-2.5 flex items-center gap-3">
-              <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-                <circle cx="18" cy="18" r="13" fill="none" stroke="var(--lucent-track)" stroke-width="3.5" />
-                <circle cx="18" cy="18" r="13" fill="none" stroke="var(--primary)" stroke-width="3.5" stroke-dasharray="58 82" stroke-linecap="round" transform="rotate(-90 18 18)" />
-              </svg>
-              <svg width="56" height="24" viewBox="0 0 56 24" aria-hidden="true">
-                <polyline points="2,18 12,14 22,16 32,7 42,11 54,4" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-          ) : item.slug === "pill-slider" ? (
-            <div class="lucent-glass-island w-44 h-8 p-1 flex items-center">
-              <div class="h-full w-3/4 rounded-full flex items-center justify-end pr-2 text-[10px] font-mono font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
-                74%
-              </div>
-            </div>
-          ) : item.slug === "glass-sidebar" ? (
-            <div class="flex gap-2 w-48 h-20">
-              <div class="lucent-glass-card w-16 p-2 space-y-1.5">
-                <div class="h-2 rounded-full" style="background: var(--primary);"></div>
-                <div class="h-1.5 rounded-full opacity-40" style="background: var(--foreground);"></div>
-                <div class="h-1.5 rounded-full opacity-40" style="background: var(--foreground);"></div>
-              </div>
-              <div class="lucent-nested flex-1 p-2.5 space-y-1.5">
-                <div class="h-2 w-16 rounded-full opacity-65" style="background: var(--foreground);"></div>
-                <div class="h-1.5 w-20 rounded-full opacity-35" style="background: var(--foreground);"></div>
-              </div>
-            </div>
-          ) : (
-            <div class="lucent-glass-card w-44 p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="h-2 w-14 rounded-full opacity-75" style="background: var(--foreground);"></span>
-                <span class="h-3 w-7 rounded-full" style="background: var(--primary);"></span>
-              </div>
-              <div class="lucent-nested h-8 px-2 flex items-center gap-1.5">
-                <span class="h-2 w-2 rounded-full" style="background: var(--primary);"></span>
-                <span class="h-1.5 flex-1 rounded-full opacity-45" style="background: var(--foreground);"></span>
-              </div>
-            </div>
-          )}
+          <Fragment set:html={COMPONENT_DRAWINGS[item.slug]} />
 
           {item.badge && (
             <span

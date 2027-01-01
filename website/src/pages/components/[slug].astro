@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import NshEmbedFrame from "../../components/NshEmbedFrame.astro";
 import {
   CATEGORY_META,
   COMPONENT_CATALOG,
@@ -21,6 +22,7 @@ export interface Props {
 
 const { entry } = Astro.props;
 const stripBackticks = (s: string) => s.split("\u0060").join("");
+const stageHeight = entry.category === "recipes" ? 560 : 420;
 
 const grouped: { category: ComponentCategory; items: ComponentEntry[] }[] = (
   ["glass", "interop", "effects", "shell", "recipes"] as ComponentCategory[]
@@ -140,70 +142,10 @@ const platformScenarios = [
             </div>
           </div>
 
-          <!-- Live Stage -->
-          <div class="lucent-stage p-6 sm:p-10 flex items-center justify-center min-h-[300px]" data-lucent-stage data-wallpaper="aurora">
+          <!-- Live Real NSH WebAssembly Stage -->
+          <div class="p-3 sm:p-5 flex items-center justify-center" style="background: var(--background);">
             <div id="comp-viewport" class="w-full transition-all duration-300 flex justify-center">
-              <div class="w-full max-w-lg lucent-glass p-5 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-sm font-semibold">{entry.name}</div>
-                    <div class="text-xs font-mono opacity-70">{entry.packagePath}</div>
-                  </div>
-                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-mono" style="background: var(--primary); color: var(--primary-foreground);">
-                    Live Preview
-                  </span>
-                </div>
-
-                {entry.slug === "border-beam" ? (
-                  <div class="lucent-beam-shell">
-                    <div class="lucent-beam-inner p-5 space-y-2">
-                      <div class="text-sm font-semibold">Rotating Specular BorderBeam</div>
-                      <p class="text-xs" style="color: var(--muted-foreground);">Pure UI-thread rotation synced with your theme's primary hue & duration.</p>
-                    </div>
-                  </div>
-                ) : entry.slug === "spotlight-card" ? (
-                  <div class="lucent-nested lucent-spotlight p-5 space-y-2">
-                    <div class="text-sm font-semibold">Move Cursor Across Surface</div>
-                    <p class="text-xs" style="color: var(--muted-foreground);">Pointer-tracked specular radial highlight over nested-safe glass.</p>
-                  </div>
-                ) : entry.slug === "telemetry" ? (
-                  <div class="lucent-nested p-4 flex items-center justify-around gap-4">
-                    <div class="flex flex-col items-center gap-1">
-                      <svg width="56" height="56" viewBox="0 0 56 56">
-                        <circle cx="28" cy="28" r="22" fill="none" stroke="var(--lucent-track)" stroke-width="5" />
-                        <circle cx="28" cy="28" r="22" fill="none" stroke="var(--chart-1)" stroke-width="5" stroke-dasharray="96 138" stroke-linecap="round" transform="rotate(-90 28 28)" />
-                      </svg>
-                      <span class="text-[11px] font-mono">GPU 69%</span>
-                    </div>
-                    <svg width="150" height="54" viewBox="0 0 150 54">
-                      <polyline points="4,44 26,34 48,38 72,20 96,26 122,12 146,18" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </div>
-                ) : entry.slug === "island-bar" || entry.slug === "dock-bar" || entry.slug === "floating-toolbar" ? (
-                  <div class="flex flex-wrap items-center justify-center gap-2 py-3">
-                    <div class="lucent-glass-island px-4 py-2 flex items-center gap-3 text-xs font-medium">
-                      <span class="h-2.5 w-2.5 rounded-full" style="background: var(--primary);"></span>
-                      <span>Select</span>
-                      <span class="opacity-30">|</span>
-                      <span>Glass</span>
-                      <span class="opacity-30">|</span>
-                      <span>Effects</span>
-                      <button type="button" class="lucent-btn lucent-btn-primary text-xs px-3" style="height: 26px;">Export</button>
-                    </div>
-                  </div>
-                ) : (
-                  <div class="lucent-nested p-4 space-y-3">
-                    <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);" data-en={entry.summary} data-zh={entry.summaryZh}>
-                      {entry.summaryZh}
-                    </p>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <button type="button" class="lucent-btn lucent-btn-primary text-xs">Primary Action</button>
-                      <button type="button" class="lucent-btn lucent-btn-secondary text-xs">Secondary</button>
-                      <input class="lucent-input flex-1 min-w-[140px] text-xs" value="Synced nsh-ui token" aria-label="Demo input" />
-                    </div>
-                  </div>
-                )}
-              </div>
+              <NshEmbedFrame embed={entry.slug} label={entry.name} minHeight={stageHeight} />
             </div>
           </div>
         </section>

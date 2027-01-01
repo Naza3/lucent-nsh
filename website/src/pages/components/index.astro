@@ -1,12 +1,13 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ComponentWall from "../../components/ComponentWall.astro";
+import { COMPONENT_CATALOG } from "../../../../scripts/catalog.ts";
 import { withBase } from "../../lib/paths.ts";
 ---
 
 <BaseLayout
   title="Components — Lucent NSH"
-  description="Browse all 22 Lucent NSH frosted-glass primitives, visual effects, desktop shell widgets, recipes, and nsh-ui interop helpers."
+  description={`Browse all ${COMPONENT_CATALOG.length} Lucent NSH frosted-glass primitives, visual effects, desktop shell widgets, recipes, and nsh-ui interop helpers rendered live in NSH WebAssembly.`}
   activeNav="components"
 >
   <div class="border-b" style="border-color: var(--border);">

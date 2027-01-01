@@ -44,28 +44,31 @@ import { Button } from "nsh-ui";
 - **Amber Editorial** (`amber-studio`, look `l44wj6f8zsk`): Warm stone glass paired with editorial serif headings and calm atmospheric light — https://naza3.github.io/lucent-nsh/r/amber-studio.json
 - **High Contrast AAA** (`high-contrast`, look `l5zILv8LD0x`): Zero-blur crisp opaque surfaces, 1.5px high-visibility borders, reduced motion — https://naza3.github.io/lucent-nsh/r/high-contrast.json
 
-## Component Catalog (23 entries)
+## Component Catalog (26 entries)
 
 - **LucentProvider** (`glass`, `packages/glass/provider.tsx`): Root theme, frosted-glass material, effects, and live nsh-ui setTheme() sync provider. — https://naza3.github.io/lucent-nsh/components/lucent-provider
 - **GlassSurface** (`glass`, `packages/glass/glass-surface.tsx`): Cross-platform native frosted glass container with automatic nested-blur prevention. — https://naza3.github.io/lucent-nsh/components/glass-surface
 - **useGlassStyle** (`interop`, `packages/glass/glass-surface.tsx`): Reactive hook that injects Lucent native glass directly into any nsh-ui component. — https://naza3.github.io/lucent-nsh/components/use-glass-style
 - **LucentThemeScope** (`glass`, `packages/glass/scope.tsx`): Isolated subtree theme & glass material override, paired with useLucentScopeTokens(). — https://naza3.github.io/lucent-nsh/components/lucent-theme-scope
 - **ContextTintCard** (`glass`, `packages/glass/glass-surface.tsx`): Nested sub-card with optional contextual hue wash (e.g. album art or status highlight). — https://naza3.github.io/lucent-nsh/components/context-tint-card
-- **LucentWindow** (`glass`, `packages/glass/lucent-window.tsx`): Frameless desktop window helper preconfigured for native behind-window translucency. — https://naza3.github.io/lucent-nsh/components/lucent-window
+- **LucentWindow** (`glass`, `packages/glass/lucent-window.tsx`): Frameless desktop window wrapper preconfigured for native behind-window translucency and click-through. — https://naza3.github.io/lucent-nsh/components/lucent-window
 - **BackdropWallpaper** (`glass`, `packages/glass/wallpaper.tsx`): Hue-reactive multi-orb diffuse mesh backdrop synchronized with LucentProvider. — https://naza3.github.io/lucent-nsh/components/backdrop-wallpaper
 - **SpotlightCard** (`effects`, `packages/effects/spotlight-card.tsx`): Pointer-tracking specular radial light wash layered over a nested-safe GlassSurface. — https://naza3.github.io/lucent-nsh/components/spotlight-card
 - **BorderBeam** (`effects`, `packages/effects/border-beam.tsx`): UI-thread animated rotating specular border beam with zero JS frame timers. — https://naza3.github.io/lucent-nsh/components/border-beam
 - **AuroraBackdrop** (`effects`, `packages/effects/aurora-backdrop.tsx`): Hue-synchronized ambient aurora canvas with 15Hz UI-thread breathing sheen. — https://naza3.github.io/lucent-nsh/components/aurora-backdrop
 - **Tactile** (`effects`, `packages/effects/tactile.tsx`): Native spring press-scale (`0.94`), hover lift, and pointer bloom interactive wrapper. — https://naza3.github.io/lucent-nsh/components/tactile
-- **IslandBar & GlassIsland** (`shell`, `packages/shell/island-bar.tsx`): Floating desktop taskbar / HUD status bar composed of behind-window glass islands. — https://naza3.github.io/lucent-nsh/components/island-bar
-- **DynamicPill** (`shell`, `packages/shell/dynamic-pill.tsx`): Expandable live-activity capsule that morphs smoothly into a floating glass drawer. — https://naza3.github.io/lucent-nsh/components/dynamic-pill
-- **DockBar** (`shell`, `packages/shell/dock-bar.tsx`): Translucent floating application dock with running indicators and active spring magnification. — https://naza3.github.io/lucent-nsh/components/dock-bar
-- **FloatingToolbar** (`shell`, `packages/shell/floating-toolbar.tsx`): macOS 26 / VisionOS-style floating pill glass toolbar for canvas & editor actions. — https://naza3.github.io/lucent-nsh/components/floating-toolbar
-- **GlassSidebar** (`shell`, `packages/shell/glass-sidebar.tsx`): Translucent desktop navigation rail with grouped sections, badges, and footer slot. — https://naza3.github.io/lucent-nsh/components/glass-sidebar
-- **QuickTile** (`shell`, `packages/shell/quick-tile.tsx`): Control Center tactile toggle tile with active accent fill and status subtitle. — https://naza3.github.io/lucent-nsh/components/quick-tile
-- **PillSlider** (`shell`, `packages/shell/pill-slider.tsx`): Thick macOS Control Center capsule slider for volume, brightness, and blur tuning. — https://naza3.github.io/lucent-nsh/components/pill-slider
-- **TelemetryRing & Sparkline** (`shell`, `packages/shell/telemetry.tsx`): Vector gauge rings, live sparklines, and activity heatmaps synchronized to chart tokens. — https://naza3.github.io/lucent-nsh/components/telemetry
-- **MediaCard** (`shell`, `packages/shell/media-card.tsx`): Album-hue contextual-tinted now-playing glass card with transport controls. — https://naza3.github.io/lucent-nsh/components/media-card
-- **QuickSettingsPanel** (`recipes`, `packages/recipes/quick-settings.tsx`): Complete Control Center recipe combining QuickTile, PillSlider, MediaCard, and nsh-ui Switch. — https://naza3.github.io/lucent-nsh/components/quick-settings-panel
-- **LauncherPalette** (`recipes`, `packages/recipes/launcher-palette.tsx`): Raycast / Spotlight-style frosted command launcher with built-in safe arithmetic evaluator. — https://naza3.github.io/lucent-nsh/components/launcher-palette
-- **HomeHub** (`recipes`, `packages/recipes/home-hub.tsx`): Multi-widget desktop dashboard combining clock, WeekCalendar, Agenda, Telemetry, and Todos. — https://naza3.github.io/lucent-nsh/components/home-hub
+- **IslandBar & GlassIsland** (`shell`, `packages/shell/island-bar.tsx`): Floating multi-island taskbar container (`box-none` click-through) and 44pt pill islands. — https://naza3.github.io/lucent-nsh/components/island-bar
+- **DynamicPill** (`shell`, `packages/shell/dynamic-pill.tsx`): Expandable live-activity capsule that morphs smoothly into a floating glass panel via `sharedBounds`. — https://naza3.github.io/lucent-nsh/components/dynamic-pill
+- **DockBar** (`shell`, `packages/shell/dock-bar.tsx`): Floating frosted application dock with cosine-falloff magnification, spring hop, and running indicators. — https://naza3.github.io/lucent-nsh/components/dock-bar
+- **FloatingToolbar** (`shell`, `packages/shell/floating-toolbar.tsx`): macOS 26 / Linear-style floating pill glass contextual toolbar for canvas & editor actions. — https://naza3.github.io/lucent-nsh/components/floating-toolbar
+- **GlassSidebar** (`shell`, `packages/shell/glass-sidebar.tsx`): Collapsible frosted desktop navigation rail/sidebar with grouped sections, badges, and header/footer slots. — https://naza3.github.io/lucent-nsh/components/glass-sidebar
+- **QuickTile** (`shell`, `packages/shell/quick-tile.tsx`): Control Center tactile toggle tile (`lg` horizontal card or `sm` compact square) with active accent fill. — https://naza3.github.io/lucent-nsh/components/quick-tile
+- **PillSlider** (`shell`, `packages/shell/pill-slider.tsx`): 38pt thick macOS Control Center capsule slider with icon, fractional step precision, and keyboard a11y. — https://naza3.github.io/lucent-nsh/components/pill-slider
+- **TelemetryRing, Sparkline & ActivityHeatmap** (`shell`, `packages/shell/telemetry.tsx`): 2D Canvas concentric progress rings (`0..1`), live sparkline waveforms, and 7-day activity heatmaps. — https://naza3.github.io/lucent-nsh/components/telemetry
+- **MediaCard** (`shell`, `packages/shell/media-card.tsx`): Album-hue contextual-tinted now-playing glass card with interactive scrubber & transport controls. — https://naza3.github.io/lucent-nsh/components/media-card
+- **KeycapBar** (`shell`, `packages/shell/keycap-bar.tsx`): Compact keyboard shortcut hint footer (`[Enter] Paste · [Ctrl+P] Keep · [Esc] Close`). — https://naza3.github.io/lucent-nsh/components/keycap-bar
+- **WeekCalendar & AgendaRow** (`shell`, `packages/shell/week-strip.tsx`): Compact desktop 7-day calendar strip with event dots, week navigation, and dismissible agenda rows. — https://naza3.github.io/lucent-nsh/components/week-calendar
+- **QuickSettingsPanel** (`recipes`, `packages/recipes/quick-settings.tsx`): Complete Control Center recipe combining 2×2 QuickTile, Brightness/Volume PillSliders, and 2×4 toggles. — https://naza3.github.io/lucent-nsh/components/quick-settings-panel
+- **LauncherPalette** (`recipes`, `packages/recipes/launcher-palette.tsx`): Raycast / Start-menu style frosted launcher with fuzzy app filtering and safe inline math evaluator. — https://naza3.github.io/lucent-nsh/components/launcher-palette
+- **HomeHub** (`recipes`, `packages/recipes/home-hub.tsx`): Multi-widget desktop dashboard combining clock, WeekCalendar, Agenda, MediaCard, Stash, and Todos. — https://naza3.github.io/lucent-nsh/components/home-hub
+- **ClipboardSplit** (`recipes`, `packages/recipes/clipboard-split.tsx`): Master-detail clipboard history (`Win+V`) split panel with category tabs, pin toggle, and KeycapBar. — https://naza3.github.io/lucent-nsh/components/clipboard-split
