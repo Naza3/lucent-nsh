@@ -112,3 +112,19 @@ test("Adapts cleanly on mobile viewport (390x844) and respects OS reducedMotion"
   expect(app.shows("id:quick-settings-panel")).toBe(true);
   expect(app.shows("Calm motion")).toBe(true);
 });
+
+test("Native Studio Drawer opens alongside any view, applies curated glass presets, and loads ?look= codes", async () => {
+  const app = await open("./App.tsx", DESKTOP);
+  await app.press("id:hud-nsh-ui");
+  await app.press("id:hud-studio");
+  expect(app.shows("id:studio-drawer")).toBe(true);
+  expect(app.shows("Native Theme & Glass Studio")).toBe(true);
+
+  await app.press("id:studio-preset-apple-liquid");
+  expect(app.shows("Applied Apple Liquid (44px blur)")).toBe(true);
+
+  await app.clear("id:studio-look-input");
+  await app.type("id:studio-look-input", "l9LUlXx6Iu");
+  await app.press("id:studio-look-load");
+  expect(app.shows("Loaded look l9LUlXx6Iu")).toBe(true);
+});

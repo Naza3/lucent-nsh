@@ -27,6 +27,8 @@ import {
 } from "lucent-nsh/shell";
 import { EffectsShowcase } from "./EffectsShowcase.tsx";
 import { NshUiGlassShowcase } from "./NshUiGlassShowcase.tsx";
+import { StudioDrawer } from "./StudioDrawer.tsx";
+import { createGalleryStudioStore } from "./studio-state.ts";
 
 const APPS: readonly (LauncherApp & DockAppItem)[] = [
   { id: "explorer", name: "Explorer", icon: "explorer", pinned: true, running: true },
@@ -51,8 +53,10 @@ type ActiveView = "home" | "quick" | "start" | "clipboard" | "effects" | "nsh-ui
 function LucentDesktopGallery() {
   const lucent = useLucent();
   const p = () => lucent.palette();
+  const studioStore = createGalleryStudioStore();
 
   const activeView = signal<ActiveView>("home");
+  const studioOpen = signal<boolean>(false);
   const apps = signal<DockAppItem[]>([...APPS]);
 
   const notify = (msg: string) => {
@@ -82,7 +86,7 @@ function LucentDesktopGallery() {
           sharedScope="lucent-home-pill"
           style={{ flex: 1, justifyContent: "space-between", padding: 12, gap: 8, overflow: "hidden" }}
         >
-          {/* Top-right Demo HUD for switching panels, wallpaper hue, surface tier, and theme */}
+          {/* Top-right Demo HUD for switching panels, Studio drawer, wallpaper hue, surface tier, and theme */}
           <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
             <Scroll horizontal style={{ maxWidth: "100%" }}>
               <GlassIsland style={{ height: 38, paddingLeft: 6, paddingRight: 6, gap: 3 }}>
@@ -137,13 +141,25 @@ function LucentDesktopGallery() {
 
                 <View style={{ width: 1, height: 16, backgroundColor: p().line }} />
 
+                <Button
+                  testID="hud-studio"
+                  size="xs"
+                  variant={studioOpen() ? "default" : "secondary"}
+                  onPress={() => studioOpen.set(!studioOpen())}
+                >
+                  {studioOpen() ? "Studio ✓" : "Studio"}
+                </Button>
+
+                <View style={{ width: 1, height: 16, backgroundColor: p().line }} />
+
                 {HUE_PRESETS.map((preset) => (
                   <Button
                     testID={`hud-hue-${preset.hue}`}
                     size="xs"
                     variant={Math.round(lucent.seedHue()) === preset.hue ? "secondary" : "ghost"}
                     onPress={() => {
-                      lucent.setSeedHue(preset.hue);
+                      const next = studioStore.patchChoices({ accentPreset: "hue", hue: preset.hue });
+                      lucent.applyTheme(next);
                       notify(`Theme hue: ${preset.label} (${preset.hue}°)`);
                     }}
                   >
@@ -160,7 +176,7 @@ function LucentDesktopGallery() {
                   onPress={() => {
                     const order = ["glass", "solid", "contrast"] as const;
                     const next = order[(order.indexOf(lucent.surfaceStyle()) + 1) % order.length];
-                    lucent.setSurfaceStyle(next);
+                    lucent.applyTheme(studioStore.patchChoices({ surface: next }));
                     notify(`Surface mode: ${next}`);
                   }}
                 >
@@ -183,51 +199,69 @@ function LucentDesktopGallery() {
             </Scroll>
           </View>
 
-          {/* Center Panel Stage */}
+          {/* Center Panel Stage + Optional Live Studio Drawer */}
           <View
             style={{
               flex: 1,
               minHeight: 0,
-              alignItems: "center",
-              justifyContent: "flex-end",
-              paddingBottom: 4,
+              flexDirection: "row",
+              gap: 12,
+              alignItems: "stretch",
             }}
           >
-            <DynamicPillPanel
-              expanded={activeView() === "home"}
-              morphKey="lucent-home-pill"
-              panelWidth={436}
+            <View
+              style={{
+                flex: 1,
+                minWidth: 0,
+                minHeight: 0,
+                alignItems: "center",
+                justifyContent: "flex-end",
+                paddingBottom: 4,
+              }}
             >
-              <HomeHub onNotify={notify} />
-            </DynamicPillPanel>
-            {activeView() === "quick" ? (
-              <Scroll style={{ maxHeight: "100%" }}>
-                <QuickSettingsPanel onNotify={notify} />
-              </Scroll>
-            ) : null}
-            {activeView() === "start" ? (
-              <Scroll style={{ maxHeight: "100%" }}>
-                <LauncherPalette
-                  apps={APPS}
-                  onLaunchApp={(app) => launchApp(app.id, app.name)}
-                  onNotify={notify}
-                />
-              </Scroll>
-            ) : null}
-            {activeView() === "clipboard" ? (
-              <Scroll style={{ maxHeight: "100%" }}>
-                <ClipboardSplit onNotify={notify} />
-              </Scroll>
-            ) : null}
-            {activeView() === "effects" ? (
-              <Scroll style={{ maxHeight: "100%", maxWidth: "100%" }}>
-                <EffectsShowcase />
-              </Scroll>
-            ) : null}
-            {activeView() === "nsh-ui" ? (
-              <Scroll style={{ maxHeight: "100%", maxWidth: "100%" }}>
-                <NshUiGlassShowcase />
-              </Scroll>
+              <DynamicPillPanel
+                expanded={activeView() === "home"}
+                morphKey="lucent-home-pill"
+                panelWidth={436}
+              >
+                <HomeHub onNotify={notify} />
+              </DynamicPillPanel>
+              {activeView() === "quick" ? (
+                <Scroll style={{ maxHeight: "100%" }}>
+                  <QuickSettingsPanel onNotify={notify} />
+                </Scroll>
+              ) : null}
+              {activeView() === "start" ? (
+                <Scroll style={{ maxHeight: "100%" }}>
+                  <LauncherPalette
+                    apps={APPS}
+                    onLaunchApp={(app) => launchApp(app.id, app.name)}
+                    onNotify={notify}
+                  />
+                </Scroll>
+              ) : null}
+              {activeView() === "clipboard" ? (
+                <Scroll style={{ maxHeight: "100%" }}>
+                  <ClipboardSplit onNotify={notify} />
+                </Scroll>
+              ) : null}
+              {activeView() === "effects" ? (
+                <Scroll style={{ maxHeight: "100%", maxWidth: "100%" }}>
+                  <EffectsShowcase />
+                </Scroll>
+              ) : null}
+              {activeView() === "nsh-ui" ? (
+                <Scroll style={{ maxHeight: "100%", maxWidth: "100%" }}>
+                  <NshUiGlassShowcase />
+                </Scroll>
+              ) : null}
+            </View>
+
+            {studioOpen() ? (
+              <StudioDrawer
+                store={studioStore}
+                onClose={() => studioOpen.set(false)}
+              />
             ) : null}
           </View>
 

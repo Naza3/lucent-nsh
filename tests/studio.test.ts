@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { buildGlassSurfaceSpecPure } from "../packages/glass/material-resolver.ts";
 import {
+  buildNshUiThemeJson,
   composeLucentTheme,
   decodeLucentLook,
   DEFAULT_STUDIO_CHOICES,
@@ -8,6 +9,7 @@ import {
   encodeLucentLook,
   evaluateThemeContrast,
   LUCENT_PRESETS,
+  mergeNshThemeVars,
   shuffleLucentLook,
   themeFromLucentLook,
   toPureNshUiTheme,
@@ -149,5 +151,27 @@ describe("Lucent Unified Theme & Frosted-Glass Studio Engine", () => {
       glassConfig: { ...gc, nestedPolicy: "allow" },
     });
     expect(nestedAllowSpec.tier).toBe("within-blur");
+  });
+
+  test("mergeNshThemeVars preserves custom Studio cssVars and single-token overrides above base defaults", () => {
+    const derived = buildNshUiThemeJson({ seedHue: 250 });
+    const custom = composeLucentTheme({
+      ...DEFAULT_STUDIO_CHOICES,
+      preset: "sharp",
+      radius: "none",
+      density: "compact",
+      menuSurface: "inverted-glass",
+      menuAccent: "bold",
+    });
+    const merged = mergeNshThemeVars(derived, custom, {
+      theme: { "control-height": "38px" },
+      dark: { primary: "#38bdf8" },
+    });
+
+    expect(merged.cssVars.theme.radius).toBe("0px");
+    expect(merged.cssVars.theme["button-radius"]).toBe("0px");
+    expect(merged.cssVars.theme["control-height"]).toBe("38px");
+    expect(merged.cssVars.dark.primary).toBe("#38bdf8");
+    expect(merged.cssVars.dark["menu-item-focus"]).toBe(custom.cssVars.dark["menu-item-focus"]);
   });
 });

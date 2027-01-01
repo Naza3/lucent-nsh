@@ -31,6 +31,43 @@ export interface NshThemeJson {
   };
 }
 
+export interface NshThemeTokenOverrides {
+  theme?: Record<string, string>;
+  light?: Record<string, string>;
+  dark?: Record<string, string>;
+}
+
+/**
+ * Merge base derived `cssVars` with an optional full Studio/custom theme and live single-token
+ * overrides. Precedence (highest wins): `overrides` > `custom` > `derived`.
+ */
+export function mergeNshThemeVars(
+  derived: NshThemeJson,
+  custom?: NshThemeJson | null,
+  overrides?: NshThemeTokenOverrides | null,
+): NshThemeJson {
+  return {
+    name: custom?.name ?? derived.name,
+    cssVars: {
+      theme: {
+        ...derived.cssVars.theme,
+        ...(custom?.cssVars.theme ?? {}),
+        ...(overrides?.theme ?? {}),
+      },
+      light: {
+        ...derived.cssVars.light,
+        ...(custom?.cssVars.light ?? {}),
+        ...(overrides?.light ?? {}),
+      },
+      dark: {
+        ...derived.cssVars.dark,
+        ...(custom?.cssVars.dark ?? {}),
+        ...(overrides?.dark ?? {}),
+      },
+    },
+  };
+}
+
 export interface NshUiThemeOptions {
   /** Dominant wallpaper hue (0..360). Default: `250`. */
   seedHue?: number;

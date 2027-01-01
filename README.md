@@ -240,15 +240,29 @@ All 360° hues (24 hue steps × 2 modes × 3 surface styles = **144 combinations
 | `WeekCalendar`, `AgendaRow` from `lucent-nsh/ui` | `lucent-nsh/shell` or `lucent-nsh/week-strip` |
 | `evaluateSimpleArithmetic` from `lucent-nsh/theme` | `lucent-nsh/shell` or `lucent-nsh/recipes` |
 
-## Local Development & Verification
+## Local Examples, Native Token Studio & Verification
+
+After `git clone https://github.com/Naza3/lucent-nsh`, you can inspect, tweak, and export every `lucent-nsh` frosted-glass parameter and `nsh-ui` token locally in three ways — all powered by the same [`packages/theme/studio.ts`](./packages/theme/studio.ts) engine with bidirectional `?look=l...` short codes:
+
+| Entry | Command | What it gives you |
+| --- | --- | --- |
+| **Native Gallery & Token Studio** (`apps/gallery/`) | `bun run dev:gallery` (`nsh run apps/gallery`)<br>or `bun run dev:gallery:web` | Full desktop/web NSH workbench with a live **Studio** drawer (`Presets & ?look=`, `Glass & FX`, `nsh-ui Tokens` + single-token overrides, `WCAG Audit & Export` via clipboard) running on real OS glass tiers & live `nsh-ui` controls |
+| **Minimal Starter** (`examples/minimal/`) | `bun run dev:minimal` (`nsh run examples/minimal`) | Clean ~60-line template showing `<LucentProvider look="l86MFOaIJU" />`, `<AuroraBackdrop>`, `<GlassSurface>`, `useGlassStyle()`, and `nsh-ui` controls |
+| **Zero-NSH Website & Web Studio** (`website/`) | `bun run dev:website` | Local Astro docs + visual Theme Studio (Bun only, no `nsh` CLI needed); copy `?look=l...` straight into `apps/gallery` |
 
 ```bash
-# Run interactive gallery (desktop or web)
-nsh run apps/gallery
-nsh run apps/gallery --target web --port 8790 --auto-reload
+# 1. Run full interactive gallery & native Studio workbench (desktop or web)
+bun run dev:gallery
+bun run dev:gallery:web
+
+# 2. Run clean minimal starter example
+bun run dev:minimal
+
+# 3. Run local docs & Web Theme Studio (no NSH CLI required)
+bun run dev:website
 
 # Quality gates
-bun run test:unit    # 360° WCAG contrast + compositeOver + nsh-ui token bridge + 4-tier/nested material matrix
+bun run test:unit    # 360° WCAG contrast + compositeOver + nsh-ui token bridge + studio + material matrix
 bun run check        # TypeScript check via NSH
 bun run test:nsh     # Headless NSH layout & interaction tests
 ```

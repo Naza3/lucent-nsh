@@ -1,6 +1,10 @@
 import type { JSX } from "nsh";
-import { signal, Text, View } from "nsh";
+import { keymap, signal, Text, View } from "nsh";
 import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
   Alert,
   AlertDescription,
   AlertDialog,
@@ -12,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertTitle,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -28,14 +33,39 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
   Input,
+  Kbd,
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  Progress,
+  RadioGroup,
+  RadioGroupItem,
   Select,
+  Separator,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  Slider,
   Switch,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   ThemeScope,
+  Tooltip,
   toast,
 } from "nsh-ui";
 import {
@@ -79,23 +109,31 @@ function ScopedAmberCard(): JSX.Element {
 }
 
 /**
- * Interactive showcase demonstrating `lucent-nsh` driving `native-shell/nsh-ui` components:
- * - Automatic live `setTheme()` token sync across all 55 `nsh-ui` controls
- * - `useGlassStyle()` injecting cross-platform Liquid Glass / Acrylic directly into `DialogContent` & `AlertDialogContent`
+ * Interactive kitchen-sink showcase demonstrating `lucent-nsh` driving `native-shell/nsh-ui`:
+ * - Automatic live `setTheme()` token sync across forms, menus, tabs, sliders, progress, accordions, badges, and charts
+ * - `useGlassStyle()` injecting cross-platform Liquid Glass / Acrylic directly into `DialogContent`, `AlertDialogContent`, `Popover`, and `SheetContent`
  * - `LucentThemeScope` + `useLucentScopeTokens()` driving `nsh-ui` `<ThemeScope>`
  */
 export function NshUiGlassShowcase(): JSX.Element {
   const lucent = useLucent();
   const p = () => lucent.palette();
   const dialogGlass = useGlassStyle({ role: "floating", radius: "panel" });
+  const sheetGlass = useGlassStyle({ role: "floating", radius: "card" });
 
   const projectName = signal("Lucent Cloud");
   const region = signal<string | null>("tokyo");
   const agreed = signal(true);
   const autoSync = signal(true);
+  const tierPlan = signal("pro");
+  const previewTab = signal("overview");
+  const threshold = signal(72);
+  const openFaq = signal<string[]>(["glass-sync"]);
 
   const nameError = () =>
     projectName().trim().length < 3 ? "Project name must be at least 3 characters." : null;
+
+  const activeModeColors = () =>
+    lucent.mode() === "dark" ? lucent.nshUiTheme().cssVars.dark : lucent.nshUiTheme().cssVars.light;
 
   return (
     <GlassSurface
@@ -103,7 +141,7 @@ export function NshUiGlassShowcase(): JSX.Element {
       surfaceRole="floating"
       radius="panel"
       padding={20}
-      style={{ width: 880, maxWidth: "100%", gap: 16 }}
+      style={{ width: 900, maxWidth: "100%", gap: 16 }}
     >
       <View
         style={{
@@ -122,9 +160,10 @@ export function NshUiGlassShowcase(): JSX.Element {
             Official nsh-ui controls automatically re-themed by LucentProvider setTheme() & glass injection
           </Text>
         </View>
-        <View style={{ flexDirection: "row", gap: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Avatar fallback="LN" size="sm" />
           <Badge>{`Hue ${Math.round(lucent.seedHue())}°`}</Badge>
-          <Badge variant="secondary">{lucent.surfaceStyle()}</Badge>
+          <Badge variant="secondary">{`${lucent.surfaceStyle()} · ${lucent.glassConfig().blurPx}px`}</Badge>
           <Badge variant="outline">WCAG AA+</Badge>
         </View>
       </View>
@@ -132,18 +171,18 @@ export function NshUiGlassShowcase(): JSX.Element {
       <Alert>
         <AlertTitle>Zero-Drift Live Synchronization</AlertTitle>
         <AlertDescription>
-          Switch hue presets or Dark/Light mode in the top HUD — every nsh-ui Button, Input, Select, Switch,
-          Dialog, and Toast below updates immediately alongside Lucent GlassSurface.
+          Open the Studio drawer in the top HUD to tune 360° hue, frosted blur, Liquid Glass variant,
+          control height, radius, menu surface, or individual nsh-ui tokens — every component below updates live.
         </AlertDescription>
       </Alert>
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14, alignItems: "flex-start" }}>
-        {/* Left Column: nsh-ui Form Controls inside Glass */}
+        {/* Left Column: nsh-ui Form Controls & Choice Inputs */}
         <View style={{ flex: 1, minWidth: 320, gap: 12 }}>
           <Card>
             <CardHeader>
               <CardTitle>Workspace Form (nsh-ui)</CardTitle>
-              <CardDescription>Field, Input, Select, Switch, Checkbox & Buttons</CardDescription>
+              <CardDescription>Field, Input, Select, Switch, Checkbox, RadioGroup & Slider</CardDescription>
             </CardHeader>
             <CardContent style={{ gap: 12 }}>
               <Field invalid={Boolean(nameError())}>
@@ -174,6 +213,46 @@ export function NshUiGlassShowcase(): JSX.Element {
                 />
               </Field>
 
+              <View style={{ gap: 6 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text style={{ fontSize: 12.5, fontWeight: "500", color: p().foreground }}>
+                    Blur Intensity Quota
+                  </Text>
+                  <Text style={{ fontSize: 11.5, color: p().mutedForeground }}>{`${threshold()}%`}</Text>
+                </View>
+                <Slider
+                  accessibilityLabel="Blur Intensity Quota"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={threshold()}
+                  onChange={({ value }) => threshold.set(value as number)}
+                />
+                <Progress value={threshold()} />
+              </View>
+
+              <RadioGroup
+                accessibilityLabel="Glass tier"
+                value={tierPlan()}
+                onChange={(e) => tierPlan.set(e.value)}
+                style={{ gap: 8 }}
+              >
+                <Field orientation="horizontal">
+                  <RadioGroupItem value="pro" accessibilityLabel="Native Liquid Glass" />
+                  <FieldContent>
+                    <FieldLabel>Native Liquid Glass</FieldLabel>
+                    <FieldDescription>macOS 26 / iOS 26 regular & clear refraction</FieldDescription>
+                  </FieldContent>
+                </Field>
+                <Field orientation="horizontal">
+                  <RadioGroupItem value="universal" accessibilityLabel="Universal Backdrop" />
+                  <FieldContent>
+                    <FieldLabel>Universal Backdrop</FieldLabel>
+                    <FieldDescription>Win11 HostBackdrop + Web backdropFilter</FieldDescription>
+                  </FieldContent>
+                </Field>
+              </RadioGroup>
+
               <Switch
                 testID="ui-switch-autosave"
                 checked={autoSync()}
@@ -190,13 +269,17 @@ export function NshUiGlassShowcase(): JSX.Element {
                 Enforce WCAG AA contrast clamping
               </Checkbox>
             </CardContent>
-            <CardFooter style={{ gap: 8 }}>
+            <CardFooter style={{ flexWrap: "wrap", gap: 8 }}>
               <Button
                 testID="ui-btn-primary"
                 onPress={() => void toast(`Saved ${projectName()} (${region()})`, { kind: "success" })}
               >
                 Save Settings
               </Button>
+              <Button variant="secondary" tooltip={<Tooltip>Secondary surface token</Tooltip>}>
+                Secondary
+              </Button>
+              <Button variant="outline">Outline</Button>
               <Button
                 variant="destructive"
                 onPress={() => void toast("Destructive button passes 6.86:1 contrast in dark mode", { kind: "warning" })}
@@ -205,18 +288,91 @@ export function NshUiGlassShowcase(): JSX.Element {
               </Button>
             </CardFooter>
           </Card>
+
+          {/* Chart Token Swatches (--chart-1..5) + Badges + Kbd */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Semantic Status, Shortcuts & Chart Ramp</CardTitle>
+              <CardDescription>Live --chart-1..5, --kbd, and semantic status tokens</CardDescription>
+            </CardHeader>
+            <CardContent style={{ gap: 10 }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                <Badge>Default</Badge>
+                <Badge variant="secondary">Secondary</Badge>
+                <Badge variant="success">Success</Badge>
+                <Badge variant="warning">Warning</Badge>
+                <Badge variant="info">Info</Badge>
+                <Badge variant="destructive">Destructive</Badge>
+                <Kbd>{keymap.label("mod+k")}</Kbd>
+              </View>
+              <View style={{ flexDirection: "row", gap: 6, height: 22 }}>
+                {(["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] as const).map((k) => (
+                  <View
+                    style={{
+                      flex: 1,
+                      borderRadius: 6,
+                      backgroundColor: activeModeColors()[k] ?? p().primary,
+                    }}
+                  />
+                ))}
+              </View>
+            </CardContent>
+          </Card>
         </View>
 
-        {/* Right Column: Glass-injected nsh-ui Modals + Subtree ThemeScope */}
+        {/* Right Column: Translucent Menus, Glass Overlays, Tabs, Accordion & ThemeScope */}
         <View style={{ flex: 1, minWidth: 320, gap: 12 }}>
           <Card>
             <CardHeader>
-              <CardTitle>Native Glass Overlays</CardTitle>
+              <CardTitle>Translucent Menus & Glass Overlays</CardTitle>
               <CardDescription>
-                Injecting useGlassStyle() into nsh-ui DialogContent & AlertDialogContent
+                Tests menu-backdrop-blur, menu-item-focus, and useGlassStyle() on Dialog, Popover & Sheet
               </CardDescription>
             </CardHeader>
             <CardContent style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <DropdownMenu
+                trigger={
+                  <Button testID="ui-btn-menu" variant="outline">
+                    Glass Menu
+                  </Button>
+                }
+              >
+                <DropdownMenuItem
+                  icon="settings"
+                  onSelect={() => void toast("Opened menu action (synced to menu tokens)", { kind: "info" })}
+                >
+                  <Text>Inspect Menu Blur</Text>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  icon="sparkles"
+                  onSelect={() => void toast("Switched menu highlight", { kind: "success" })}
+                >
+                  <Text>Toggle Effects</Text>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  icon="trash-2"
+                  variant="destructive"
+                  onSelect={() => void toast("Destructive menu item", { kind: "warning" })}
+                >
+                  <Text>Reset Overrides</Text>
+                </DropdownMenuItem>
+              </DropdownMenu>
+
+              <Popover
+                class="w-64"
+                trigger={<Button variant="outline">Glass Popover</Button>}
+              >
+                <PopoverHeader>
+                  <PopoverTitle>
+                    <Text>Synced Popover</Text>
+                  </PopoverTitle>
+                  <PopoverDescription>
+                    <Text>Uses popover, popover-border, and popover-radius tokens from Studio.</Text>
+                  </PopoverDescription>
+                </PopoverHeader>
+              </Popover>
+
               <Dialog trigger={<Button variant="outline">Glass Dialog</Button>}>
                 <DialogContent style={dialogGlass().style}>
                   <DialogHeader>
@@ -237,6 +393,24 @@ export function NshUiGlassShowcase(): JSX.Element {
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
+
+              <Sheet trigger={<Button variant="outline">Glass Sheet</Button>}>
+                <SheetContent style={sheetGlass().style}>
+                  <SheetHeader>
+                    <SheetTitle>
+                      <Text>Native Glass Sheet</Text>
+                    </SheetTitle>
+                    <SheetDescription>
+                      <Text>Side drawer upgraded with useGlassStyle().</Text>
+                    </SheetDescription>
+                  </SheetHeader>
+                  <SheetFooter>
+                    <SheetClose variant="default">
+                      <Text>Done</Text>
+                    </SheetClose>
+                  </SheetFooter>
+                </SheetContent>
+              </Sheet>
 
               <AlertDialog
                 trigger={
@@ -264,6 +438,56 @@ export function NshUiGlassShowcase(): JSX.Element {
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
+            </CardContent>
+          </Card>
+
+          {/* Tabs & Accordion */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Tabs & Accordion</CardTitle>
+              <CardDescription>Verify tabs-list, tabs-trigger-selected & accordion spacing tokens</CardDescription>
+            </CardHeader>
+            <CardContent style={{ gap: 12 }}>
+              <Tabs value={previewTab()} onChange={(e) => previewTab.set(e.value)}>
+                <TabsList accessibilityLabel="Preview section tabs">
+                  <TabsTrigger value="overview">
+                    <Text>Overview</Text>
+                  </TabsTrigger>
+                  <TabsTrigger value="glass">
+                    <Text>Glass Tier</Text>
+                  </TabsTrigger>
+                  <TabsTrigger value="wcag">
+                    <Text>WCAG</Text>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+
+              <Separator />
+
+              <Accordion value={openFaq()} onChange={({ value }) => openFaq.set(value)}>
+                <AccordionItem value="glass-sync">
+                  <AccordionTrigger>
+                    <Text>How does Studio sync both libraries?</Text>
+                  </AccordionTrigger>
+                  <AccordionPanel>
+                    <Text class="text-muted-foreground">
+                      LucentProvider calls NSH setTheme(cssVars) for all 55 nsh-ui components while feeding
+                      lucent.material and lucent.effects into GlassSurface and visual effects.
+                    </Text>
+                  </AccordionPanel>
+                </AccordionItem>
+                <AccordionItem value="look-code">
+                  <AccordionTrigger>
+                    <Text>Can I paste a website ?look= code here?</Text>
+                  </AccordionTrigger>
+                  <AccordionPanel>
+                    <Text class="text-muted-foreground">
+                      Yes — open Studio → Presets, paste any l... code or URL from the website, and test
+                      it immediately on real native OS frosted glass.
+                    </Text>
+                  </AccordionPanel>
+                </AccordionItem>
+              </Accordion>
             </CardContent>
           </Card>
 

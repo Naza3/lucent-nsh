@@ -8,6 +8,25 @@
   "dependencies": {
     "nsh-ui": "^0.3.0"
   },
+  "window": {
+    "title": "lucent-nsh Gallery & Native Studio",
+    "defaultSize": {
+      "width": 1320,
+      "height": 860
+    },
+    "minSize": {
+      "width": 720,
+      "height": 520
+    }
+  },
+  "capabilities": {
+    "clipboard": true,
+    "windows": {
+      "kinds": [
+        "normal"
+      ]
+    }
+  },
   "resolve": {
     "alias": {
       "lucent-nsh": "../../packages/index.ts",

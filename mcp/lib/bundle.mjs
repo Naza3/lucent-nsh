@@ -458,6 +458,28 @@ var ICON_LIBRARY_INDEX = {
   phosphor: "2",
   remix: "3"
 };
+function mergeNshThemeVars(derived, custom, overrides) {
+  return {
+    name: custom?.name ?? derived.name,
+    cssVars: {
+      theme: {
+        ...derived.cssVars.theme,
+        ...custom?.cssVars.theme ?? {},
+        ...overrides?.theme ?? {}
+      },
+      light: {
+        ...derived.cssVars.light,
+        ...custom?.cssVars.light ?? {},
+        ...overrides?.light ?? {}
+      },
+      dark: {
+        ...derived.cssVars.dark,
+        ...custom?.cssVars.dark ?? {},
+        ...overrides?.dark ?? {}
+      }
+    }
+  };
+}
 function toNshUiColorTokens(palette, extras) {
   const isGlass = palette.surfaceStyle === "glass";
   const isContrast = palette.surfaceStyle === "contrast";
@@ -2220,6 +2242,7 @@ export {
   parseCssColorToRgba,
   normalizeHue,
   mixRgb,
+  mergeNshThemeVars,
   hslToRgb,
   hexToRgb,
   findComponent,

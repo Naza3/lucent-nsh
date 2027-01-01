@@ -19,6 +19,8 @@ import {
   LUCENT_MOTION,
   LUCENT_RADII,
   LUCENT_SPACING,
+  LUCENT_THEME_SCHEMA_URL,
+  mergeNshThemeVars,
   normalizeHue,
   themeFromLucentLook,
   type LucentBaseTone,
@@ -35,6 +37,7 @@ import {
   type LucentSurfaceStyle,
   type LucentThemeFile,
   type NshThemeJson,
+  type NshThemeTokenOverrides,
 } from "../theme/index.ts";
 import type { ResolvedMaterialTier } from "./material.ts";
 
@@ -55,6 +58,10 @@ export interface LucentContextValue {
   readonly glassConfig: Accessor<LucentGlassConfig>;
   /** Active global defaults for Lucent visual effects (`SpotlightCard`, `BorderBeam`, `AuroraBackdrop`, `Tactile`). */
   readonly effectsConfig: Accessor<LucentEffectsConfig>;
+  /** Active individual `nsh-ui` token overrides layered above the current theme. */
+  readonly tokenOverrides: Accessor<NshThemeTokenOverrides>;
+  /** Active Theme Studio Base62 look short code when a Studio theme/look is loaded. */
+  readonly lookCode: Accessor<string | undefined>;
   /** Full `nsh-ui` + Tailwind compatible theme JSON reactively synced to current Lucent state. */
   readonly nshUiTheme: Accessor<NshThemeJson>;
   /** Set hue (0..360°) or `"system"` to track the OS accent color live. */
@@ -73,10 +80,16 @@ export interface LucentContextValue {
   updateGlassConfig: (patch: Partial<LucentGlassConfig>) => void;
   /** Patch global visual-effects defaults live. */
   updateEffectsConfig: (patch: Partial<LucentEffectsConfig>) => void;
+  /** Override or clear (when `value === undefined`) a single `nsh-ui` token in `theme`, `light`, or `dark`. */
+  setTokenOverride: (section: "theme" | "light" | "dark", name: string, value: string | undefined) => void;
+  /** Clear all single-token overrides. */
+  clearTokenOverrides: () => void;
   /** Apply a complete exported `LucentThemeFile` (including `cssVars`, `lucent.material`, and `lucent.effects`). */
   applyTheme: (theme: LucentThemeFile) => void;
   /** Apply a Theme Studio Base62 look short code or URL (`l...` or `...?look=l...`). Returns `false` if invalid. */
   setLook: (codeOrUrl: string) => boolean;
+  /** Snapshot the current runtime theme (including any single-token overrides) as a unified `LucentThemeFile`. */
+  exportTheme: () => LucentThemeFile;
 }
 
 const DEFAULT_PALETTE = deriveLucentPalette({ seedHue: 250, mode: "dark", surfaceStyle: "glass" });
@@ -97,6 +110,8 @@ const fallbackContext: LucentContextValue = {
   materialOverride: () => undefined,
   glassConfig: () => DEFAULT_GLASS_CONFIG,
   effectsConfig: () => DEFAULT_EFFECTS_CONFIG,
+  tokenOverrides: () => ({}),
+  lookCode: () => undefined,
   nshUiTheme: () => DEFAULT_NSH_UI_THEME,
   setSeedHue: () => {},
   setWallpaperTint: () => false,
@@ -110,8 +125,20 @@ const fallbackContext: LucentContextValue = {
   setMaterialOverride: () => {},
   updateGlassConfig: () => {},
   updateEffectsConfig: () => {},
+  setTokenOverride: () => {},
+  clearTokenOverrides: () => {},
   applyTheme: () => {},
   setLook: () => false,
+  exportTheme: () => ({
+    $schema: LUCENT_THEME_SCHEMA_URL,
+    ...DEFAULT_NSH_UI_THEME,
+    lucent: {
+      version: 1,
+      seed: { hue: 250, saturation: 0.78, baseTone: "tinted", density: "default" },
+      material: DEFAULT_GLASS_CONFIG,
+      effects: DEFAULT_EFFECTS_CONFIG,
+    },
+  }),
 };
 
 export const LucentContext = context<LucentContextValue>(fallbackContext);
@@ -129,6 +156,8 @@ export interface LucentProviderProps {
   glass?: Partial<LucentGlassConfig>;
   /** Optional partial visual-effects default override. */
   effects?: Partial<LucentEffectsConfig>;
+  /** Optional initial per-token `nsh-ui` overrides layered above the active theme. */
+  tokenOverrides?: NshThemeTokenOverrides;
   /** Initial wallpaper seed hue (0..360) or `"system"` to track OS `accentColor()` live. Default: `250`. */
   seedHue?: number | "system";
   /** Initial color mode (`"system"` follows NSH `colorScheme()`). Default: `"dark"`. */
@@ -200,8 +229,9 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     motionPreset: motionSig(),
   });
 
-  // Preserve custom exported cssVars (fonts, icon-library, chart ramp, menus, control-height) when loaded via `theme`/`look`
+  // Preserve custom exported cssVars (radius, control-height, fonts, icon-library, chart ramp, menus) above base defaults.
   const customThemeBaseSig = signal<LucentThemeFile | null>(initialTheme);
+  const tokenOverridesSig = signal<NshThemeTokenOverrides>(props.tokenOverrides ?? {});
 
   const resolvedHue = computed<number>(() => {
     const setting = hueSettingSig();
@@ -267,15 +297,7 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
       buttonShape: buttonShapeSig(),
       reducedMotion: isReducedMotion(),
     });
-    if (!custom) return derived;
-    return {
-      name: custom.name,
-      cssVars: {
-        theme: { ...custom.cssVars.theme, ...derived.cssVars.theme },
-        light: { ...custom.cssVars.light, ...derived.cssVars.light },
-        dark: { ...custom.cssVars.dark, ...derived.cssVars.dark },
-      },
-    };
+    return mergeNshThemeVars(derived, custom, tokenOverridesSig());
   });
 
   // Push live theme changes to NSH's host theme registry so nsh-ui components & Tailwind classes stay in sync.
@@ -302,6 +324,8 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     effectsConfigSig.set({ ...DEFAULT_EFFECTS_CONFIG, ...theme.lucent.effects });
   };
 
+  const lookCode = computed<string | undefined>(() => customThemeBaseSig()?.look);
+
   const value: LucentContextValue = {
     seedHue: resolvedHue,
     mode: resolvedMode,
@@ -317,13 +341,17 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
     materialOverride: materialOverrideSig,
     glassConfig: resolvedGlassConfig,
     effectsConfig: resolvedEffectsConfig,
+    tokenOverrides: tokenOverridesSig,
+    lookCode,
     nshUiTheme,
     setSeedHue: (h) => {
+      customThemeBaseSig.set(null);
       hueSettingSig.set(h === "system" ? "system" : normalizeHue(h));
     },
     setWallpaperTint: (cssColor) => {
       const extracted = extractHueFromCssColor(cssColor);
       if (extracted === null) return false;
+      customThemeBaseSig.set(null);
       hueSettingSig.set(extracted);
       return true;
     },
@@ -345,23 +373,33 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
       }
     },
     setSurfaceStyle: (s) => {
+      customThemeBaseSig.set(null);
       surfaceSig.set(s);
       glassConfigSig.set({ ...glassConfigSig(), surfaceStyle: s });
     },
     setMotionPreset: (p) => {
+      customThemeBaseSig.set(null);
       motionSig.set(p);
       calmForceSig.set(p === "calm");
       effectsConfigSig.set({ ...effectsConfigSig(), motionPreset: p });
     },
     setCalmMode: (calm) => {
+      customThemeBaseSig.set(null);
       calmForceSig.set(calm);
       if (calm) motionSig.set("calm");
       else if (motionSig() === "calm") motionSig.set("expressive");
     },
-    setRadiusScale: (scale) => radiusScaleSig.set(scale),
-    setButtonShape: (shape) => buttonShapeSig.set(shape),
+    setRadiusScale: (scale) => {
+      customThemeBaseSig.set(null);
+      radiusScaleSig.set(scale);
+    },
+    setButtonShape: (shape) => {
+      customThemeBaseSig.set(null);
+      buttonShapeSig.set(shape);
+    },
     setMaterialOverride: (tier) => materialOverrideSig.set(tier),
     updateGlassConfig: (patch) => {
+      customThemeBaseSig.set(null);
       const next = { ...glassConfigSig(), ...patch };
       glassConfigSig.set(next);
       if (patch.surfaceStyle) surfaceSig.set(patch.surfaceStyle);
@@ -374,12 +412,44 @@ export function LucentProvider(props: LucentProviderProps): JSX.Element {
         calmForceSig.set(patch.motionPreset === "calm");
       }
     },
+    setTokenOverride: (section, name, val) => {
+      const cur = tokenOverridesSig();
+      const bucket = { ...(cur[section] ?? {}) };
+      if (val === undefined || val.trim() === "") {
+        delete bucket[name];
+      } else {
+        bucket[name] = val.trim();
+      }
+      tokenOverridesSig.set({ ...cur, [section]: bucket });
+    },
+    clearTokenOverrides: () => tokenOverridesSig.set({}),
     applyTheme,
     setLook: (codeOrUrl) => {
       const decoded = themeFromLucentLook(codeOrUrl);
       if (!decoded) return false;
       applyTheme(decoded);
       return true;
+    },
+    exportTheme: () => {
+      const active = nshUiTheme();
+      const custom = customThemeBaseSig();
+      return {
+        $schema: LUCENT_THEME_SCHEMA_URL,
+        name: active.name,
+        ...(custom?.look ? { look: custom.look } : {}),
+        cssVars: active.cssVars,
+        lucent: {
+          version: 1,
+          seed: {
+            hue: resolvedHue(),
+            saturation: satSig(),
+            baseTone: baseToneSig(),
+            density: radiusScaleSig() === "compact" ? "compact" : "default",
+          },
+          material: resolvedGlassConfig(),
+          effects: resolvedEffectsConfig(),
+        },
+      };
     },
   };
 
